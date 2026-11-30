@@ -30,6 +30,7 @@ PUBLISHER_NAMES = {
     "bbc.com": "BBC", "bbc.co.uk": "BBC", "aviationweek.com": "Aviation Week", "flightglobal.com": "FlightGlobal", "simpleflying.com": "Simple Flying",
     "cnn.com": "CNN", "theguardian.com": "The Guardian", "forbes.com": "Forbes", "marketwatch.com": "MarketWatch", "airlinerating.com": "AirlineRatings",
     "ch-aviation.com": "ch-aviation", "aviationweek.com": "Aviation Week", "theaircurrent.com": "The Air Current", "capaviation.com": "CAPA", "nikkei.com": "Nikkei Asia", "asia.nikkei.com": "Nikkei Asia",
+    "kap.org.tr": "KAP (Kamuyu Aydınlatma Platformu)", "sec.gov": "SEC EDGAR", "gov.uk": "UK Department for Transport",
 }
 
 

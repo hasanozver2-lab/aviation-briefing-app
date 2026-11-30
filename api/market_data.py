@@ -294,6 +294,13 @@ def display_fx():
     return bool(load_market_config().get("market", {}).get("display_fx", False))
 
 
+def visible_fx_series_ids():
+    currencies = load_market_config().get("market", {}).get("visible_fx_currencies")
+    if currencies:
+        return {f"fx_usd_{str(c).strip().lower()}" for c in currencies if str(c).strip()}
+    return {f"fx_usd_{c.lower()}" for c in FX_CURRENCIES}
+
+
 def is_fx_series(series_id):
     return str(series_id).startswith("fx_usd_")
 
@@ -330,9 +337,11 @@ def apply_display_settings(market):
     visible = dict(market)
     items = []
     warnings = []
+    show_fx = display_fx()
+    allowed_fx = visible_fx_series_ids() if show_fx else set()
     for original in market.get("items", []):
         series_id = original.get("series_id")
-        if series_id == "us_gulf_coast_jet_fuel" or (not display_fx() and is_fx_series(series_id)):
+        if series_id == "us_gulf_coast_jet_fuel" or (is_fx_series(series_id) and series_id not in allowed_fx):
             continue
         if series_id == "brent_spot" and _is_futures_source(original.get("source")):
             warnings.append("Legacy futures data was removed from the spot series; awaiting a verified spot observation.")
@@ -864,8 +873,9 @@ def build_market_panel(path, provider_by_series=None):
         indicators["jet_fuel_brent_crack_spread"] = crack_spread
     items = []
     show_fx = display_fx()
+    allowed_fx = visible_fx_series_ids() if show_fx else set()
     for series_id, indicator in indicators.items():
-        if not indicator or (is_fx_series(series_id) and not show_fx):
+        if not indicator or (is_fx_series(series_id) and series_id not in allowed_fx):
             continue
         definition = definitions.get(series_id, {})
         item = dict(indicator)

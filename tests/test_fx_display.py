@@ -27,12 +27,16 @@ def series_ids(panel):
     return {item["series_id"] for item in panel["items"]}
 
 
-def test_fx_display_is_off_by_default():
-    assert market_data.display_fx() is False
-    assert market_data.load_market_config()["market"]["display_fx"] is False
+def test_fx_display_shows_only_eur_and_try_by_default(stored):
+    assert market_data.display_fx() is True
+    assert market_data.visible_fx_series_ids() == {"fx_usd_eur", "fx_usd_try"}
+    market_data.upsert_observations(stored, {"fx_usd_gbp": [(TODAY - timedelta(days=1), 0.78)]})
+    panel, _ = market_data.build_market_panel(stored)
+    assert series_ids(panel) == {"brent_spot", "us_gulf_coast_jet_fuel", "jet_fuel_brent_crack_spread", "fx_usd_eur", "fx_usd_try"}
 
 
-def test_with_the_switch_off_the_api_panel_has_only_fuel(stored):
+def test_with_the_switch_off_the_api_panel_has_only_fuel(stored, monkeypatch):
+    monkeypatch.setattr(market_data, "display_fx", lambda: False)
     panel, _ = market_data.build_market_panel(stored)
     assert series_ids(panel) == {"brent_spot", "us_gulf_coast_jet_fuel", "jet_fuel_brent_crack_spread"}
     assert "European Central Bank" not in json.dumps(panel, ensure_ascii=False)
@@ -68,6 +72,7 @@ def test_fx_threshold_events_stay_in_the_database_but_not_in_the_panel(tmp_path,
     monkeypatch.setattr(market_data, "fetch_ecb_fx_series", lambda s, e: {})
     monkeypatch.setattr(market_data, "fetch_fred_series", lambda *a, **k: (_ for _ in ()).throw(OSError()))
     monkeypatch.setattr(market_data, "utc_now", lambda: market_data.datetime(2026, 10, 16, tzinfo=market_data.timezone.utc))
+    monkeypatch.setattr(market_data, "display_fx", lambda: False)
     hidden = market_data.refresh_market_data(database, end_date=TODAY)
     assert all(event["event_type"] != "fx_currency" for event in hidden["events"])
     monkeypatch.setattr(market_data, "display_fx", lambda: True)
@@ -77,12 +82,18 @@ def test_fx_threshold_events_stay_in_the_database_but_not_in_the_panel(tmp_path,
 
 def test_the_api_hides_fx_rows_that_an_older_archive_still_holds(monkeypatch):
     from api import _engine, briefing_store, story_lifecycle
-    stored_market = {"status": "ok", "items": [{"series_id": "brent_spot"}, {"series_id": "fx_usd_try"}, {"series_id": "fx_usd_eur"}],
-                     "events": [{"event_type": "fx_currency"}, {"event_type": "fuel_energy"}]}
+    stored_market = {"status": "ok", "items": [
+        {"series_id": "brent_spot"},
+        {"series_id": "fx_usd_try"},
+        {"series_id": "fx_usd_eur"},
+        {"series_id": "fx_usd_inr"},
+    ], "events": [{"event_type": "fx_currency"}, {"event_type": "fuel_energy"}]}
     day = {"date": "2026-10-16", "status": "ok", "stories": [], "market": stored_market, "last_pipeline_run_at": "2026-10-16T08:00:00+00:00"}
     monkeypatch.setattr(briefing_store, "read_json", lambda path: json.loads(json.dumps(day)) if path == briefing_store.latest_path() else None)
     monkeypatch.setattr(story_lifecycle, "utc_now", lambda: story_lifecycle.parse_iso("2026-10-16T09:00:00+00:00"))
+    # Default filters out non-configured FX (like INR) while serving EUR and TRY
+    served_default = _engine.get_ready_briefing("daily")["market"]
+    assert [item["series_id"] for item in served_default["items"]] == ["brent_spot", "fx_usd_try", "fx_usd_eur"]
+    monkeypatch.setattr(market_data, "display_fx", lambda: False)
     served = _engine.get_ready_briefing("daily")["market"]
     assert [item["series_id"] for item in served["items"]] == ["brent_spot"] and [e["event_type"] for e in served["events"]] == ["fuel_energy"]
-    monkeypatch.setattr(market_data, "display_fx", lambda: True)
-    assert len(_engine.get_ready_briefing("daily")["market"]["items"]) == 3

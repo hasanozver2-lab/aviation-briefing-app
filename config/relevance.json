@@ -143,10 +143,15 @@
           ],
           "regex_patterns": [
             "\\b(?:marks|celebrates|celebrating|commemorates)\\s+\\d+\\s+years\\b",
-            "\\b\\d+(?:st|nd|rd|th)\\s+anniversary\\s+of\\s+(?:service|operations|flights)\\b",
+            "\\b\\d+(?:st|nd|rd|th)\\s+anniversary\\s+of\\s+(?:service|operations|flights|the\\s+crash|the\\s+disaster)\\b",
             "\\bcelebrates\\s+(?:major\\s+)?passenger\\s+milestone",
             "(?:€|\\$|£)\\s*\\d+\\s+away\\b",
-            "\\boutlines\\s+\\d+\\s+longest\\b"
+            "\\boutlines\\s+\\d+\\s+longest\\b",
+            "\\büzerinden\\s+\\d+\\s+yıl\\s+geçti\\b",
+            "\\bkazasının\\s+\\d+\\.\\s*yıl",
+            "\\b\\d+\\s+yıl\\s+önce\\s+bugün\\b",
+            "\\b\\d+\\s+years?\\s+(?:since|after)\\s+(?:the\\s+)?(?:crash|disaster|tragedy)\\b",
+            "\\b\\d+\\s+years?\\s+ago\\s+today\\b"
           ],
           "keep_action_terms": [
             "new route*",
@@ -157,7 +162,11 @@
             "firm order",
             "acquires",
             "yeni hat*",
-            "frekans artır*"
+            "frekans artır*",
+            "final report",
+            "preliminary report",
+            "nihai rapor*",
+            "kaza kırım rapor*"
           ]
         },
         "vague_teasers": {

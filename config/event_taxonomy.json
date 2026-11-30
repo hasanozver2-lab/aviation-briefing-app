@@ -659,6 +659,26 @@
       "simulated emergency*",
       "tatbikat*"
     ],
+    "memorial_patterns": [
+      "\\büzerinden\\s+\\d+\\s+yıl\\s+geçti\\b",
+      "\\bkazasının\\s+\\d+\\.\\s*yıl",
+      "\\b\\d+\\s+yıl\\s+önce\\s+bugün\\b",
+      "\\b\\d+\\s+years?\\s+(?:since|after)\\s+(?:the\\s+)?(?:crash|disaster|tragedy|accident)\\b",
+      "\\banniversary\\s+of\\s+(?:the\\s+)?(?:crash|disaster|tragedy|accident)\\b",
+      "\\b\\d+\\s+years?\\s+ago\\s+today\\b",
+      "\\bin\\s+memoriam\\b"
+    ],
+    "investigation_keep_terms": [
+      "final report",
+      "preliminary report",
+      "investigation report",
+      "ntsb",
+      "aaib",
+      "bea",
+      "nihai rapor*",
+      "kaza kırım rapor*",
+      "soruşturma rapor*"
+    ],
     "strong_context_terms": [
       "airline*",
       "airliner*",

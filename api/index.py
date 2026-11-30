@@ -34,7 +34,12 @@ class handler(BaseHTTPRequestHandler):
                 self.send_json({"error": "Briefing refreshes run in GitHub Actions."}, status=405)
                 return
             try:
-                data = engine.get_ready_briefing(mode=mode, date=query.get("date", [None])[0], include_low=engine.wants_low(query))
+                search_q = (query.get("search") or [""])[0].strip()
+                if search_q:
+                    days_val = (query.get("days") or ["30"])[0]
+                    data = engine.search_briefing_archive(search_q, days=days_val)
+                else:
+                    data = engine.get_ready_briefing(mode=mode, date=query.get("date", [None])[0], include_low=engine.wants_low(query))
                 self.send_json(data, cache_control="public, s-maxage=60, stale-while-revalidate=300")
             except engine.BriefingNotFound as e:
                 self.send_json({"error": str(e)}, status=404)

@@ -137,15 +137,34 @@
     .flash-alert-banner { background: var(--black); color: #FFF; padding: 12px 14px; font: 500 13.5px/1.45 var(--sans); }
     .flash-alert-banner strong { color: var(--yellow); }
 
-    /* Archive controls */
+    /* Archive controls & multi-day search */
     .archive-controls { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 6px; margin: 14px var(--pad) 0; padding: 12px; background: var(--card); border: 1.5px solid var(--black); font: 600 12px/1.4 var(--sans); }
     .archive-controls[hidden] { display: none; }
     .archive-controls label { grid-column: 1 / -1; font: 600 10.5px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
     .archive-controls input { min-height: 44px; padding: 0 10px; border: 1.5px solid var(--black); background: #FFF; font: 600 15px/1 var(--mono); color: var(--ink); border-radius: 0; }
-    .archive-controls button { width: 44px; height: 44px; background: var(--black); color: var(--yellow); font: 800 18px/1 var(--sans); }
-    .archive-controls button:disabled { background: #C9C9C4; color: #FFF; }
+    .archive-controls > button { width: 44px; height: 44px; background: var(--black); color: var(--yellow); font: 800 18px/1 var(--sans); }
+    .archive-controls > button:disabled { background: #C9C9C4; color: #FFF; }
     .archive-note { grid-column: 1 / -1; font: 400 12px/1.45 var(--sans); color: var(--muted); }
     #archive-status { grid-column: 1 / -1; font: 600 12px/1.3 var(--mono); }
+    .archive-search-wrap { grid-column: 1 / -1; margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--rule); display: flex; flex-direction: column; gap: 8px; }
+    .archive-search-row { display: grid; grid-template-columns: minmax(0,1fr) auto auto; gap: 6px; }
+    .archive-search-row input[type="search"] { min-height: 42px; padding: 0 10px; border: 1.5px solid var(--black); background: #FFF; font: 500 14px/1 var(--sans); color: var(--ink); }
+    .archive-search-select { min-height: 42px; padding: 0 8px; border: 1.5px solid var(--black); background: var(--paper-2); font: 700 11.5px/1 var(--mono); color: var(--ink); }
+    .archive-search-btn { min-height: 42px; padding: 0 14px; background: var(--black); color: var(--yellow); font: 800 12.5px/1 var(--sans); text-transform: uppercase; letter-spacing: .04em; width: auto !important; }
+    .archive-search-clear { min-height: 34px; padding: 0 10px; background: var(--paper-2); color: var(--ink); border: 1px solid var(--rule-2); font: 700 11.5px/1 var(--sans); width: auto !important; }
+    .archive-quick-chips { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+    .archive-qchip { min-height: 28px; padding: 0 9px; background: var(--paper-2); border: 1px solid var(--rule-2); color: var(--ink-2); font: 700 11px/1 var(--mono); width: auto !important; height: auto !important; }
+    .archive-qchip:hover { background: var(--yellow); color: var(--black); border-color: var(--black); }
+    .kicker .archive-date-badge { background: var(--black); color: var(--yellow); padding: 3px 6px; font: 700 10px/1.1 var(--mono); }
+
+    /* Executive share bars */
+    .exec-share-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .exec-share-btn { min-height: 28px; padding: 0 9px; background: #222226; color: var(--yellow); border: 1px solid #3A3A40; font: 700 10.5px/1 var(--sans); letter-spacing: .03em; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
+    .exec-share-btn:hover { background: var(--yellow); color: var(--black); border-color: var(--yellow); }
+    .art-share-bar { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 14px; background: var(--paper-2); border: 1px solid var(--rule-2); align-items: center; }
+    .art-share-lbl { font: 700 10.5px/1 var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-right: 4px; }
+    .art-share-btn { min-height: 36px; padding: 0 12px; background: var(--black); color: var(--yellow); font: 800 12px/1 var(--sans); text-decoration: none; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+    .art-share-btn.secondary { background: var(--card); color: var(--ink); border: 1.5px solid var(--black); }
 
     /* Market strip */
     .market { background: var(--card); border-bottom: 1px solid var(--rule); box-shadow: 0 0 0 100vmax var(--card); clip-path: inset(0 -100vmax); }
@@ -155,7 +174,7 @@
     .ticker::-webkit-scrollbar { display: none; }
     .ticker > span { flex-shrink: 0; padding: 7px 0; }
     .ticker > span > small { display: block; margin-top: 5px; font-size: 10px; color: var(--muted); }
-    .ticker::before { content: "FUEL"; color: var(--faint); }
+    .ticker::before { content: "FUEL & FX"; color: var(--faint); }
     .up { color: var(--green); } .down { color: var(--red); }
     .mkt-toggle { flex: none; min-height: 44px; font: 800 11px/1 var(--sans); letter-spacing: .1em; text-transform: uppercase; }
     .mkt-table[hidden] { display: none; }
@@ -186,6 +205,26 @@
     .kicker .new { background: var(--black); color: var(--yellow); padding: 4px 6px; font-weight: 700; }
     .kicker .updated { border: 1.5px solid var(--rule-2); color: var(--ink-2); padding: 3px 5px; font-weight: 700; }
     .kicker .yesterday-badge { background: #2A2B32; color: #EAEAE5; border: 1px solid #444754; font: 700 9.5px/1.3 var(--mono); padding: 2px 6px; letter-spacing: .05em; text-transform: uppercase; }
+    .kicker .rival-badge { background: #FFF2F2; color: var(--red); border: 1.5px solid var(--red); padding: 3px 6px; font: 800 9.5px/1.1 var(--sans); letter-spacing: .06em; text-transform: uppercase; }
+    .rival-corridor-box { background: #FFF7F7; border-left: 4px solid var(--red); padding: 10px 12px; font: 500 13.5px/1.45 var(--sans); color: var(--ink); }
+    .rival-corridor-box strong { font-weight: 800; color: var(--red); }
+
+    /* Executive 30-Second Digest */
+    .exec-digest { margin: 14px var(--pad) 0; background: var(--card); border: 1.5px solid var(--black); display: flex; flex-direction: column; }
+    .exec-digest-head { padding: 10px 14px; background: var(--black); color: #FFF; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+    .exec-digest-title { font: 800 12.5px/1.2 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--yellow); display: inline-flex; align-items: center; gap: 7px; }
+    .exec-digest-sub { font: 600 10.5px/1.2 var(--mono); color: #D4D4D8; }
+    .exec-digest-list { display: flex; flex-direction: column; }
+    .exec-digest-item { width: 100%; text-align: left; padding: 11px 14px; border-top: 1px solid var(--rule); background: var(--card); cursor: pointer; display: grid; grid-template-columns: 24px minmax(0,1fr); gap: 8px; align-items: start; }
+    .exec-digest-item:first-child { border-top: 0; }
+    .exec-digest-item:hover { background: #FAFAF7; }
+    .exec-digest-idx { width: 20px; height: 20px; background: var(--black); color: var(--yellow); font: 800 11px/20px var(--mono); text-align: center; margin-top: 1px; }
+    .exec-digest-body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .exec-digest-kicker { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font: 700 10px/1.2 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+    .exec-digest-metric { background: var(--yellow); color: var(--black); padding: 2px 6px; font: 700 10px/1.2 var(--mono); text-transform: none; }
+    .exec-digest-rival { color: var(--red); font-weight: 800; }
+    .exec-digest-text { font: 600 13.5px/1.4 var(--sans); color: var(--ink); text-wrap: pretty; }
+    .exec-digest-pulse { padding: 8px 14px; background: var(--paper-2); border-top: 1px solid var(--rule-2); font: 600 10.5px/1.4 var(--mono); color: var(--ink-2); }
 
     /* Lead story */
     .lead-story { margin: 16px var(--pad) 0; padding: 16px; background: var(--card); border: 1px solid var(--rule); display: flex; flex-direction: column; gap: 10px; cursor: pointer; }
@@ -511,11 +550,19 @@
         <div class="drawer-market-grid">
           <div class="drawer-market-chip">
             <span id="drawer-brent-lbl">Brent Spot</span>
-            <span id="drawer-brent-val">110.58 USD</span>
+            <span id="drawer-brent-val">—</span>
           </div>
           <div class="drawer-market-chip">
             <span id="drawer-crack-lbl">Crack Margin</span>
-            <span id="drawer-crack-val">65.47 USD</span>
+            <span id="drawer-crack-val">—</span>
+          </div>
+          <div class="drawer-market-chip">
+            <span>EUR/USD</span>
+            <span id="drawer-eurusd-val">—</span>
+          </div>
+          <div class="drawer-market-chip">
+            <span>USD/TRY</span>
+            <span id="drawer-usdtry-val">—</span>
           </div>
         </div>
       </div>
@@ -565,11 +612,31 @@
     </div>
     <div class="stale" id="stale" role="status" hidden></div>
     <section id="archive-controls" class="archive-controls" aria-label="Briefing archive" hidden>
-      <label for="archive-date">Archive date</label>
+      <label for="archive-date" id="archive-date-lbl">Archive date</label>
       <input id="archive-date" type="date" required>
       <button id="archive-prev" type="button" aria-label="Previous archive day">←</button>
       <button id="archive-next" type="button" aria-label="Next archive day">→</button>
-      <p class="archive-note">Previously collected stories, including the lower-score archive. Dates follow Istanbul time.</p>
+      <div class="archive-search-wrap">
+        <label for="archive-search-input" id="archive-search-lbl">Multi-day topic &amp; airline search</label>
+        <form id="archive-search-form" class="archive-search-row">
+          <input id="archive-search-input" type="search" maxlength="120" placeholder="Search A321XLR, PW1100G, Lufthansa, Boeing…">
+          <select id="archive-search-days" class="archive-search-select" aria-label="Search window">
+            <option value="30">30d</option>
+            <option value="90">90d</option>
+          </select>
+          <button id="archive-search-submit" class="archive-search-btn" type="submit">Search</button>
+        </form>
+        <div class="archive-quick-chips">
+          <button type="button" class="archive-qchip" data-archive-q="A321XLR">A321XLR</button>
+          <button type="button" class="archive-qchip" data-archive-q="PW1100G">PW1100G</button>
+          <button type="button" class="archive-qchip" data-archive-q="Boeing">Boeing</button>
+          <button type="button" class="archive-qchip" data-archive-q="Airbus">Airbus</button>
+          <button type="button" class="archive-qchip" data-archive-q="Lufthansa">Lufthansa</button>
+          <button type="button" class="archive-qchip" data-archive-q="Qatar Airways">Qatar Airways</button>
+          <button type="button" id="archive-search-clear" class="archive-search-clear" hidden>✕ Clear search</button>
+        </div>
+      </div>
+      <p class="archive-note" id="archive-note-txt">Previously collected stories, including the lower-score archive. Dates follow Istanbul time.</p>
       <span id="archive-status" role="status" aria-live="polite"></span>
     </section>
 
@@ -1057,6 +1124,19 @@
       const artBack = $("art-back");
       if (artBack) artBack.textContent = backTitles[state.page] || t("story_back_briefing");
 
+      const archDateLbl = $("archive-date-lbl");
+      if (archDateLbl) archDateLbl.textContent = t("archive_title");
+      const archNoteTxt = $("archive-note-txt");
+      if (archNoteTxt) archNoteTxt.textContent = t("archive_note");
+      const archSearchLbl = $("archive-search-lbl");
+      if (archSearchLbl) archSearchLbl.textContent = lang === "tr" ? "Çok günlü konu & havayolu arama (30–90 gün)" : "Multi-day topic & airline search (30–90d)";
+      const archSearchInput = $("archive-search-input");
+      if (archSearchInput) archSearchInput.placeholder = lang === "tr" ? "A321XLR, PW1100G, Lufthansa, Boeing ara…" : "Search A321XLR, PW1100G, Lufthansa, Boeing…";
+      const archSearchBtn = $("archive-search-submit");
+      if (archSearchBtn) archSearchBtn.textContent = lang === "tr" ? "Ara" : "Search";
+      const archClearBtn = $("archive-search-clear");
+      if (archClearBtn) archClearBtn.textContent = lang === "tr" ? "✕ Aramayı temizle" : "✕ Clear search";
+
       document.querySelectorAll("[data-lang]").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.lang === lang);
       });
@@ -1126,9 +1206,14 @@
       const level = LEVEL_LABELS[story.level];
       const isFlash = Boolean(story && (story.is_flash_alert || (story.badges && story.badges.includes("flash_alert"))));
       const overnightBadge = (state.page !== "archive" && story.is_overnight) ? `<span class="yesterday-badge" lang="${state.uiLang}">${state.uiLang === "tr" ? "DÜN GECE" : "YESTERDAY"}</span>` : "";
+      const rm = story && story.rival_move;
+      const rivalBadge = rm && rm.carrier ? `<span class="rival-badge" lang="${state.uiLang}">${escapeHtml(state.uiLang === "tr" ? `RAKİP HAMLESİ · ${rm.carrier}` : `RIVAL MOVE · ${rm.carrier}`)}</span>` : "";
+      const archDate = (state.page === "archive" && story && story.archive_date) ? `<span class="archive-date-badge" lang="en">${escapeHtml(story.archive_date)}</span>` : "";
       return [
+        archDate,
         isUnverified(story) ? `<span lang="en">Source not checked</span>` : "",
         isFlash ? `<span lang="en" class="flash-alert-badge">FLASH ALERT</span>` : "",
+        rivalBadge,
         overnightBadge,
         level ? `<span lang="en" class="lvl-${escapeHtml(story.level)}">${level}</span>` : "",
         badges.has("breaking") ? `<span lang="en" class="breaking">Breaking</span>` : "",
@@ -1286,6 +1371,8 @@
         && new Date(value + "T00:00:00Z").toISOString().slice(0, 10) === value && value <= istanbulToday();
     }
     function renderArchive(data) {
+      state.archiveSearchQuery = "";
+      if ($("archive-search-clear")) $("archive-search-clear").hidden = true;
       state.archiveData = data;
       state.stories = visibleStories(data);
       state.filter = "All";
@@ -1293,6 +1380,56 @@
       $("archive-status").textContent = `${state.stories.length} stories collected for this day.`;
       renderList();
       openLinkedStory();
+    }
+    async function runArchiveSearch(rawQuery, rawDays) {
+      const q = String(rawQuery || "").trim();
+      const daysVal = Number(rawDays) === 90 ? 90 : 30;
+      const isTr = state.uiLang === "tr";
+      if (q.length < 2) {
+        $("archive-status").textContent = isTr ? "En az 2 karakterlik bir arama terimi girin." : "Enter at least 2 characters to search.";
+        return;
+      }
+      const requestId = ++archiveRequestId;
+      state.archiveSearchQuery = q;
+      state.stories = [];
+      state.order = [];
+      if ($("archive-search-input")) $("archive-search-input").value = q;
+      if ($("archive-search-days")) $("archive-search-days").value = String(daysVal);
+      if ($("archive-search-clear")) $("archive-search-clear").hidden = false;
+      $("dateline").textContent = isTr ? `Arşiv Arama · "${q}" (${daysVal}g)` : `Archive Search · "${q}" (${daysVal}d)`;
+      $("updated").textContent = isTr ? `Son ${daysVal} gün tarandı` : `Past ${daysVal} days`;
+      $("stale").hidden = true;
+      $("market").hidden = true;
+      $("new-pill").hidden = true;
+      $("archive-status").textContent = isTr ? `"${q}" için son ${daysVal} gün taranıyor…` : `Searching past ${daysVal} days for "${q}"…`;
+      $("content").innerHTML = `<div class="state">${escapeHtml(isTr ? "Arşiv bültenleri taranıyor…" : "Scanning archived briefings…")}</div>`;
+      try {
+        const params = new URLSearchParams({ search: q, days: String(daysVal) });
+        const response = await fetch(`${BRIEFING_URL}?${params}`, { headers: { "Accept": "application/json" } });
+        if (requestId !== archiveRequestId || state.page !== "archive") return;
+        if (!response.ok || !(response.headers.get("content-type") || "").includes("application/json")) throw new Error("Search failed");
+        const data = await response.json();
+        if (requestId !== archiveRequestId || state.page !== "archive") return;
+        state.archiveData = data;
+        state.stories = Array.isArray(data.stories) ? data.stories : [];
+        state.filter = "All";
+        updateMastCount();
+        $("archive-status").textContent = isTr
+          ? `"${q}" için ${data.days_scanned || 0} arşiv gününde ${state.stories.length} eşleşen haber bulundu.`
+          : `Found ${state.stories.length} matching stories across ${data.days_scanned || 0} archived days for "${q}".`;
+        renderList();
+      } catch (err) {
+        if (requestId !== archiveRequestId || state.page !== "archive") return;
+        $("archive-status").textContent = isTr ? "Arşiv araması tamamlanamadı. Tekrar deneyin." : "Archive search couldn't be completed. Please try again.";
+        $("content").innerHTML = `<div class="state">${escapeHtml(isTr ? "Arama sırasında bağlantı hatası oluştu." : "Search failed. Please try again.")}</div>`;
+        console.error("Archive search failed:", err);
+      }
+    }
+    function clearArchiveSearch() {
+      state.archiveSearchQuery = "";
+      if ($("archive-search-input")) $("archive-search-input").value = "";
+      if ($("archive-search-clear")) $("archive-search-clear").hidden = true;
+      loadArchive(state.archiveDate || previousDate(istanbulToday()));
     }
     async function loadArchive(dateText) {
       if (!validArchiveDate(dateText)) { $("archive-status").textContent = "Choose a valid date up to today."; return; }
@@ -1493,31 +1630,92 @@
         + `<p>${escapeHtml(isTr ? "Politika gereği hariç tutulanlar hata sayılmaz: " : "Policy exclusions are counted separately from errors: ")}${Number(counts.excluded_policy) || 0}. ${escapeHtml(isTr ? "Aday kaynaklar onay alınmadan açılmaz." : "Candidates stay inactive until approved.")}</p>`;
     }
 
+    function renderExecutiveDigest(digest) {
+      if (!digest || digest.status !== "ok" || !Array.isArray(digest.items) || !digest.items.length) return "";
+      const isTr = state.uiLang === "tr";
+      const title = isTr ? "⚡ 30 SANİYEDE BUGÜN · YÖNETİCİ ÖZETİ" : "⚡ TODAY IN 30 SECONDS · EXECUTIVE DIGEST";
+      const rivalCount = Number(digest.rival_move_count) || 0;
+      const sub = isTr
+        ? `${digest.story_count || digest.items.length} doğrulanmış haber${rivalCount ? ` · ${rivalCount} rakip hamlesi` : ""}`
+        : `${digest.story_count || digest.items.length} verified stories${rivalCount ? ` · ${rivalCount} rival moves` : ""}`;
+      const rows = digest.items.map((item, idx) => {
+        const label = isTr ? item.label_tr : item.label_en;
+        const badge = isTr ? item.badge_tr : item.badge_en;
+        const text = item.summary || item.headline || "";
+        const sLang = item.story_language === "tr" ? "tr" : "en";
+        return `<button class="exec-digest-item" type="button" data-open="${escapeHtml(String(item.story_id || "").toLowerCase())}">
+          <span class="exec-digest-idx">${idx + 1}</span>
+          <span class="exec-digest-body">
+            <span class="exec-digest-kicker">
+              <span lang="${state.uiLang}">${escapeHtml(label)}</span>
+              ${badge ? `<span class="exec-digest-rival" lang="${state.uiLang}">${escapeHtml(badge)}</span>` : ""}
+              ${item.metric ? `<span class="exec-digest-metric" lang="en">${escapeHtml(item.metric)}</span>` : ""}
+              ${item.source ? `<span lang="en">· ${escapeHtml(item.source)}</span>` : ""}
+            </span>
+            <span class="exec-digest-text" lang="${sLang}">${escapeHtml(text)}</span>
+          </span>
+        </button>`;
+      }).join("");
+      const pulse = isTr ? digest.pulse_tr : digest.pulse_en;
+      return `<section class="exec-digest" aria-label="${escapeHtml(title)}">
+        <div class="exec-digest-head">
+          <div>
+            <span class="exec-digest-title" lang="${state.uiLang}">${escapeHtml(title)}</span>
+            <div class="exec-digest-sub" lang="${state.uiLang}" style="margin-top:3px">${escapeHtml(sub)}</div>
+          </div>
+          <div class="exec-share-row">
+            <button type="button" class="exec-share-btn" data-exec-share="whatsapp">💬 WhatsApp</button>
+            <button type="button" class="exec-share-btn" data-exec-share="email">✉️ ${escapeHtml(isTr ? "E-posta" : "Email")}</button>
+            <button type="button" class="exec-share-btn" data-exec-share="copy">📋 ${escapeHtml(isTr ? "Özeti Kopyala" : "Copy Digest")}</button>
+          </div>
+        </div>
+        <div class="exec-digest-list">${rows}</div>
+        ${pulse ? `<div class="exec-digest-pulse" lang="${state.uiLang}">${escapeHtml(pulse)}</div>` : ""}
+      </section>`;
+    }
+
     function renderTrafficPanel(traffic) {
       if (!traffic) return "";
       const isAirspacePage = state.page === "airspace";
       const actionBtn = isAirspacePage ? "" : `<button class="traffic-link-btn" type="button" data-page="airspace">${escapeHtml(t("traffic_airspace_btn"))}</button>`;
       const isTr = state.uiLang === "tr";
       if (traffic.status === "unavailable" || traffic.is_estimate || traffic.data_type === "modelled_estimate") {
-        // Hide empty traffic-panel notice when no live flight feed is connected
+        // Hide empty traffic-panel notice when no verified flight feed is connected
         return "";
       }
+      const isMeasured = traffic.data_type === "measured_official";
+      const panelTitle = isMeasured
+        ? (isTr ? "Avrupa & Türkiye Hava Trafiği (EUROCONTROL)" : "European & Türkiye Flight Traffic (EUROCONTROL)")
+        : t("traffic_title");
+      const badgeLabel = isMeasured
+        ? (isTr ? "Resmî Ölçüm" : "Official Measured")
+        : t("traffic_estimate_badge");
+      const badgeColor = isMeasured ? "#22C55E" : "#E5A93C";
+      const badgeTip = isMeasured
+        ? (isTr ? "EUROCONTROL Network Manager resmî günlük IFR uçuş istatistikleri." : "Official EUROCONTROL Network Manager daily IFR flight counts.")
+        : t("traffic_estimate_tooltip");
+      const primaryLabel = isMeasured
+        ? (isTr ? "Avrupa Ağ Uçuşu (Günlük)" : "European Network Flights (Daily)")
+        : t("traffic_commercial_today");
+      const secondaryLabel = traffic.secondary_metric_type === "rolling_7d_avg"
+        ? (isTr ? "7 Günlük Hareketli Ort." : "7-Day Rolling Average")
+        : t("traffic_airborne_now");
       return `<div class="traffic-panel" lang="${state.uiLang}">
         <div class="traffic-head">
-          <span class="traffic-title"><span class="traffic-live-dot"></span> ${escapeHtml(t("traffic_title"))} <span class="estimate-pill" style="font-size:10px;font-weight:700;padding:2px 6px;border-radius:3px;background:rgba(255,255,255,0.12);color:#E5A93C;text-transform:uppercase;letter-spacing:0.5px" title="${escapeHtml(t("traffic_estimate_tooltip"))}">${escapeHtml(t("traffic_estimate_badge"))}</span></span>
+          <span class="traffic-title"><span class="traffic-live-dot"></span> ${escapeHtml(panelTitle)} <span class="estimate-pill" style="font-size:10px;font-weight:700;padding:2px 6px;border-radius:3px;background:rgba(255,255,255,0.12);color:${badgeColor};text-transform:uppercase;letter-spacing:0.5px" title="${escapeHtml(badgeTip)}">${escapeHtml(badgeLabel)}</span></span>
           <div style="display:flex;align-items:center;gap:10px">
-            <span class="traffic-source" title="${escapeHtml(t("traffic_estimate_tooltip"))}">${escapeHtml(isTr ? (traffic.source_tr || traffic.source || "ICAO / Eurocontrol Bazları") : (traffic.source_en || traffic.source || "ICAO / Eurocontrol Baselines"))}</span>
+            <span class="traffic-source" title="${escapeHtml(badgeTip)}">${escapeHtml(isTr ? (traffic.source_tr || traffic.source || "EUROCONTROL") : (traffic.source_en || traffic.source || "EUROCONTROL"))}</span>
             ${actionBtn}
           </div>
         </div>
         <div class="traffic-grid">
           <div class="traffic-card">
             <span class="traffic-val">${escapeHtml(traffic.daily_commercial_flights_str || "—")} <span class="traffic-trend">${escapeHtml(traffic.trend_yoy_pct || "")}</span></span>
-            <span class="traffic-label">${escapeHtml(t("traffic_commercial_today"))}</span>
+            <span class="traffic-label">${escapeHtml(primaryLabel)}</span>
           </div>
           <div class="traffic-card">
             <span class="traffic-val">${escapeHtml(traffic.active_airborne_now_str || "—")}</span>
-            <span class="traffic-label">${escapeHtml(t("traffic_airborne_now"))}</span>
+            <span class="traffic-label">${escapeHtml(secondaryLabel)}</span>
           </div>
           ${(traffic.regions || []).slice(0, 2).map(r => `
             <div class="traffic-card">
@@ -1971,6 +2169,9 @@
       let html = stories.length ? "" : `<div class="state">${EMPTY_TEXT}</div>`;
       const radar = state.data && state.data.airspace_radar;
       const traffic = radar && radar.global_traffic;
+      if (state.page === "briefing" && showBlock && state.data && state.data.executive_digest) {
+        html += renderExecutiveDigest(state.data.executive_digest);
+      }
       if (traffic && state.page === "briefing" && showBlock) {
         html += renderTrafficPanel(traffic);
       }
@@ -2005,25 +2206,40 @@
         .sort((a, b) => (MARKET_ORDER.indexOf(a.series_id) + 99) % 99 - (MARKET_ORDER.indexOf(b.series_id) + 99) % 99);
       const label = (it) => {
         if (MARKET_LABELS[it.series_id]) return MARKET_LABELS[it.series_id];
+        if (it.series_id === "fx_usd_eur") return ["EUR/USD", "EUR / USD"];
         const m = /^fx_usd_([a-z]{3})$/.exec(it.series_id || "");
         return m ? [`USD/${m[1].toUpperCase()}`, `USD / ${m[1].toUpperCase()}`] : [it.name || it.series_id, it.name || it.series_id];
       };
+      const dispVal = (it) => (it.series_id === "fx_usd_eur" && Number(it.value) > 0) ? (1 / Number(it.value)) : it.value;
+      const dispUnit = (it) => it.series_id === "fx_usd_eur" ? "USD per EUR" : (it.unit || "");
+      const dispSpark = (it) => (it.series_id === "fx_usd_eur" && Array.isArray(it.sparkline))
+        ? it.sparkline.map(p => ({ date: p.date, value: Number(p && p.value) > 0 ? 1 / Number(p.value) : NaN }))
+        : it.sparkline;
       if (!items.length) { $("market").hidden = true; return; }      // nothing to show: no empty strip
       const present = new Set(items.map(it => it.series_id));
       const missing = MARKET_ORDER.filter(id => !present.has(id)).map(id => label({ series_id: id })[0]);
-      const chg = (it) => { const value = it.changes && it.changes.daily_pct; return value == null || value === "" ? NaN : Number(value); };
+      const chg = (it) => {
+        const value = it.changes && it.changes.daily_pct;
+        if (value == null || value === "") return NaN;
+        const num = Number(value);
+        return it.series_id === "fx_usd_eur" ? -num : num;
+      };
       const cls = (v) => Number.isFinite(v) ? (v >= 0 ? "up" : "down") : "";
       const sources = [...new Set(items.map(it => String(it.source || "").split(";")[0].trim()).filter(Boolean))];
       const sourceNote = sources.length ? `Sources: ${escapeHtml(sources.join(" · "))}. ` : "";
 
       const brentItem = items.find(i => i.series_id === "brent_spot" || i.series_id === "brent_futures");
       const crackItem = items.find(i => i.series_id === "jet_fuel_brent_crack_spread");
+      const eurItem = items.find(i => i.series_id === "fx_usd_eur");
+      const tryItem = items.find(i => i.series_id === "fx_usd_try");
       const hasCrack = Boolean(crackItem && Number.isFinite(crackItem.value));
       const crackVal = hasCrack ? fmtNumber(crackItem.value, 2) : "—";
       if ($("drawer-brent-val")) $("drawer-brent-val").textContent = brentItem ? `${fmtNumber(brentItem.value, 2)} USD` : "—";
       if ($("drawer-crack-val")) $("drawer-crack-val").textContent = hasCrack ? `${crackVal} USD` : "—";
+      if ($("drawer-eurusd-val")) $("drawer-eurusd-val").textContent = eurItem && Number(eurItem.value) > 0 ? fmtNumber(1 / Number(eurItem.value), 3) : "—";
+      if ($("drawer-usdtry-val")) $("drawer-usdtry-val").textContent = tryItem && Number.isFinite(Number(tryItem.value)) ? fmtNumber(tryItem.value, 2) : "—";
 
-      $("ticker").innerHTML = items.map(it => `<span>${escapeHtml(label(it)[0])} ${fmtNumber(it.value, 3)} <span class="${cls(chg(it))}">${fmtChange(chg(it))}</span> <small>${escapeHtml(it.as_of || "—")}${it.is_stale ? " · " + escapeHtml(state.uiLang === "tr" ? "Eski veri" : "Stale") : ""}</small></span>`).join("")
+      $("ticker").innerHTML = items.map(it => `<span>${escapeHtml(label(it)[0])} ${fmtNumber(dispVal(it), 3)} <span class="${cls(chg(it))}">${fmtChange(chg(it))}</span> <small>${escapeHtml(it.as_of || "—")}${it.is_stale ? " · " + escapeHtml(state.uiLang === "tr" ? "Eski veri" : "Stale") : ""}</small></span>`).join("")
         + (missing.length ? `<span class="mkt-miss">${missing.length} unavailable</span>` : "");
 
       $("mkt-table").innerHTML = items.map(it => {
@@ -2031,8 +2247,8 @@
         const asOf = it.as_of ? `${it.as_of}${it.carried_forward && age > 0 ? ` · ${age} d old` : ""}${it.is_stale ? " · " + (state.uiLang === "tr" ? "Eski veri" : "Stale") : ""}` : "—";
         return `<div class="mkt-line">
           <span class="mkt-name">${escapeHtml(label(it)[1])}<small>${escapeHtml(asOf)}</small></span>
-          ${sparkline(it.sparkline)}
-          <span class="mkt-val">${fmtNumber(it.value, 3)} <small>${escapeHtml(it.unit || "")}</small></span>
+          ${sparkline(dispSpark(it))}
+          <span class="mkt-val">${fmtNumber(dispVal(it), 3)} <small>${escapeHtml(dispUnit(it))}</small></span>
           <span class="mkt-chg ${cls(chg(it))}">${fmtChange(chg(it))}</span>
         </div>`;
       }).join("")
@@ -2141,6 +2357,7 @@
           ${analysisItems ? `<div class="report-takeaways"><span lang="en" class="eyebrow">Key Findings &amp; Industry Projections</span><ul class="report-bullets" lang="${lang}">${analysisItems}</ul></div>` : ""}
           ${strategic || exposure ? `<div class="impact"><span lang="en" class="eyebrow">Macro &amp; Commercial Market Outlook</span>${strategic ? `<p lang="${lang}">${escapeHtml(strategic)}</p>` : ""}${exposure}</div>` : ""}
           ${coverageHtml}
+          ${renderStoryShareBar(s)}
           ${src.url ? `<a class="report-cta-btn" lang="en" href="${safeExternalUrl(src.url)}" target="_blank" rel="noopener noreferrer"><span>View Official Report &amp; Data Tables (${escapeHtml(sourceName(s))})</span> <span aria-hidden="true">↗</span></a>` : ""}
           ${next ? `<button class="next" type="button" data-open="${escapeHtml(storyKey(next))}" data-replace="1"><span lang="en" class="eyebrow" style="color:var(--muted)">Next strategic report ↓</span><span lang="${langOf(next)}">${escapeHtml(next.headline)}</span></button>` : ""}`;
       } else {
@@ -2176,6 +2393,7 @@
           <h1 tabindex="-1" lang="${lang}">${escapeHtml(s.headline)}</h1>
           <div class="art-src" lang="en">${escapeHtml(sourceName(s))} · ${type}${src.official ? " · Official" : ""}${count > 1 ? ` · ${count} sources` : ""}${s.published_at ? " · " + escapeHtml(s.published_at) : ""}</div>
           ${artImg}
+          ${s.rival_move && s.rival_move.carrier ? `<div class="rival-corridor-box" lang="${state.uiLang}"><strong>${escapeHtml(state.uiLang === "tr" ? "Rekabet & Hub Radarı:" : "Competitor & Hub Watch:")}</strong> ${escapeHtml(s.rival_move.carrier)} — ${escapeHtml(state.uiLang === "tr" ? s.rival_move.corridor_tr : s.rival_move.corridor_en)}</div>` : ""}
           ${s.is_flash_alert ? `<div class="flash-alert-banner" lang="tr"><strong>Sektör Radarı (Kısa Sinyal):</strong> Kritik havacılık analistleri ve sektör radarı kaynaklı hızlı gelişme.</div>` : ""}
           ${s.basis === "headline_only" ? `<p class="art-src" lang="en">Based on the publisher's headline and short summary only; no figures beyond the source's own.</p>` : ""}
           ${isUnverified(s) ? `<p class="art-src" lang="en">This collected headline has not been independently checked. No verified publisher link or analysis is available; please check the named publisher yourself.</p>` : ""}
@@ -2187,6 +2405,7 @@
           ${dataPanelHtml}
           ${(!hasDataPoints && strategic) || exposure ? `<div class="impact"><span lang="en" class="eyebrow">Strategic &amp; market impact</span>${!hasDataPoints && strategic ? `<p lang="${lang}">${escapeHtml(strategic)}</p>` : ""}${exposure}</div>` : ""}
           ${coverageHtml}
+          ${renderStoryShareBar(s)}
           ${src.url ? `<a class="art-link" lang="en" href="${safeExternalUrl(src.url)}" target="_blank" rel="noopener noreferrer">Original source: ${escapeHtml(src.title || "Read full article")}${src.source_name ? " — " + escapeHtml(src.source_name) : ""} ↗</a>` : ""}
           ${next ? `<button class="next" type="button" data-open="${escapeHtml(storyKey(next))}" data-replace="1"><span lang="en" class="eyebrow" style="color:var(--muted)">Next story ↓</span><span lang="${langOf(next)}">${escapeHtml(next.headline)}</span></button>` : ""}`;
       }
@@ -2217,19 +2436,91 @@
       showToast("That story is no longer in this briefing.");
     }
 
+    function renderStoryShareBar(s) {
+      const isTr = state.uiLang === "tr";
+      return `<div class="art-share-bar" lang="${state.uiLang}">
+        <span class="art-share-lbl">${escapeHtml(isTr ? "Yönetici Özeti Paylaş:" : "Share Executive Note:")}</span>
+        <button type="button" class="art-share-btn" data-story-share="native">📤 ${escapeHtml(isTr ? "Paylaş" : "Share")}</button>
+        <button type="button" class="art-share-btn secondary" data-story-share="whatsapp">💬 WhatsApp</button>
+        <button type="button" class="art-share-btn secondary" data-story-share="email">✉️ ${escapeHtml(isTr ? "E-posta" : "Email")}</button>
+        <button type="button" class="art-share-btn secondary" data-story-share="copy">📋 ${escapeHtml(isTr ? "Kopyala" : "Copy")}</button>
+      </div>`;
+    }
+
+    function formatStoryExecText(s) {
+      if (!s) return "";
+      const isTr = state.uiLang === "tr";
+      const src = s.original_source || {};
+      const lines = [`📌 ${s.headline}`];
+      if (s.rival_move && s.rival_move.carrier) {
+        lines.push(`🎯 ${isTr ? "Rekabet Radarı" : "Competitor Watch"}: ${s.rival_move.carrier} (${isTr ? s.rival_move.corridor_tr : s.rival_move.corridor_en})`);
+      }
+      if (s.why_it_matters) lines.push(`💡 ${isTr ? "Neden Önemli" : "Why It Matters"}: ${s.why_it_matters}`);
+      if (Array.isArray(s.data_points) && s.data_points.length) {
+        lines.push(`📊 ${isTr ? "Kritik Veriler" : "Key Metrics"}: ${s.data_points.slice(0, 4).join(" · ")}`);
+      }
+      if (s.strategic_impact) lines.push(`🧭 ${isTr ? "Stratejik Etki" : "Strategic Impact"}: ${s.strategic_impact}`);
+      if (src.url) lines.push(`🔗 ${sourceName(s)}: ${src.url}`);
+      return lines.join("\n");
+    }
+
+    function formatBriefingExecText(data) {
+      if (!data) return "";
+      const isTr = state.uiLang === "tr";
+      const header = isTr
+        ? `✈️ Havacılık Yönetici Özeti | ${data.date_str || state.archiveDate || ""}`
+        : `✈️ ${data.heading || "The Aviation Briefing"}`;
+      const lines = [header];
+      const digest = data.executive_digest;
+      if (digest && Array.isArray(digest.items) && digest.items.length) {
+        lines.push("", isTr ? "⚡ 30 Saniyede Bugün:" : "⚡ Today in 30 Seconds:");
+        digest.items.forEach((it, idx) => {
+          const lbl = isTr ? it.label_tr : it.label_en;
+          const m = it.metric ? ` [${it.metric}]` : "";
+          lines.push(`${idx + 1}) ${lbl}${m}: ${it.summary || it.headline}`);
+        });
+        const pulse = isTr ? digest.pulse_tr : digest.pulse_en;
+        if (pulse) lines.push(`📈 ${pulse}`);
+      }
+      const order = (state.order.length ? state.order : state.stories).slice(0, 6);
+      if (order.length) {
+        lines.push("", isTr ? "📋 Öne Çıkan Başlıklar:" : "📋 Top Verified Headlines:");
+        order.forEach(s => {
+          lines.push(`• ${s.headline}`);
+          if (s.why_it_matters) lines.push(`  ${s.why_it_matters}`);
+          if (s.original_source && s.original_source.url) lines.push(`  ${s.original_source.url}`);
+        });
+      }
+      return lines.join("\n");
+    }
+
+    function dispatchExecShare(channel, subject, text) {
+      if (!text) return;
+      const isTr = state.uiLang === "tr";
+      const copyFallback = () => navigator.clipboard.writeText(text)
+        .then(() => showToast(isTr ? "Yönetici özeti panoya kopyalandı." : "Briefing copied to clipboard."))
+        .catch(() => showToast(isTr ? "Kopyalanamadı." : "Couldn't copy."));
+      if (channel === "copy") {
+        copyFallback();
+        return;
+      }
+      if (channel === "email") {
+        location.href = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
+        return;
+      }
+      if (channel === "whatsapp") {
+        location.href = `whatsapp://send?text=${encodeURIComponent(text)}`;
+        return;
+      }
+      if (navigator.share) navigator.share({ title: subject, text }).catch(copyFallback);
+      else copyFallback();
+    }
+
     function shareBriefing() {
       const data = state.page === "archive" ? state.archiveData : state.data;
       if (!data) return;
-      let text = `${data.heading || "The Aviation Briefing"}\n${state.page === "archive" ? `Archive · ${state.archiveDate}` : data.intro_sentence || ""}\n`;
-      const order = state.order.length ? state.order : state.stories;
-      order.forEach(s => {
-        text += `\n• ${s.headline}\n`;
-        if (s.why_it_matters) text += `  ${s.why_it_matters}\n`;
-        if (s.original_source && s.original_source.url) text += `  ${s.original_source.url}\n`;
-      });
-      const copy = () => navigator.clipboard.writeText(text).then(() => showToast("Briefing copied to clipboard.")).catch(() => showToast("Couldn't copy."));
-      if (navigator.share) navigator.share({ title: data.heading || "The Aviation Briefing", text }).catch(copy);
-      else copy();
+      const subject = data.heading || "The Aviation Briefing";
+      dispatchExecShare("native", subject, formatBriefingExecText(data));
     }
 
     // A home-screen app is frozen when it goes to the background and resumes with the OLD page code, so a
@@ -2333,6 +2624,21 @@
       $("archive-date").addEventListener("change", (e) => loadArchive(e.target.value));
       $("archive-prev").addEventListener("click", () => loadArchive(previousDate(state.archiveDate)));
       $("archive-next").addEventListener("click", () => loadArchive(shiftDate(state.archiveDate, 1)));
+      const archSearchForm = $("archive-search-form");
+      if (archSearchForm) {
+        archSearchForm.addEventListener("submit", (e) => {
+          e.preventDefault();
+          runArchiveSearch($("archive-search-input").value, $("archive-search-days").value);
+        });
+      }
+      const archClearBtn = $("archive-search-clear");
+      if (archClearBtn) archClearBtn.addEventListener("click", clearArchiveSearch);
+      $("archive-controls").addEventListener("click", (e) => {
+        const qchip = e.target.closest("[data-archive-q]");
+        if (qchip) {
+          runArchiveSearch(qchip.dataset.archiveQ, $("archive-search-days") ? $("archive-search-days").value : 30);
+        }
+      });
       $("mkt-toggle").addEventListener("click", () => {
         const table = $("mkt-table"), open = table.hidden;
         table.hidden = !open;
@@ -2340,6 +2646,12 @@
         $("mkt-toggle").setAttribute("aria-expanded", String(open));
       });
       $("content").addEventListener("click", (e) => {
+        const execShareBtn = e.target.closest("[data-exec-share]");
+        if (execShareBtn) {
+          const data = state.page === "archive" ? state.archiveData : state.data;
+          if (data) dispatchExecShare(execShareBtn.dataset.execShare, data.heading || "The Aviation Briefing", formatBriefingExecText(data));
+          return;
+        }
         const calChip = e.target.closest("[data-calendar-filter]");
         if (calChip) {
           state.calendarFilter = calChip.dataset.calendarFilter;
@@ -2439,7 +2751,16 @@
         const lead = e.target.closest(".lead-story");
         if (lead && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openArticle(lead.dataset.open); }
       });
-      $("art-body").addEventListener("click", (e) => { const n = e.target.closest("[data-open]"); if (n) stepArticle(1, true); });
+      $("art-body").addEventListener("click", (e) => {
+        const shareBtn = e.target.closest("[data-story-share]");
+        if (shareBtn) {
+          const s = state.order.find(item => storyKey(item) === state.articleId);
+          if (s) dispatchExecShare(shareBtn.dataset.storyShare, s.headline || "Aviation Briefing", formatStoryExecText(s));
+          return;
+        }
+        const n = e.target.closest("[data-open]");
+        if (n) stepArticle(1, true);
+      });
       $("art-back").addEventListener("click", () => closeArticle());
       $("art-prev").addEventListener("click", () => stepArticle(-1));
       $("art-next").addEventListener("click", () => stepArticle(1));

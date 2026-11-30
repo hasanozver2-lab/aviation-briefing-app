@@ -10,8 +10,13 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
+
+try:
+    from . import _eurocontrol_traffic
+except ImportError:
+    import _eurocontrol_traffic
 
 FEED_URL = "https://www.easa.europa.eu/en/domains/air-operations/czibs/feed.xml"
 CZIB_PORTAL_URL = "https://www.easa.europa.eu/en/domains/air-operations/czibs"
@@ -599,7 +604,7 @@ def get_global_flight_traffic(now=None):
     }
 
 
-def load_radar(xml_text=None, opener=None, timeout=6, now=None):
+def load_radar(xml_text=None, opener=None, timeout=6, now=None, traffic_fetcher=None):
     """Return the complete Airspace & Conflict Zone Radar data structure."""
     raw_xml = xml_text if xml_text is not None else fetch_czib_feed(timeout=timeout, opener=opener)
     feed_items = parse_czib_feed(raw_xml) if raw_xml else []
@@ -630,7 +635,13 @@ def load_radar(xml_text=None, opener=None, timeout=6, now=None):
     if updated_time.tzinfo is None:
         updated_time = updated_time.replace(tzinfo=timezone.utc)
 
-    global_traffic = get_global_flight_traffic(now=updated_time)
+    global_traffic = None
+    if traffic_fetcher is not None:
+        global_traffic = _eurocontrol_traffic.fetch_eurocontrol_traffic(now=updated_time, fetcher=traffic_fetcher)
+    elif xml_text is None and opener is None:
+        global_traffic = _eurocontrol_traffic.fetch_eurocontrol_traffic(now=updated_time)
+    if not global_traffic:
+        global_traffic = get_global_flight_traffic(now=updated_time)
 
     feed_warning_tr = None if is_live else "Canlı EASA akışına ulaşılamadı. Son doğrulanmış hava sahası bültenleri (arşiv) gösteriliyor."
     feed_warning_en = None if is_live else "Real-time EASA CZIB feed currently unreachable. Displaying verified baseline conflict zones."
@@ -700,6 +711,18 @@ def present_radar(radar, now=None, stories=None):
     traffic = radar.get("global_traffic") or {}
     if not traffic or traffic.get("is_estimate") or traffic.get("data_type") == "modelled_estimate":
         radar["global_traffic"] = get_global_flight_traffic(now=now)
+    elif traffic.get("data_type") == "measured_official" and traffic.get("as_of"):
+        ref_now = now if isinstance(now, datetime) else datetime.now(timezone.utc)
+        if ref_now.tzinfo is None:
+            ref_now = ref_now.replace(tzinfo=timezone.utc)
+        try:
+            age_days = max(0, (ref_now.date() - date.fromisoformat(str(traffic["as_of"]))).days)
+            traffic = dict(traffic)
+            traffic["age_days"] = age_days
+            traffic["is_stale"] = age_days > _eurocontrol_traffic.STALE_AFTER_DAYS
+            radar["global_traffic"] = traffic
+        except ValueError:
+            radar["global_traffic"] = get_global_flight_traffic(now=now)
 
     zones = radar.get("zones") or []
     for z in zones:

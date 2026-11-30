@@ -113,16 +113,13 @@ def test_approved_trade_sources_are_active_while_the_broad_transport_feed_stays_
     active = {
         "AirlineGeeks": "rss",
         "Australian Aviation": "rss",
+        "UK Department for Transport": "atom",
     }
 
     for name, method in active.items():
         row = rows[name]
         assert row["status"] == "active" and row["active"] == "1"
         assert discovered[source_catalog.source_slug(name)]["method"] == method
-
-    transport = rows["UK Department for Transport"]
-    assert transport["status"] == "candidate_verified" and transport["active"] == "0"
-    assert discovered["uk_department_for_transport"]["method"] == "atom"
 
     assert rows["AirlineGeeks"]["tier"] == "4"
     assert rows["Australian Aviation"]["tier"] == "2"

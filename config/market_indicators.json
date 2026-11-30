@@ -40,7 +40,8 @@
     "_doc": "EIA is primary when EIA_API_KEY is set; otherwise FRED serves the same EIA spot series. Yahoo BZ=F futures are stored separately from Brent spot. IATA is an external reference link only and is never ingested."
   },
   "market": {
-    "display_fx": false,
-    "_doc": "ECB rates are still collected and stored; with display_fx false the API serves no fx_usd_* items or fx events. Values are CURRENCY per 1 USD (USD/EUR 0.889 means 1 USD = 0.889 EUR)."
+    "display_fx": true,
+    "visible_fx_currencies": ["EUR", "TRY"],
+    "_doc": "ECB rates are collected and stored; visible_fx_currencies selects which fx_usd_* rows are served when display_fx is true. Values in fx_usd_* are CURRENCY per 1 USD."
   }
 }

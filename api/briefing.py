@@ -21,7 +21,12 @@ class handler(BaseHTTPRequestHandler):
             return
 
         try:
-            data = engine.get_ready_briefing(mode=mode, date=query.get("date", [None])[0], include_low=engine.wants_low(query))
+            search_q = (query.get("search") or [""])[0].strip()
+            if search_q:
+                days_val = (query.get("days") or ["30"])[0]
+                data = engine.search_briefing_archive(search_q, days=days_val)
+            else:
+                data = engine.get_ready_briefing(mode=mode, date=query.get("date", [None])[0], include_low=engine.wants_low(query))
             self.send_json(data, cache_control="no-cache, no-store, must-revalidate, max-age=0")
         except engine.BriefingNotFound as exc:
             self.send_json({"error": str(exc)}, 404)

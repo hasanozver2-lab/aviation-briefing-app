@@ -11,6 +11,7 @@ import json
 import hashlib
 import ssl
 import time
+import urllib.error
 import urllib.request
 import urllib.parse
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -40,6 +41,9 @@ try:
     from . import airspace_radar
     from . import earnings_calendar
     from . import fleet_watch
+    from . import _executive_intel
+    from . import _sec_edgar
+    from . import _archive_search
     from .urls import canonicalize_url
 except ImportError:
     import source_registry
@@ -61,6 +65,9 @@ except ImportError:
     import airspace_radar
     import earnings_calendar
     import fleet_watch
+    import _executive_intel
+    import _sec_edgar
+    import _archive_search
     from urls import canonicalize_url
 
 # Windows cp1254 encoding fix
@@ -649,8 +656,16 @@ def _fetch_source_articles(source, cutoff, headers):
             return [], "PaidSourceNeedsLicensedFeed"
         ctx = ssl.create_default_context()
         request = urllib.request.Request(source["url"], headers=headers)
-        with urllib.request.urlopen(request, context=ctx, timeout=timeout) as response:
-            content = response.read()
+        try:
+            with urllib.request.urlopen(request, context=ctx, timeout=timeout) as response:
+                content = response.read()
+        except (TimeoutError, urllib.error.HTTPError) as first_exc:
+            is_retryable_5xx = isinstance(first_exc, urllib.error.HTTPError) and first_exc.code in (500, 502, 503, 504)
+            if not (isinstance(first_exc, TimeoutError) or is_retryable_5xx):
+                raise
+            time.sleep(1.5)
+            with urllib.request.urlopen(request, context=ctx, timeout=timeout) as response:
+                content = response.read()
 
         entries = extract_html_entries(content, source) if is_html_source else parse_feed_entries(content)
         detail_date_requests = 0
@@ -841,6 +856,10 @@ def fetch_rss_items(max_hours=48, report=None, recovered=None):
                     print(f"[{source.get('name', 'Unknown source')}] Kaynak atlandı ({error_name}).")
 
     articles.extend(_read_catalog_feeds(cutoff, report, entity_index_factory=entities.EntityIndex.from_csv, recovered=recovered))
+    sec_articles, sec_reports = _sec_edgar.collect(_env_value(_sec_edgar.ENV_NAME), cutoff)
+    if sec_reports:
+        report.update(sec_reports)
+        articles.extend(sec_articles)
     alert_articles, report[alert_feeds.SOURCE_NAME] = alert_feeds.collect(_env_value(alert_feeds.ENV_NAME), utc_now(), cutoff, entity_index_factory=entities.EntityIndex.from_csv)
     articles.extend(alert_articles)
     social_articles, report[social_feed.SOURCE_NAME] = social_feed.collect(utc_now(), cutoff)
@@ -1283,12 +1302,14 @@ def collect_run(market_database=None, recovered=None, deep_scan=None):
     radar_data = airspace_radar.present_radar(airspace_radar.load_radar(), stories=selected)
     calendar_data = earnings_calendar.load_calendar(stories=selected)
     fleet_data = fleet_watch.load_fleet_watch(stories=selected)
+    digest_data = _executive_intel.build_executive_digest(selected, market=market_panel, radar=radar_data, calendar=calendar_data)
     return {
         "stories": selected,
         "market": market_panel,
         "airspace_radar": radar_data,
         "earnings_calendar": calendar_data,
         "fleet_watch": fleet_data,
+        "executive_digest": digest_data,
         "articles": len(articles),
         "candidates": len(candidates),
         "verification_candidates": candidates,
@@ -1415,6 +1436,12 @@ def get_ready_briefing(mode="daily", date=None, include_low=False, *, reader=Non
     radar = snapshot.get("airspace_radar")
     if radar and isinstance(radar, dict):
         snapshot["airspace_radar"] = airspace_radar.present_radar(radar, now=now, stories=live_stories)
+    snapshot["executive_digest"] = _executive_intel.build_executive_digest(
+        live_stories,
+        market=snapshot.get("market"),
+        radar=snapshot.get("airspace_radar"),
+        calendar=snapshot.get("earnings_calendar"),
+    )
     if store_unreadable:
         snapshot["status"] = "stale"
         snapshot["warning"] = "The live briefing data could not be read; the last committed snapshot is shown."
@@ -1438,6 +1465,11 @@ def get_briefing(mode="daily", force_refresh=False, date=None, include_low=False
 def wants_low(query):
     """?include_low=1 (or true) asks for the archive-only low band as well."""
     return str((query.get("include_low") or [""])[0]).lower() in {"1", "true", "yes"}
+
+
+def search_briefing_archive(query_text, days=30, *, now=None, reader=None):
+    """Search across up to `days` archived daily briefings without invoking feeds or LLMs."""
+    return _archive_search.search_archives(query_text, days=days, now=now, reader=reader)
 
 if __name__ == "__main__":
     print("Aviation Briefing Engine test ediliyor...")

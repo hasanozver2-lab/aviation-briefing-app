@@ -155,6 +155,12 @@ class BriefingRequestHandler(SimpleHTTPRequestHandler):
         if path == "/api/briefing":
             mode = query.get("mode", ["daily"])[0]
             try:
+                search_q = (query.get("search") or [""])[0].strip()
+                if search_q:
+                    days_val = (query.get("days") or ["30"])[0]
+                    data = engine.search_briefing_archive(search_q, days=days_val)
+                    self.send_json(data)
+                    return
                 try:
                     data = engine.get_ready_briefing(mode=mode, date=query.get("date", [None])[0], include_low=engine.wants_low(query))
                 except engine.BriefingNotFound:
