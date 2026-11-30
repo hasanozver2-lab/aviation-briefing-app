@@ -4,6 +4,8 @@
   "fallback_utc_offset_hours": 3,
   "max_publication_age_hours": 24,
   "rolling_retention_hours": 18,
+  "min_daily_regular_stories": 8,
+  "adaptive_retention_hours": 48,
   "new": {
     "max_age_hours": 6
   },

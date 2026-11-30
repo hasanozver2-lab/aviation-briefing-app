@@ -73,6 +73,12 @@
     "collins aerospace",
     "mtu"
   ],
+  "program_milestones": [
+    "certification",
+    "grounding",
+    "airworthiness",
+    "maiden"
+  ],
   "min_shared_signals": 3,
   "signal_description_chars": 500
 }

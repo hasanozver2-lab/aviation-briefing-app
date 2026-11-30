@@ -731,7 +731,7 @@ def _military_strike_applies(prepared_text):
 
 
 def is_excluded_from_typing(title):
-    """True for defence items and investment commentary: they must not pick up the guarded types.
+    """True for defence items, investment commentary and promotional PR: they must not pick up the guarded types.
 
     Reads the same lists the selection step uses (config/relevance.json), so the two cannot drift apart.
     """
@@ -748,7 +748,15 @@ def is_excluded_from_typing(title):
     is_defence = bool(selection.get("exclude_terms")) and defence_terms.any(prepared) and not keep_terms.any(prepared)
     commentary_patterns = (relevance.get("commentary") or {}).get("title_patterns", [])
     is_commentary = bool(commentary_patterns) and text_match.TermSet(commentary_patterns).any(prepared)
-    return is_defence or is_commentary
+    is_promo = story_lifecycle.is_promotional_title(title, selection)
+    return is_defence or is_commentary or is_promo
+
+
+AEROROUTES_PAIR_PATTERN = re.compile(
+    r"\b(?:adds|adjusts|expands|increases|reduces|cuts|boosts|extends|restores|switches|moves)\s+"
+    r"[A-Z][\w\s.()/'-]{1,35}\s+[–—-]\s+[A-Z][\w\s.()/'-]{1,35}",
+    flags=re.IGNORECASE,
+)
 
 
 def classify_event_type(text, description=""):
@@ -774,20 +782,22 @@ def classify_event_type(text, description=""):
         if military_strike and rule.get("exclude_when_rule") == "military_strike":
             continue
         title_terms = {term for term, _ in rule["terms"].matches(title)}
+        if event_type == "route_network_change" and not title_terms and AEROROUTES_PAIR_PATTERN.search(title.raw):
+            title_terms = {"aeroroutes_city_pair"}
         body_terms = {term for term, _ in rule["terms"].matches(body)}
         if not title_terms and len(body_terms) < minimum_body_hits:
             continue
         if rule["context"] is not None and not rule["context"].any(combined):
             continue
-        ranked_matches.append((len(title_terms | body_terms), rule["weight"], event_type))
+        ranked_matches.append((1 if title_terms else 0, len(title_terms | body_terms), rule["weight"], event_type))
     if not ranked_matches:
         return None
-    matched_types = {event_type for _, _, event_type in ranked_matches}
+    matched_types = {event_type for _, _, _, event_type in ranked_matches}
     # A headline about airline shares reacting to fuel is principally a capital
     # markets story, while its same-day fuel event is retained as the relation.
     if "capital_markets" in matched_types and "fuel_energy" in matched_types:
         return {"event_type": "capital_markets", "event_weight": taxonomy["capital_markets"]["weight"]}
-    _, weight, event_type = max(ranked_matches)
+    _, _, weight, event_type = max(ranked_matches)
     return {"event_type": event_type, "event_weight": weight}
 
 

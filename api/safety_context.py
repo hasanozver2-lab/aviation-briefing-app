@@ -35,6 +35,10 @@ def classify_context(article, config):
 
 
 def keeps_safety_type(article, config):
+    text = text_match.prepare(f"{article.get('title', '')} {article.get('description', '')}")
+    drill_terms = config.get("drill_terms") or []
+    if drill_terms and text_match.TermSet(drill_terms).any(text):
+        return False
     context, general_aviation = classify_context(article, config)
     if context == "strong":
         return True

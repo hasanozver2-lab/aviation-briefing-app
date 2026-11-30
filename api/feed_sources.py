@@ -123,7 +123,7 @@ def article_from_item(item, source):
     published = item.published or datetime.now(timezone.utc)
     summary = item.summary[:FEED_ONLY_SUMMARY_CHARS] if feed_only else item.summary
     article = {
-        "title": item.title, "link": item.link, "description": summary, "source": source["name"],
+        "title": item.title, "link": item.link, "description": summary, "article_body": "" if feed_only else summary, "source": source["name"],
         "language": source["language"] or language.detect_language(f"{item.title} {summary}"),
         "category_hint": source["category_hint"], "source_type": source["source_type"], "official": source["official"],
         "airline": source["airline"], "airline_code": source["airline_code"], "license_required": False, "license_status": source["license_status"],

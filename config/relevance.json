@@ -83,7 +83,14 @@
           "warship*",
           "submarine*",
           "SİHA*",
-          "kamikaze drone*"
+          "kamikaze drone*",
+          "Eurofighter*",
+          "Rafale*",
+          "Gripen*",
+          "KAAN",
+          "Hürjet*",
+          "Kızılelma*",
+          "mühimmat*"
         ],
         "keep_terms": [
           "airspace",
@@ -97,6 +104,89 @@
           "hava sahası*"
         ],
         "exclude_commentary": true,
+        "exclude_csr": true,
+        "promotional": {
+          "_doc": "Exclude loyalty promos, fare sales, brand advertising campaigns, route/base anniversary PR, trivia listicles and stock midday-mover roundups from both listing and archive.",
+          "direct_terms": [
+            "mile-a-minute",
+            "bonus miles",
+            "double miles",
+            "triple miles",
+            "win miles",
+            "hediye mil*",
+            "ekstra mil*",
+            "flash sale",
+            "seat sale",
+            "fare sale",
+            "promo code",
+            "discount code",
+            "your next trip is",
+            "indirimli bilet*",
+            "kampanyalı bilet*",
+            "ucuz bilet*",
+            "b2c campaign",
+            "consumer campaign",
+            "brand campaign",
+            "advertising campaign",
+            "umbrella brand",
+            "reklam kampanyası*",
+            "imaj kampanyası*",
+            "longest nonstop routes",
+            "longest boeing",
+            "longest airbus",
+            "shortest routes operated",
+            "oldest aircraft in",
+            "midday movement",
+            "midday movers",
+            "biggest moves midday",
+            "stocks to watch today"
+          ],
+          "regex_patterns": [
+            "\\b(?:marks|celebrates|celebrating|commemorates)\\s+\\d+\\s+years\\b",
+            "\\b\\d+(?:st|nd|rd|th)\\s+anniversary\\s+of\\s+(?:service|operations|flights)\\b",
+            "\\bcelebrates\\s+(?:major\\s+)?passenger\\s+milestone",
+            "(?:€|\\$|£)\\s*\\d+\\s+away\\b",
+            "\\boutlines\\s+\\d+\\s+longest\\b"
+          ],
+          "keep_action_terms": [
+            "new route*",
+            "adds flights",
+            "adds frequenc*",
+            "increases frequenc*",
+            "orders",
+            "firm order",
+            "acquires",
+            "yeni hat*",
+            "frekans artır*"
+          ]
+        },
+        "vague_teasers": {
+          "_doc": "Exclude entityless clickbait teasers, newsletter wrapper stubs, off-topic TV interviews and casual social greetings.",
+          "title_patterns": [
+            "take a look:",
+            "new route launches scheduled for",
+            "aircraft deliveries scheduled for",
+            "data spotlight",
+            "routes insights:",
+            "historical airliner deliveries overview",
+            "weekly roundup",
+            "in case you missed it",
+            "a journey to a second chance",
+            "discusses policy issues in",
+            "wealth tax"
+          ],
+          "greeting_prefixes": [
+            "moien,",
+            "bonjour,",
+            "hello,",
+            "hola,",
+            "merhaba,",
+            "happy friday",
+            "happy monday",
+            "good morning"
+          ],
+          "require_social_substance": true
+        },
         "unverified_source_hosts": ["news.google.com", "vertexaisearch.cloud.google.com"],
         "ground_traffic": {
           "_doc": "Exclude road and traffic incidents that mention an airport only as a nearby landmark. A road term or road-number pattern and an incident term must both match. Direct aircraft, runway, taxiway, apron or airside involvement keeps the story.",

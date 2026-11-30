@@ -256,6 +256,16 @@ def safe_xml_root(content):
     return ET.fromstring(content)
 
 
+def _longest_text(element, names):
+    best = ""
+    for child in element:
+        if _local(child.tag) in names:
+            value = "".join(child.itertext()).strip()
+            if len(value) > len(best):
+                best = value
+    return best
+
+
 def parse_feed(content):
     """(method, items) for RSS 2.0, RSS 1.0 (RDF) and Atom; raises ValueError for anything else."""
     root = safe_xml_root(content)
@@ -271,7 +281,7 @@ def parse_feed(content):
     else:
         raise ValueError(f"not a feed: <{name}>")
     items = [Item(clean_text(_text(entry, {"title"})), _link(entry), parse_datetime(_text(entry, {"pubdate", "published", "updated", "date", "issued"})),
-                  clean_text(_text(entry, {"description", "summary", "content"}))) for entry in entries]
+                  clean_text(_longest_text(entry, {"encoded", "content", "description", "summary"}))) for entry in entries]
     return method, items
 
 

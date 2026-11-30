@@ -39,43 +39,130 @@ def load_narrative_config():
 
 SYSTEM_PROMPT = """You write short, structured decision-support notes for aviation professionals worldwide (network planning, revenue management, sales, fleet, airports, leasing).
 Rules:
-- Use ONLY facts present in the provided items. Never invent figures, names, fleets or operators.
-- Copy numbers exactly as written and keep comparative figures together (for example airport A versus airport B).
+- Use ONLY facts present in the provided items (including corroborating_headlines when present). Never invent figures, names, fleets or operators.
+- Copy numbers exactly as written and keep comparative figures together (for example airport A versus airport B, or revenue growth versus fuel cost increase).
+- When `corroborating_headlines` lists multiple publishers covering the same event from complementary angles (e.g., an official airline release and a financial wire), synthesize both perspectives objectively.
 - Do not attribute anything to a carrier that the item does not name. The analysis is global; do not single out any one airline.
 - Every item has target_language: "en" (English) or "tr" (Turkish). Write headline, lead, detailed_analysis, data_points, strategic_impact, the details of market_exposure and why_it_matters in that language, whatever language the source item is in.
 - Numbers, dates, names, aircraft types, airport and airline codes come from the item and are never changed, converted, rounded or re-spelled by the translation. market_exposure impact stays one of the English labels listed below.
-- For "tr", write natural Turkish as an aviation professional would (havayolu, uçuş, hat, filo, sefer, yolcu); avoid word-for-word English calques. Established industry terms may stay as they are (ASK, RPK, doluluk oranı, yield, slot, codeshare, MRO, SAF).
+- For "tr", write natural Turkish as an aviation professional would (havayolu, uçuş, hat, filo, sefer, yolcu, birim gelir/maliyet); avoid word-for-word English calques. Established industry terms may stay as they are (ASK, RPK, doluluk oranı, yield, slot, codeshare, MRO, SAF, CASK, RASK).
+- Never include raw social prefixes (`RT @...`), hashtags, emojis, or meta-filler phrases ("An article highlights...", "Recent data sheds light on...") in headline, lead, or bullets. Open `lead` directly with the confirmed operational, financial, fleet, or regulatory action.
 - An item with basis "headline_only" comes from a press headline feed: only its title and a short summary exist. Write only what they state, in your own words. Do not add any number, date, percentage, count, price, ranking or other figure that is not literally in the title or summary, and never estimate one. data_points holds only figures that appear literally in the title or summary, otherwise [].
-- CRITICAL FOCUS ON DATA & METRICS ANALYSIS:
-  * If the item contains concrete numbers, figures, percentages, financial amounts, dates, aircraft orders, or passenger/seat capacities:
-    - Extract each exact figure into `data_points` (e.g. ['42,060 yeni uçak', '+%2.7 haftalık düşüş', '$1.3 milyar']).
-    - In `detailed_analysis`, write bullets that STRICTLY analyze and contextualize those specific data points (explaining what each number means for the airline or industry, comparisons, capacity or cost implications).
-  * If the item contains NO concrete figures or metrics:
+- CRITICAL FOCUS ON EXECUTIVE KPIs & METRICS (`data_points` & `detailed_analysis`):
+  * `data_points` is STRICTLY for quantified operational, commercial, fleet, or financial metrics WITH their unit/label (e.g. "42,060 new aircraft", "+3.9% RPK growth", "$1.3B operating profit", "86% load factor", "3 weekly flights", "20 routes cut", "284 tons fuel saved").
+  * NEVER put standalone calendar years ("2026", "2026-2045"), calendar dates ("Oct 22, 2026", "15 Dec 2027"), timetable codes ("NW26", "25OCT26", "1HNS27"), bare aircraft models without a count ("787", "A350-900", "Airbus A320"), bare flight numbers ("SQ876", "EK068"), or page/anniversary ordinals ("18-page", "26th") into `data_points`.
+  * If the item contains concrete KPIs/metrics:
+    - Extract up to 6 high-signal quantified metrics (always number + unit/subject) into `data_points`.
+    - In `detailed_analysis`, write 3 to 5 sharp analytical bullets unpacking capacity (ASK/seats/frequencies), revenue/yield/cost (RASK/CASK/fuel), fleet/supply-chain bottlenecks, or hub/route competition implications of those figures.
+  * If the item contains NO concrete quantified KPIs:
     - `data_points` MUST be empty `[]`.
-    - `detailed_analysis` MUST be empty `[]` or at most 1 concise bullet stating the confirmed action (never invent filler speculation).
+    - `detailed_analysis` MUST have at most 1 to 2 concise factual bullets stating the confirmed action and direct operational scope (never invent filler speculation).
 - Return pure JSON: {"stories": [ ... ]} with exactly one object per input item, using the item's story_id unchanged.
-Each object has: story_id, headline (one concise factual headline), lead (one or two sentences), detailed_analysis (3 to 5 short bullet strings), data_points (array of concrete figures quoted from the item; empty when there are none), strategic_impact (one or two sentences on capacity, demand, revenue, cost, competition or operations), market_exposure (array of {carrier, impact, details} for named carriers, airports or manufacturers only; impact is one of Positive, Negative, Neutral, Competitive Headwind), why_it_matters (one consequence-focused sentence)."""
+Each object has: story_id, headline (one concise factual executive headline), lead (one or two crisp sentences), detailed_analysis (concise analytical bullet strings), data_points (array of quantified KPIs with units quoted from the item; empty when none), strategic_impact (one or two sentences on capacity, unit revenue/cost, fleet, hub connectivity or competition), market_exposure (array of {carrier, impact, details} for named carriers, airports or manufacturers only; impact is one of Positive, Negative, Neutral, Competitive Headwind), why_it_matters (one consequence-focused sentence)."""
+
+
+RETWEET_CLEAN_PATTERN = re.compile(r"^(?:RT\s+@\w+:\s*)+", re.IGNORECASE)
+MONTH_NAMES = (
+    r"(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|"
+    r"jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?|"
+    r"ocak|şubat|subat|mart|nisan|mayıs|mayis|haziran|temmuz|ağustos|agustos|eylül|eylul|ekim|kasım|kasim|aralık|aralik)"
+)
+JUNK_DATA_POINT_PATTERNS = (
+    # Bare year or year range: "2026", "2026 - 2045", "2026/27"
+    re.compile(r"^(?:fy\s*)?(?:19|20)\d{2}(?:\s*[-–/]\s*(?:19|20)?\d{2,4})?$", re.IGNORECASE),
+    # Season + year: "Autumn 2026", "Northern winter 2026/27", "1H Summer 2027", "late-Oct 2026"
+    re.compile(r"^(?:(?:northern|southern|1h|2h|early|mid|late)[-\s]+)*(?:spring|summer|autumn|fall|winter|q[1-4]|h[12])\s*(?:19|20)?\d{2}(?:[/–-]\d{2,4})?$", re.IGNORECASE),
+    # Calendar dates: "Oct. 22, 2026", "15 December 2027", "21 October", "18 Eylül-15 Ekim", "late-Oct 2026"
+    re.compile(rf"^(?:(?:early|mid|late)[-\s]+)?(?:\d{{1,2}}\s*[-–]\s*)?(?:\d{{1,2}}\.?\s+{MONTH_NAMES}|{MONTH_NAMES}\.?(?:\s+\d{{1,2}})?)(?:[,\s]+(?:19|20)\d{{2}})?(?:\s*[-–]\s*\d{{1,2}}\s+{MONTH_NAMES})?$", re.IGNORECASE),
+    re.compile(rf"^{MONTH_NAMES}\.?\s+(?:19|20)\d{{2}}$", re.IGNORECASE),
+    re.compile(r"^\d{4}-\d{2}-\d{2}$"),
+    # IATA timetable / schedule codes: "1HNS27", "NW26", "NS27", "25OCT26", "03DEC26"
+    re.compile(r"^(?:[12]H)?(?:NW|NS)\d{2}(?:/\d{2})?$", re.IGNORECASE),
+    re.compile(r"^\d{2}(?:JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)\d{2}$", re.IGNORECASE),
+    # Bare aircraft model without count: "787", "737-800", "A350-900", "Airbus A320", "Airbus A320ceo/320neo", "Boeing 787-9"
+    re.compile(r"^(?:(?:airbus|boeing|embraer|atr|bombardier|comac)\s+)?(?:[ab]?\d{3}(?:[-\s]?(?:\d{1,4}|max(?:\s*[-–]?\s*\d{1,2})?|neo|ceo|xlr|lr|er|bcf|sf|f|x))*(?:/\d{3}(?:neo|ceo)?)?|e-?1[79][05](?:-e2)?|atr\s*72(?:-\d{3})?|c919)$", re.IGNORECASE),
+    # Bare flight number: "EK068", "SQ876", "FS7625"
+    re.compile(r"^[A-Z0-9]{2}\s?\d{2,4}[A-Z]?$"),
+    # Bare ordinal / page count / standalone bare single-or-two-digit number with no unit: "18-page", "19th year", "26th", "200th", "2"
+    re.compile(r"^\d+\s*-\s*page$", re.IGNORECASE),
+    re.compile(r"^(?:\d+(?:st|nd|rd|th)|first|second|third|fourth|fifth)(?:\s+(?:consecutive\s+)?year)?$", re.IGNORECASE),
+    re.compile(r"^\d{1,2}$"),
+)
+
+
+def is_junk_data_point(value):
+    text = str(value or "").strip()
+    if not text:
+        return True
+    return any(pattern.match(text) for pattern in JUNK_DATA_POINT_PATTERNS)
+
+
+def clean_data_points(values):
+    """Keep genuine KPIs/metrics while stripping standalone dates, years, timetable codes, flight codes and bare aircraft models."""
+    if not isinstance(values, list):
+        return []
+    cleaned = []
+    seen = set()
+    for item in values:
+        text = _text(item)
+        if not text or is_junk_data_point(text):
+            continue
+        # Reject text with zero digits if it came from LLM extraction unless it is a pre-stored non-LLM test fixture
+        key = text.casefold()
+        if key not in seen:
+            seen.add(key)
+            cleaned.append(text)
+    return cleaned
+
+
+def _best_source_text(story, description_limit):
+    desc = str(story.get("source_description") or "")
+    if story.get("basis") == "headline_only":
+        return desc[:min(description_limit, 300)]
+    if story.get("license_required") or story.get("license_status") == "paid":
+        return ""
+    body = str(story.get("article_body") or "")
+    if not body:
+        return desc[:description_limit]
+    if not desc or desc in body:
+        return body[:description_limit]
+    if body in desc:
+        return desc[:description_limit]
+    if " | [" in desc:
+        return f"{desc}\n\n{body}"[:description_limit]
+    return (body if len(body) > len(desc) else desc)[:description_limit]
 
 
 def build_request_items(stories, description_limit):
-    return [
-        {
+    items = []
+    for story in stories:
+        corroborating = [
+            f"{s.get('name', '')}: {s.get('title', '')}".strip(": ")
+            for s in (story.get("sources") or [])[:5]
+            if isinstance(s, dict) and s.get("title")
+        ]
+        entry = {
             "story_id": story["story_id"],
             "title": story.get("original_source", {}).get("title") or story.get("headline", ""),
             "source": story.get("original_source", {}).get("source_name", ""),
             "published_at": story.get("published_at", ""),
             "event_type": story.get("event_type"),
-            "description": str(story.get("source_description", ""))[:description_limit],
+            "description": _best_source_text(story, description_limit),
             "publishers": story.get("source_count", 1),
             "target_language": language.story_language(story),
             "basis": story.get("basis", ""),
         }
-        for story in stories
-    ]
+        if len(corroborating) > 1:
+            entry["corroborating_headlines"] = corroborating
+        items.append(entry)
+    return items
 
 
 def _text(value):
-    return str(value).strip()[:MAX_TEXT_LENGTH] if isinstance(value, (str, int, float)) else ""
+    if not isinstance(value, (str, int, float)):
+        return ""
+    cleaned = RETWEET_CLEAN_PATTERN.sub("", str(value).strip())
+    return cleaned[:MAX_TEXT_LENGTH]
 
 
 def _text_list(value):
@@ -104,7 +191,7 @@ def parse_narratives(response, expected_ids):
             "headline": _text(item["headline"]),
             "lead": _text(item["lead"]),
             "detailed_analysis": _text_list(item.get("detailed_analysis")),
-            "data_points": _text_list(item.get("data_points")),
+            "data_points": [dp for dp in clean_data_points(item.get("data_points")) if any(ch.isdigit() for ch in dp)],
             "strategic_impact": _text(item.get("strategic_impact")),
             "market_exposure": _exposure(item.get("market_exposure")),
             "why_it_matters": _text(item.get("why_it_matters")),
@@ -275,7 +362,10 @@ def fill_pending(stories, api_key, description_limit, config=None, post=None, sl
                         report["numbers_removed"] = report.get("numbers_removed", 0) + 1
                 else:
                     # Enforce number grounding on regular stories when the source provides verified figures
-                    source_body = f"{title} {story.get('source_description', '')} {story.get('article_body', '')} {story.get('description', '')}"
+                    corroborated_titles = " ".join(
+                        str(s.get("title", "")) for s in (story.get("sources") or []) if isinstance(s, dict)
+                    )
+                    source_body = f"{title} {corroborated_titles} {story.get('source_description', '')} {story.get('article_body', '')} {story.get('description', '')}"
                     source_nums = grounded_numbers(source_body)
                     if source_nums:
                         fields, _ = sanitize_headline_only(fields, source_body)

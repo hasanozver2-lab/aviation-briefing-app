@@ -21,13 +21,53 @@ MODEL_PATTERN = re.compile(r"(?<!\w)[a-z]+-?\d[a-z0-9-]*(?!\w)")
 ENTITY_NAME_FIELDS = ("name", "slug", "iata", "code", "family")
 
 
+PHRASE_REPLACEMENTS = (
+    (re.compile(r"\bfederal\s+aviation\s+administration\b"), "faa"),
+    (re.compile(r"\beuropean\s+union\s+aviation\s+safety\s+agency\b"), "easa"),
+    (re.compile(r"\bdepartment\s+of\s+transportation\b"), "dot"),
+    (re.compile(r"\bturkish\s+airlines\b"), "thy"),
+    (re.compile(r"\bturk\s+hava\s+yollari\b"), "thy"),
+    (re.compile(r"\b737\s+max[\s-]+(7|8|9|10)\b"), r"737-\1"),
+    (re.compile(r"\bb737[\s-]+(7|8|9|10)\b"), r"737-\1"),
+)
+TOKEN_CANONICAL_MAP = {
+    "certified": "certification",
+    "certifies": "certification",
+    "certify": "certification",
+    "grounded": "grounding",
+    "grounds": "grounding",
+    "acquires": "acquisition",
+    "acquired": "acquisition",
+    "merging": "merger",
+    "merges": "merger",
+    "cancels": "cancellation",
+    "cancelled": "cancellation",
+    "canceled": "cancellation",
+    "cancellations": "cancellation",
+    "delivers": "delivery",
+    "delivered": "delivery",
+    "deliveries": "delivery",
+}
+
+
+def _normalize_phrases(folded_text):
+    for pattern, replacement in PHRASE_REPLACEMENTS:
+        folded_text = pattern.sub(replacement, folded_text)
+    return folded_text
+
+
 def load_clustering_config():
     return json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
 
 
 def title_tokens(title, generic):
-    folded = text_match.fold(title)
-    return {token for token in TOKEN_PATTERN.findall(folded) if token not in source_registry.TITLE_STOP_WORDS and token not in generic}
+    folded = _normalize_phrases(text_match.fold(title))
+    tokens = set()
+    for token in TOKEN_PATTERN.findall(folded):
+        canonical = TOKEN_CANONICAL_MAP.get(token, token)
+        if canonical not in source_registry.TITLE_STOP_WORDS and canonical not in generic:
+            tokens.add(canonical)
+    return tokens
 
 
 def entity_ids(article, config=None):
@@ -49,9 +89,16 @@ def _ids(article, kinds, config):
     }
 
 
+EARNINGS_TITLE_TERMS = {
+    "earnings", "quarterly", "quarter", "revenue", "profit", "loss",
+    "outlook", "guidance", "results", "zarar", "gelir", "kar", "ceyrek",
+}
+
+
 def signals(article, config):
     """Distinctive facts in the title and the start of the description: numbers, model designators, engine makers."""
-    text = text_match.fold(html.unescape(f"{article.get('title', '')} {str(article.get('description', ''))[:config['signal_description_chars']]}"))
+    raw_text = html.unescape(f"{article.get('title', '')} {str(article.get('description', ''))[:config['signal_description_chars']]}")
+    text = _normalize_phrases(text_match.fold(raw_text))
     models = {token for token in MODEL_PATTERN.findall(text) if not token.isdigit()}
     # Digits that belong to a model designator (the 130 in c-130j) are not a second, independent number.
     without_models = MODEL_PATTERN.sub(" ", text)
@@ -95,6 +142,39 @@ def _shares_distinctive_signals(left, right, config):
     return len(shared) >= config["min_shared_signals"] and has_number and has_model_or_maker
 
 
+def _shares_variant_milestone(left, right, config):
+    """Same specific aircraft variant + rare program milestone (e.g. FAA 737-10 / 737 MAX 10 certification)."""
+    variants = _ids(left, ("aircraft",), config) & _ids(right, ("aircraft",), config)
+    milestones = set(config.get("program_milestones") or ())
+    if not (variants and milestones):
+        return False
+    generic = set(config["generic_tokens"])
+    left_tokens = title_tokens(f"{left.get('title', '')} {str(left.get('description', ''))[:240]}", generic)
+    right_tokens = title_tokens(f"{right.get('title', '')} {str(right.get('description', ''))[:240]}", generic)
+    return bool(left_tokens & right_tokens & milestones)
+
+
+def _shares_carrier_earnings(left, right, config):
+    """Official release and financial wire covering the same single carrier's earnings within 24 hours."""
+    if abs(left.get("timestamp", 0) - right.get("timestamp", 0)) > 24 * 3600:
+        return False
+    allowed_types = {None, "airline_financials"}
+    if left.get("event_type") not in allowed_types or right.get("event_type") not in allowed_types:
+        return False
+    left_carriers = _ids(left, ("carriers", "groups"), config)
+    right_carriers = _ids(right, ("carriers", "groups"), config)
+    if len(left_carriers) != 1 or left_carriers != right_carriers:
+        return False
+    generic = set(config["generic_tokens"])
+    own = entity_words(left, generic) | entity_words(right, generic)
+    left_title = title_tokens(left.get("title", ""), generic) - own
+    right_title = title_tokens(right.get("title", ""), generic) - own
+    if not ((left_title & EARNINGS_TITLE_TERMS) and (right_title & EARNINGS_TITLE_TERMS)):
+        return False
+    shared_context = (left_title - EARNINGS_TITLE_TERMS) & (right_title - EARNINGS_TITLE_TERMS)
+    return len(shared_context) >= 1 or ("quarterly" in (left_title | right_title) and (left.get("event_type") == "airline_financials" or right.get("event_type") == "airline_financials"))
+
+
 def same_story(left, right, config):
     window = config["window_hours"] * 3600
     if abs(left.get("timestamp", 0) - right.get("timestamp", 0)) > window:
@@ -104,6 +184,10 @@ def same_story(left, right, config):
     if is_roundup(left, config) or is_roundup(right, config):
         return False
     if compatible_types(left, right) and _shares_carrier_and_variant(left, right, config):
+        return True
+    if compatible_types(left, right) and _shares_variant_milestone(left, right, config):
+        return True
+    if _shares_carrier_earnings(left, right, config):
         return True
     if compatible_types(left, right) and _shares_distinctive_signals(left, right, config):
         return True

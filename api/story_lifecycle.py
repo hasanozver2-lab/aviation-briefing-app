@@ -237,10 +237,51 @@ def published_on_day(story, date_text, config, now=None):
     return False
 
 
+def _within_adaptive_window(story, config, current_moment):
+    max_adaptive_hours = float((config or {}).get("adaptive_retention_hours") or 0)
+    if max_adaptive_hours <= 0:
+        return False
+    moment = parse_iso(story.get("published_at_iso")) or parse_iso(story.get("first_seen_at"))
+    if not moment:
+        return False
+    age_hours = (current_moment - moment).total_seconds() / 3600
+    return 0 <= age_hours <= max_adaptive_hours
+
+
 def drop_not_published_on_day(day, date_text, config, now=None):
-    """Apply the current-day view without changing an archive file on disk."""
+    """Apply the current-day view without changing an archive file on disk.
+
+    On quiet mornings (e.g. post-weekend) when fewer than min_daily_regular_stories exist for today,
+    top-scoring listed stories from the last adaptive_retention_hours (48h) fill up to that floor.
+    """
     stories = day.get("stories", [])
-    day["stories"] = [story for story in stories if published_on_day(story, date_text, config, now=now)]
+    current_moment = now if now is not None else utc_now()
+    primary_ids = {
+        id(story)
+        for story in stories
+        if published_on_day(story, date_text, config, now=current_moment)
+    }
+    min_regular = int((config or {}).get("min_daily_regular_stories") or 0)
+    regular_today_count = sum(
+        1
+        for story in stories
+        if id(story) in primary_ids and is_listed(story) and not is_strategic_report(story)
+    )
+    if min_regular > 0 and regular_today_count < min_regular:
+        needed = min_regular - regular_today_count
+        candidates = [
+            story
+            for story in stories
+            if id(story) not in primary_ids
+            and is_listed(story)
+            and not is_strategic_report(story)
+            and _within_adaptive_window(story, config, current_moment)
+        ]
+        candidates.sort(key=lambda s: (-float(s.get("relevance_score", 0)), -_story_timestamp(s), s.get("story_id", "")))
+        for extra in candidates[:needed]:
+            primary_ids.add(id(extra))
+
+    day["stories"] = [story for story in stories if id(story) in primary_ids]
     return len(stories) - len(day["stories"])
 
 
@@ -322,6 +363,20 @@ def _source_entry(article):
     }
 
 
+def _merge_entity_dicts(base_entities, extra_entities):
+    merged = {}
+    for kind in ("groups", "carriers", "airports", "aircraft"):
+        seen_ids = set()
+        combined = []
+        for item in list((base_entities or {}).get(kind, [])) + list((extra_entities or {}).get(kind, [])):
+            eid = item.get("entity_id") if isinstance(item, dict) else None
+            if eid and eid not in seen_ids:
+                seen_ids.add(eid)
+                combined.append(item)
+        merged[kind] = combined
+    return merged
+
+
 def _fuse_cluster_descriptions(representative, members):
     """Combine distinct descriptions across clustered articles so a representative inherits corroborated facts."""
     base = str(representative.get("description") or "").strip()
@@ -330,7 +385,11 @@ def _fuse_cluster_descriptions(representative, members):
     for member in members:
         if member is representative:
             continue
+        if member.get("license_required") or member.get("license_status") == "paid":
+            continue
         desc = str(member.get("description") or "").strip()
+        if member.get("basis") == "headline_only":
+            desc = desc[:300]
         title = str(member.get("title") or "").strip()
         src = str(member.get("source") or "").strip()
         snippet = f"{title}. {desc}".strip(". ") if desc else title
@@ -370,9 +429,15 @@ def enrich_stories(stories, articles, relevance_config=None):
                     sources.append(_source_entry(member))
             if len(members) > 1 or article.get("description"):
                 fused = _fuse_cluster_descriptions(article, members)
-                max_len = 300 if story.get("basis") == "headline_only" else 1200
+                max_len = 300 if story.get("basis") == "headline_only" else 2400
                 if len(fused) > len(str(story.get("source_description") or "")):
                     story["source_description"] = fused[:max_len]
+            if len(members) > 1:
+                merged_entities = story.get("entities") or article.get("entities") or {}
+                for member in members:
+                    merged_entities = _merge_entity_dicts(merged_entities, member.get("entities"))
+                story["entities"] = merged_entities
+                article = {**article, "entities": merged_entities}
         publishers = {entry["name"] for entry in sources if entry["name"]}
         score, components = score_article(article, max(1, len(publishers)), config)
         published = article.get("timestamp")
@@ -406,11 +471,21 @@ def enrich_stories(stories, articles, relevance_config=None):
 
 
 def cluster_representatives(articles):
-    """One article per group of near-identical titles: the most reliable source, earliest among equals."""
+    """One article per group of near-identical titles: the most reliable source (preferring full text over headline_only), earliest among equals."""
     representatives = []
     for indexes in clustering.cluster_articles(articles):
         members = [articles[index] for index in indexes]
-        representatives.append(max(members, key=lambda a: (a.get("reliability_weight") or 0, bool(a.get("official")), -a.get("timestamp", 0))))
+        representatives.append(
+            max(
+                members,
+                key=lambda a: (
+                    a.get("reliability_weight") or 0,
+                    a.get("basis") != "headline_only",
+                    bool(a.get("official")),
+                    -a.get("timestamp", 0),
+                ),
+            )
+        )
     return representatives
 
 
@@ -464,11 +539,95 @@ def is_ground_traffic_story(story, selection):
     return not (has_aircraft or has_direct_aviation_context)
 
 
+SOCIAL_HOSTS = {"x.com", "www.x.com", "twitter.com", "www.twitter.com"}
+SOCIAL_SUBSTANCE_PATTERN = re.compile(
+    r"(?:"
+    r"\b(?:737|747|767|777|787|a220|a319|a320|a321|a330|a350|a380|e175|e190|e195|atr\s*72)\w*\b|"
+    r"\b[A-Z]{2}\s?\d{2,4}\b|"
+    r"(?:€|\$|£)\s*\d+(?:[.,]\d+)?\s*(?:m|bn|b|k|million|billion)?\b|"
+    r"\b\d+(?:[.,]\d+)?\s*(?:%|percent|yüzde|routes?|flights?|aircraft|airplanes?|jets?|engines?|passengers?|million|billion|milyon|milyar|hat|uçak|sefer)\b|"
+    r"\b(?:cancels?\s+flights?|flights?\s+cancelled|flight\s+cancellations?|cargo\s+terminal|preferred-bidder|type\s+certification|ground\s+stop)\b"
+    r")",
+    flags=re.IGNORECASE,
+)
+
+
+def is_promotional_title(title, selection):
+    """True when a headline matches configured loyalty/fare promo, brand ad, anniversary PR or listicle patterns."""
+    promo = (selection or {}).get("promotional") or {}
+    if not promo or not title:
+        return False
+    direct_terms = promo.get("direct_terms") or []
+    if direct_terms and text_match.TermSet(direct_terms).any(title):
+        return True
+    matched_regex = any(re.search(pattern, title, flags=re.IGNORECASE) for pattern in (promo.get("regex_patterns") or []))
+    if not matched_regex:
+        return False
+    keep_actions = promo.get("keep_action_terms") or []
+    return not (keep_actions and text_match.TermSet(keep_actions).any(title))
+
+
+def is_promotional_or_csr_story(story, selection):
+    """CSR items and promotional/celebratory/listicle headlines are removed from both listing and archive."""
+    if not selection or is_strategic_report(story):
+        return False
+    if selection.get("exclude_csr") and story.get("event_type") == "community_csr":
+        return True
+    titles = [story.get("headline", ""), (story.get("original_source") or {}).get("title", "")]
+    return any(is_promotional_title(title, selection) for title in titles if title)
+
+
+def _is_social_story(story):
+    if story.get("via_social"):
+        return True
+    orig = story.get("original_source") or {}
+    if orig.get("source_type") in {"social", "official_social"}:
+        return True
+    if str(orig.get("source_name") or "").endswith(" on X"):
+        return True
+    host = (urlparse(str(orig.get("url") or "")).hostname or "").lower()
+    return host in SOCIAL_HOSTS
+
+
+def is_vague_teaser_story(story, selection):
+    """Drop entityless clickbait teasers, digest wrappers and casual social greetings lacking aviation substance."""
+    rule = (selection or {}).get("vague_teasers") or {}
+    if not rule or is_strategic_report(story):
+        return False
+    titles = [str(t).strip() for t in (story.get("headline", ""), (story.get("original_source") or {}).get("title", "")) if t]
+    combined_titles = " ".join(titles)
+    lowered_titles = [t.lower() for t in titles]
+
+    prefixes = tuple(p.lower() for p in (rule.get("greeting_prefixes") or ()))
+    if prefixes and any(t.startswith(prefixes) for t in lowered_titles):
+        return True
+
+    patterns = rule.get("title_patterns") or []
+    if patterns and any(p.lower() in t for t in lowered_titles for p in patterns):
+        return True
+
+    if rule.get("require_social_substance") and _is_social_story(story):
+        if story.get("event_type"):
+            return False
+        data_pts = " ".join(str(x) for x in (story.get("data_points") or []))
+        probe_text = f"{combined_titles} {story.get('source_description', '')} {story.get('lead', '')} {data_pts}"
+        if SOCIAL_SUBSTANCE_PATTERN.search(probe_text):
+            return False
+        return True
+    return False
+
+
 def is_excluded(story, relevance):
     """Current deterministic exclusions from config/relevance.json."""
     selection = relevance["selection"]
-    return not has_direct_link(story, selection) or has_only_unverified_sources(story, selection) or is_military_story(story, selection) or is_ground_traffic_story(story, selection) or bool(
-        selection.get("exclude_commentary") and is_finance_commentary(story, relevance.get("commentary"))
+    return (
+        not has_direct_link(story, selection)
+        or has_only_unverified_sources(story, selection)
+        or is_military_story(story, selection)
+        or is_ground_traffic_story(story, selection)
+        or is_promotional_or_csr_story(story, selection)
+        or is_vague_teaser_story(story, selection)
+        or bool(selection.get("exclude_commentary") and is_finance_commentary(story, relevance.get("commentary")))
     )
 
 
@@ -645,6 +804,8 @@ def select_stories(stories, selection, commentary=None):
         if (float(story.get("relevance_score", 0)) >= archive_minimum or story.get("context_demoted_from")) and not is_military_story(story, selection)
         and not has_only_unverified_sources(story, selection)
         and not is_ground_traffic_story(story, selection)
+        and not is_promotional_or_csr_story(story, selection)
+        and not is_vague_teaser_story(story, selection)
         and not (selection.get("exclude_commentary") and is_finance_commentary(story, commentary))
     ]
     eligible.sort(key=lambda story: (-float(story["relevance_score"]), story["story_id"]))
@@ -685,8 +846,44 @@ def _story_titles(story):
     return [title for title in titles if title]
 
 
+def _has_annotated_entities(story):
+    entities_dict = story.get("entities") if isinstance(story, dict) else None
+    return bool(isinstance(entities_dict, dict) and any(entities_dict.get(k) for k in ("groups", "carriers", "airports", "aircraft")))
+
+
+def _story_timestamp(story):
+    moment = parse_iso(story.get("published_at_iso")) or parse_iso(story.get("first_seen_at"))
+    return moment.timestamp() if moment else 0.0
+
+
+def _story_as_cluster_article(story):
+    orig = story.get("original_source") or {}
+    title = orig.get("title") or story.get("headline", "")
+    desc = story.get("source_description") or story.get("lead", "")
+    return {
+        "title": str(title),
+        "description": str(desc),
+        "timestamp": _story_timestamp(story),
+        "event_type": story.get("event_type"),
+        "entities": story.get("entities") or {},
+    }
+
+
+def _semantically_same_story(story, candidate):
+    if is_strategic_report(story) != is_strategic_report(candidate):
+        return False
+    if not (_has_annotated_entities(story) and _has_annotated_entities(candidate)):
+        return False
+    cluster_cfg = clustering.load_clustering_config()
+    return clustering.same_story(
+        _story_as_cluster_article(story),
+        _story_as_cluster_article(candidate),
+        cluster_cfg,
+    )
+
+
 def find_match(story, candidates, threshold):
-    """The stored story this one continues: same id, a shared source URL, or a near-identical title."""
+    """The stored story this one continues: same id, a shared source URL, a near-identical title, or semantic cluster match."""
     candidates = list(candidates)
     for candidate in candidates:
         if candidate.get("story_id") == story.get("story_id"):
@@ -702,16 +899,36 @@ def find_match(story, candidates, threshold):
                 similarity = source_registry.title_similarity(title, other)
                 if similarity > best_similarity:
                     best, best_similarity = candidate, similarity
-    return best if best_similarity >= threshold else None
+    if best_similarity >= threshold:
+        return best
+    for candidate in candidates:
+        if _semantically_same_story(story, candidate):
+            return candidate
+    return None
 
 
 def _is_same_story(story, candidate, threshold):
     if candidate.get("story_id") == story.get("story_id") or _story_urls(story) & _story_urls(candidate):
         return True
-    return any(
+    if any(
         source_registry.title_similarity(title, other) >= threshold
         for title in _story_titles(story) for other in _story_titles(candidate)
-    )
+    ):
+        return True
+    return _semantically_same_story(story, candidate)
+
+
+def _fuse_two_descriptions(primary_desc, secondary_desc, secondary_source="", max_chars=2400):
+    base = str(primary_desc or "").strip()
+    extra = str(secondary_desc or "").strip()
+    if not extra:
+        return base[:max_chars]
+    if not base:
+        return extra[:max_chars]
+    if extra.lower() in base.lower():
+        return base[:max_chars]
+    tagged = f"[{secondary_source}] {extra}" if secondary_source else extra
+    return f"{base} | {tagged}"[:max_chars]
 
 
 def _consolidate(stored, story, threshold):
@@ -727,6 +944,14 @@ def _consolidate(stored, story, threshold):
             continue
         known = _story_urls(primary)
         primary["sources"] = primary.get("sources", []) + [entry for entry in other.get("sources", []) if canonicalize_url(entry.get("url")) not in known]
+        primary["entities"] = _merge_entity_dicts(primary.get("entities"), other.get("entities"))
+        if primary.get("basis") == "headline_only" and not other.get("basis"):
+            primary.pop("basis", None)
+            primary["original_source"] = other.get("original_source", primary.get("original_source"))
+            primary["article_body"] = other.get("article_body") or primary.get("article_body", "")
+        if not primary.get("basis"):
+            other_src = (other.get("original_source") or {}).get("source_name", "")
+            primary["source_description"] = _fuse_two_descriptions(primary.get("source_description"), other.get("source_description"), other_src)
         stored.remove(other)
     if len(matches) > 1:
         primary["source_count"] = len({entry["name"] for entry in primary["sources"] if entry.get("name")}) or 1
@@ -749,6 +974,7 @@ def _dedupe_incoming(stories, threshold):
         known = _story_urls(twin)
         twin["sources"] = twin.get("sources", []) + [entry for entry in story.get("sources", []) if canonicalize_url(entry.get("url")) not in known]
         twin["source_count"] = len({entry["name"] for entry in twin["sources"] if entry.get("name")}) or 1
+        twin["entities"] = _merge_entity_dicts(twin.get("entities"), story.get("entities"))
     return kept
 
 
@@ -769,6 +995,7 @@ def _apply_incoming(target, story, now_iso, config):
     if not target.get("article_body") and story.get("article_body"):
         target["article_body"] = story["article_body"]
     new_sources = [entry for entry in story.get("sources", []) if canonicalize_url(entry.get("url")) not in known]
+    upgraded_to_full = bool(target.get("basis") == "headline_only" and not story.get("basis"))
     old_score = float(target.get("relevance_score", 0))
     score_changed = abs(float(story.get("relevance_score", 0)) - old_score) >= config["updated"]["min_score_change"]
     incoming_desc = str(story.get("source_description") or "")
@@ -777,6 +1004,7 @@ def _apply_incoming(target, story, now_iso, config):
     if (
         not new_sources
         and not score_changed
+        and not upgraded_to_full
         and target.get("narrative_status") == "done"
         and not target.get("data_points")
         and len(incoming_desc) >= 60
@@ -785,21 +1013,38 @@ def _apply_incoming(target, story, now_iso, config):
         target["source_description"] = incoming_desc
         target["narrative_status"] = NARRATIVE_PENDING
         return True
-    if not new_sources and not score_changed:
+    if not new_sources and not score_changed and not upgraded_to_full:
         return False   # an unchanged story is left exactly as stored
-    reasons = (["score_change"] if score_changed else []) + (["new_source"] if new_sources else [])
-    refreshed = copy.deepcopy(story)
+    reasons = (["score_change"] if score_changed else []) + (["new_source"] if (new_sources or upgraded_to_full) else [])
+    keep_target_primary = bool(not target.get("basis") and story.get("basis") == "headline_only")
+    refreshed = copy.deepcopy(target if keep_target_primary else story)
+    if keep_target_primary:
+        refreshed.pop("basis", None)
+    elif upgraded_to_full:
+        refreshed.pop("basis", None)
     for key in NARRATIVE_FIELDS:
         if key in target:
             refreshed[key] = target[key]     # keep the old narrative until a new one replaces it
     refreshed["narrative_status"] = NARRATIVE_PENDING
     merged_sources = target.get("sources", []) + new_sources
+    merged_entities = _merge_entity_dicts(target.get("entities"), story.get("entities"))
+    if not refreshed.get("basis"):
+        incoming_src = (story.get("original_source") or {}).get("source_name", "")
+        refreshed["source_description"] = _fuse_two_descriptions(
+            target.get("source_description"),
+            incoming_desc,
+            incoming_src,
+        )
     refreshed.update({
         "story_id": target["story_id"], "id": target["story_id"],
         "first_seen_at": target["first_seen_at"], "last_updated_at": now_iso,
         "previous_score": old_score, "update_reasons": reasons,
+        "relevance_score": max(old_score, float(story.get("relevance_score", 0))),
         "sources": merged_sources,
         "source_count": len({entry["name"] for entry in merged_sources if entry.get("name")}) or 1,
+        **({"entities": merged_entities} if any(merged_entities.values()) else {}),
+        "image_url": refreshed.get("image_url") or target.get("image_url") or story.get("image_url") or "",
+        "article_body": refreshed.get("article_body") or target.get("article_body") or story.get("article_body") or "",
     })
     target.clear()
     target.update(refreshed)

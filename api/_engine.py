@@ -25,6 +25,7 @@ try:
     from . import briefing_store
     from . import market_data
     from . import entities
+    from . import narrative
     from . import story_lifecycle
     from . import language
     from . import feed_discovery
@@ -45,6 +46,7 @@ except ImportError:
     import briefing_store
     import market_data
     import entities
+    import narrative
     import story_lifecycle
     import language
     import feed_discovery
@@ -571,9 +573,21 @@ def fetch_og_image(url, timeout=2.5):
     return ""
 
 
+def _longest_child_text(element, names):
+    wanted = set(names)
+    best = ""
+    for child in list(element):
+        if _local_name(child.tag) not in wanted:
+            continue
+        value = "".join(child.itertext()).strip()
+        if len(value) > len(best):
+            best = value
+    return best
+
+
 def entry_values(entry, include_description=True):
     title = _child_text(entry, {"title"})
-    description = _child_text(entry, {"encoded", "description", "summary", "content"}) if include_description else ""
+    description = _longest_child_text(entry, {"encoded", "description", "summary", "content"}) if include_description else ""
     link = _child_text(entry, {"link"})
     if not link:
         for child in list(entry):
@@ -655,7 +669,7 @@ def _fetch_source_articles(source, cutoff, headers):
                 if is_paid_source:
                     raw_body = ""
                 else:
-                    raw_body = _child_text(item, {"encoded", "content", "description", "summary"})
+                    raw_body = _longest_child_text(item, {"encoded", "content", "description", "summary"})
                     raw_body = clean_html_paragraphs(raw_body) if raw_body else description
 
             if not title or not link:
@@ -1380,6 +1394,10 @@ def get_ready_briefing(mode="daily", date=None, include_low=False, *, reader=Non
         for story in snapshot["stories"]:
             if story.get("basis") == feed_sources.BASIS_HEADLINE_ONLY:
                 story["source_description"] = ""
+            if story.get("data_points"):
+                story["data_points"] = narrative.clean_data_points(story["data_points"])
+            if story.get("lead"):
+                story["lead"] = narrative._text(story["lead"])
         everything = snapshot["stories"]
         if not include_low:
             snapshot["stories"] = [story for story in everything if story_lifecycle.is_listed(story)]

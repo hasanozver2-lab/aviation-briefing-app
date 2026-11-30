@@ -47,17 +47,29 @@ def test_a_thin_current_day_never_includes_previous_day_stories(serve):
     assert result["yesterday_count"] == 0
 
 
-def test_old_publications_in_todays_archive_are_hidden_without_replacement(serve):
-    delayed = story("Delayed feed item", 95)
-    delayed["published_at_iso"] = story_lifecycle.to_iso(NOW - timedelta(days=1))
-    delayed["first_seen_at"] = story_lifecycle.to_iso(NOW - timedelta(hours=1))
-    serve(day(TODAY, story("Today only"), delayed), day(YESTERDAY, story("Old", 99)))
+def test_old_publications_are_hidden_once_today_has_enough_stories_and_adaptively_kept_on_thin_mornings(serve):
+    delayed_recent = story("Weekend high-signal item", 85)
+    delayed_recent["published_at_iso"] = story_lifecycle.to_iso(NOW - timedelta(hours=30))
+    delayed_recent["first_seen_at"] = story_lifecycle.to_iso(NOW - timedelta(hours=1))
 
-    result = _engine.get_ready_briefing("daily")
+    too_old = story("Stale 3-day item", 95)
+    too_old["published_at_iso"] = story_lifecycle.to_iso(NOW - timedelta(hours=60))
+    too_old["first_seen_at"] = story_lifecycle.to_iso(NOW - timedelta(hours=1))
 
-    assert [item["headline"] for item in result["stories"]] == ["Today only"]
-    assert result["older_archive_count"] == 1
-    assert result["yesterday_count"] == 0
+    # Thin morning (< 8 fresh today stories): recent <=48h item fills the gap, >48h item stays hidden
+    serve(day(TODAY, story("Today only", 70), delayed_recent, too_old), day(YESTERDAY, story("Old", 99)))
+    thin_result = _engine.get_ready_briefing("daily")
+    assert [item["headline"] for item in thin_result["stories"]] == ["Weekend high-signal item", "Today only"]
+    assert thin_result["older_archive_count"] == 1
+    assert thin_result["yesterday_count"] == 0
+
+    # Full day (>= 8 fresh today stories): 30h-old delayed item is hidden as before
+    eight_today = [story(f"Today {idx}", 75 - idx) for idx in range(8)]
+    serve(day(TODAY, *eight_today, delayed_recent), day(YESTERDAY, story("Old", 99)))
+    full_result = _engine.get_ready_briefing("daily")
+    assert len(full_result["stories"]) == 8
+    assert "Weekend high-signal item" not in {item["headline"] for item in full_result["stories"]}
+    assert full_result["older_archive_count"] == 1
 
 
 def test_current_day_filter_uses_the_istanbul_calendar():

@@ -54,11 +54,13 @@ def post_fields(raw):
     if not isinstance(raw, dict) or raw.get("isRetweet") or raw.get("retweeted_status") or raw.get("inReplyToStatusId") or raw.get("in_reply_to_status_id"):
         return None
     post_id = str(raw.get("id") or raw.get("id_str") or "")
-    text = raw.get("text") or raw.get("full_text") or ""
+    text = (raw.get("text") or raw.get("full_text") or "").strip()
     created = raw.get("createdAt") or raw.get("created_at") or ""
-    if not (post_id.isdigit() and text.strip() and created):
+    if text.upper().startswith("RT @"):
         return None
-    return post_id, text.strip(), created
+    if not (post_id.isdigit() and text and created):
+        return None
+    return post_id, text, created
 
 
 def read_account(account, session, runner=subprocess.run, now=None):
