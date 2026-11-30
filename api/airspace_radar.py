@@ -194,10 +194,27 @@ KNOWN_FIR_REGIONS = {
         "summary_tr": "Süregelen askeri harekatlar ve hava saldırıları nedeniyle sivil uçuşa kapalıdır.",
         "summary_en": "High risk of military conflict and air defence activity.",
     },
+    "south sudan": {
+        "id": "south-sudan",
+        "fir": "HSSJ (Juba)",
+        "country_tr": "Güney Sudan",
+        "country_en": "South Sudan",
+        "lat": 6.87,
+        "lon": 31.30,
+        "radius_km": 380,
+        "risk_level": "RESTRICTED",
+        "risk_badge": "🟠 FL260 ALTI YASAK",
+        "risk_badge_en": "🟠 BELOW FL260 PROHIBITED",
+        "restriction_tr": "FIR Juba (HSSJ) FL260 altı sivil operasyon önerilmez.",
+        "restriction_en": "FIR Juba (HSSJ) operations below FL260 not recommended.",
+        "summary_tr": "Silahlı gruplar ve hafif uçaksavar/MANPADS tehdidi nedeniyle alçak irtifa uçuşları yüksek risklidir.",
+        "summary_en": "Heightened risk from anti-aircraft weaponry and militia activity at lower altitudes.",
+    },
     "sudan": {
         "id": "sudan",
         "fir": "HSSS (Khartoum)",
         "country_tr": "Sudan",
+        "country_en": "Sudan",
         "lat": 15.50,
         "lon": 32.56,
         "radius_km": 580,
@@ -213,6 +230,7 @@ KNOWN_FIR_REGIONS = {
         "id": "libya",
         "fir": "HLLL (Tripoli)",
         "country_tr": "Libya",
+        "country_en": "Libya",
         "lat": 26.33,
         "lon": 17.23,
         "radius_km": 580,
@@ -228,6 +246,7 @@ KNOWN_FIR_REGIONS = {
         "id": "somalia",
         "fir": "HCSM (Mogadishu)",
         "country_tr": "Somali",
+        "country_en": "Somalia",
         "lat": 5.15,
         "lon": 46.20,
         "radius_km": 480,
@@ -238,6 +257,182 @@ KNOWN_FIR_REGIONS = {
         "restriction_en": "FIR Mogadishu (HCSM) do not operate below FL260.",
         "summary_tr": "MANPADS ve hafif uçaksavar silahları riski nedeniyle FL260 üzerinde transit önerilir.",
         "summary_en": "Risk of MANPADS weaponry; maintain cruising level above FL260.",
+    },
+    "afghanistan": {
+        "id": "afghanistan",
+        "fir": "OAKX (Kabul)",
+        "country_tr": "Afganistan",
+        "country_en": "Afghanistan",
+        "lat": 33.94,
+        "lon": 67.71,
+        "radius_km": 450,
+        "risk_level": "DO_NOT_OPERATE",
+        "risk_badge": "🔴 KONTROLSÜZ / YÜKSEK RİSK",
+        "risk_badge_en": "🔴 UNCONTROLLED / DO NOT OPERATE",
+        "restriction_tr": "FIR Kabul (OAKX) alçak/orta irtifalar kapalı; yalnız belirlenmiş yüksek transit koridorları (FL320+).",
+        "restriction_en": "FIR Kabul (OAKX) uncontrolled airspace; restricted to designated high-altitude contingency routes (FL320+).",
+        "summary_tr": "Sivil hava trafik kontrol (ATC) eksikliği ve yerden havaya silah tehdidi nedeniyle standart sivil operasyonlara kapalıdır.",
+        "summary_en": "Lack of certified civil ATC services and persistent surface-to-air weapon threat.",
+    },
+    "north korea": {
+        "id": "north-korea",
+        "fir": "ZKKP (Pyongyang)",
+        "country_tr": "Kuzey Kore",
+        "country_en": "North Korea",
+        "lat": 40.34,
+        "lon": 127.51,
+        "radius_km": 360,
+        "risk_level": "DO_NOT_OPERATE",
+        "risk_badge": "🔴 UÇUŞA KAPALI",
+        "risk_badge_en": "🔴 DO NOT OPERATE",
+        "restriction_tr": "FIR Pyongyang (ZKKP) tüm irtifalar.",
+        "restriction_en": "FIR Pyongyang (ZKKP), all altitudes.",
+        "summary_tr": "Önceden NOTAM yayımlanmaksızın gerçekleştirilen balistik füze ve roket denemeleri nedeniyle sivil uçuşlara kapalıdır.",
+        "summary_en": "Unannounced ballistic missile launches without prior NOTAM coordination pose extreme hazard.",
+    },
+    "egypt": {
+        "id": "egypt-sinai",
+        "fir": "HECC (Cairo — Kuzey Sina)",
+        "country_tr": "Mısır (Kuzey Sina)",
+        "country_en": "Egypt (North Sinai)",
+        "lat": 30.60,
+        "lon": 33.62,
+        "radius_km": 170,
+        "risk_level": "RESTRICTED",
+        "risk_badge": "🟠 FL260 ALTI YASAK",
+        "risk_badge_en": "🟠 BELOW FL260 PROHIBITED",
+        "restriction_tr": "HECC FIR Kuzey Sina bölgesi FL260 altı sivil uçuşlara kapalı.",
+        "restriction_en": "North Sinai sector of Cairo FIR (HECC) prohibited below FL260.",
+        "summary_tr": "Kuzey Sina yarımadasındaki güvenlik operasyonları ve uçaksavar silah riski nedeniyle alçak irtifa geçişleri kısıtlıdır.",
+        "summary_en": "Security operations and anti-aircraft weapon risks in the North Sinai Governorate.",
+    },
+    "ethiopia": {
+        "id": "ethiopia-tigray",
+        "fir": "HAAA (Addis Ababa — Kuzey)",
+        "country_tr": "Etiyopya (Tigray)",
+        "country_en": "Ethiopia (Tigray)",
+        "lat": 13.80,
+        "lon": 38.90,
+        "radius_km": 240,
+        "risk_level": "RESTRICTED",
+        "risk_badge": "🟠 FL290 ALTI YASAK",
+        "risk_badge_en": "🟠 BELOW FL290 PROHIBITED",
+        "restriction_tr": "HAAA FIR kuzey (Tigray/Amhara) hava koridorlarında FL290 altı kısıtlı.",
+        "restriction_en": "Northern Addis Ababa FIR (HAAA) Tigray/Amhara sectors restricted below FL290.",
+        "summary_tr": "Bölgesel silahlı çatışma kalıntıları ve hava savunma sistemleri nedeniyle yüksek irtifa geçiş şartı uygulanmaktadır.",
+        "summary_en": "Regional armed tensions require high-altitude overflight procedures above FL290.",
+    },
+    "mali": {
+        "id": "mali",
+        "fir": "GAGO / GOOO (Bamako — Kuzey/Doğu)",
+        "country_tr": "Mali",
+        "country_en": "Mali",
+        "lat": 17.57,
+        "lon": -4.00,
+        "radius_km": 480,
+        "risk_level": "RESTRICTED",
+        "risk_badge": "🟠 FL260 ALTI YASAK",
+        "risk_badge_en": "🟠 BELOW FL260 PROHIBITED",
+        "restriction_tr": "Mali hava sahası kuzey ve orta kesimlerinde FL260 altı operasyon önerilmez.",
+        "restriction_en": "Operations below FL260 across northern and central Mali not recommended.",
+        "summary_tr": "Silahlı grupların MANPADS/uçaksavar kapasitesi ve askeri hava harekatları nedeniyle alçak irtifa riski yüksektir.",
+        "summary_en": "Active militant groups with MANPADS capability and ongoing military air operations.",
+    },
+    "pakistan": {
+        "id": "pakistan-west",
+        "fir": "OPKR / OPLR (Karachi & Lahore)",
+        "country_tr": "Pakistan (Belucistan & KP)",
+        "country_en": "Pakistan (Baluchistan & KP)",
+        "lat": 30.38,
+        "lon": 68.50,
+        "radius_km": 350,
+        "risk_level": "RESTRICTED",
+        "risk_badge": "🟠 FL260 ALTI RİSKLİ",
+        "risk_badge_en": "🟠 AVOID BELOW FL260",
+        "restriction_tr": "Belucistan ve Hayber Pahtunhva eyaletleri üzerinde FL260 altı uçuş önerilmez.",
+        "restriction_en": "Avoid operations below FL260 over Baluchistan and Khyber Pakhtunkhwa provinces.",
+        "summary_tr": "Sınır bölgelerindeki silahlı saldırılar ve taşınabilir hava savunma riski nedeniyle yüksek irtifa koridorları kullanılmalıdır.",
+        "summary_en": "Militant activity in western border provinces poses low-altitude risk to civil aircraft.",
+    },
+    "kenya": {
+        "id": "kenya-east",
+        "fir": "HKNA (Nairobi — Doğu Sınırı)",
+        "country_tr": "Kenya (Doğu Sınırı)",
+        "country_en": "Kenya (Eastern Border)",
+        "lat": 1.50,
+        "lon": 40.30,
+        "radius_km": 220,
+        "risk_level": "CAUTION",
+        "risk_badge": "🟡 DOĞU SINIRI DİKKAT",
+        "risk_badge_en": "🟡 EASTERN BORDER CAUTION",
+        "restriction_tr": "Somali sınırına yakın doğu HKNA FIR sektörlerinde FL260 altı dikkatli seyir.",
+        "restriction_en": "Heightened caution below FL260 in eastern HKNA FIR bordering Somalia.",
+        "summary_tr": "Somali sınır hattındaki silahlı unsurlar nedeniyle alçak irtifa ve bölgesel meydan operasyonlarında teyakkuz önerilir.",
+        "summary_en": "Cross-border militant threat along the Somali frontier affects low-level operations.",
+    },
+    "venezuela": {
+        "id": "venezuela",
+        "fir": "SVZM (Maiquetía)",
+        "country_tr": "Venezuela",
+        "country_en": "Venezuela",
+        "lat": 7.50,
+        "lon": -66.10,
+        "radius_km": 440,
+        "risk_level": "CAUTION",
+        "risk_badge": "🟡 ASKERİ / HAVA SAVUNMA UYARISI",
+        "risk_badge_en": "🟡 AIR DEFENCE / GNSS CAUTION",
+        "restriction_tr": "SVZM (Maiquetía) ve komşu sınır hava sahalarında askeri teyakkuz ve seyir uyarısı.",
+        "restriction_en": "Maiquetia FIR (SVZM) and adjacent border sectors under heightened military readiness.",
+        "summary_tr": "Hava savunma konuşlanmaları ve bölgesel askeri gerilim nedeniyle sivil uçuşlarda sıkı NOTAM ve rota takibi gereklidir.",
+        "summary_en": "Heightened air-defence posture and regional tensions require strict NOTAM monitoring.",
+    },
+    "haiti": {
+        "id": "haiti",
+        "fir": "MTEG (Port-au-Prince)",
+        "country_tr": "Haiti",
+        "country_en": "Haiti",
+        "lat": 18.97,
+        "lon": -72.29,
+        "radius_km": 160,
+        "risk_level": "RESTRICTED",
+        "risk_badge": "🟠 FL100 ALTI YASAK",
+        "risk_badge_en": "🟠 BELOW FL100 PROHIBITED",
+        "restriction_tr": "Port-au-Prince (MTPP) yaklaşma ve MTEG FIR alçak irtifalarında silahlı saldırı riski.",
+        "restriction_en": "Port-au-Prince approach and MTEG FIR restricted at low altitudes due to small-arms fire.",
+        "summary_tr": "Ticari uçaklara yönelik hafif silah ateşi vakaları nedeniyle alçak irtifa operasyonları kısıtlanmıştır.",
+        "summary_en": "Small-arms fire incidents targeting commercial aircraft during approach and departure.",
+    },
+    "niger": {
+        "id": "niger",
+        "fir": "DRRR (Niamey)",
+        "country_tr": "Nijer",
+        "country_en": "Niger",
+        "lat": 17.60,
+        "lon": 8.08,
+        "radius_km": 440,
+        "risk_level": "CAUTION",
+        "risk_badge": "🟡 SAHEL HAVA SAHASI UYARISI",
+        "risk_badge_en": "🟡 SAHEL AIRSPACE CAUTION",
+        "restriction_tr": "FIR Niamey (DRRR) alçak irtifa ve olası yedek meydan kısıtları.",
+        "restriction_en": "FIR Niamey (DRRR) contingency routing and alternate airport limitations.",
+        "summary_tr": "Sahel bölgesindeki güvenlik durumu ve hava sahası koordinasyon kısıtları nedeniyle dikkatli planlama önerilir.",
+        "summary_en": "Regional security instability and ATC/diversion airport constraints across Sahel corridors.",
+    },
+    "myanmar": {
+        "id": "myanmar",
+        "fir": "VYYF (Yangon)",
+        "country_tr": "Myanmar",
+        "country_en": "Myanmar",
+        "lat": 21.91,
+        "lon": 95.95,
+        "radius_km": 420,
+        "risk_level": "CAUTION",
+        "risk_badge": "🟡 YÜKSEK İRTİFA TAVSİYESİ",
+        "risk_badge_en": "🟡 HIGH ALTITUDE TRANSIT ONLY",
+        "restriction_tr": "FIR Yangon (VYYF) iç çatışma bölgeleri üzerinde FL260 üstü transit tavsiye edilir.",
+        "restriction_en": "Maintain FL260+ when transiting Yangon FIR (VYYF) conflict sectors.",
+        "summary_tr": "Ülke içindeki silahlı çatışmalar nedeniyle transit uçuşların yüksek irtifa koridorlarında kalması tavsiye edilir.",
+        "summary_en": "Internal armed conflict poses risk to low-level operations outside major international airways.",
     },
 }
 
@@ -317,6 +512,8 @@ def build_zone_record(feed_item):
         "id": meta.get("id", re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")),
         "title": title,
         "country": meta.get("country_tr", title),
+        "country_tr": meta.get("country_tr", title),
+        "country_en": meta.get("country_en", ""),
         "fir": meta.get("fir", "FIR"),
         "lat": lat,
         "lon": lon,
@@ -467,3 +664,96 @@ def load_radar(xml_text=None, opener=None, timeout=6, now=None):
         "global_traffic": global_traffic,
         "zones": zones,
     }
+
+
+ZONE_STORY_KEYWORDS = {
+    "iran": ("iran", "tehran", "tahran"),
+    "lebanon": ("lebanon", "beirut", "lübnan", "beyrut"),
+    "israel": ("israel", "tel aviv", "ben gurion", "israil"),
+    "iraq": ("iraq", "baghdad", "erbil", "ırak", "bağdat"),
+    "persian-gulf": ("persian gulf", "strait of hormuz", "gulf of oman", "hürmüz", "basra körfezi"),
+    "saudi-arabia": ("saudi arabia", "riyadh", "jeddah", "suudi", "riyad", "cidde"),
+    "jordan": ("jordan", "amman", "ürdün"),
+    "ukraine": ("ukraine", "kyiv", "ukrayna", "kiev"),
+    "russia-south": ("russia", "moscow", "rostov", "rusya", "moskova"),
+    "yemen": ("yemen", "houthi", "red sea", "sanaa", "kızıldeniz", "husi"),
+    "syria": ("syria", "damascus", "aleppo", "suriye", "şam", "halep"),
+    "sudan": ("sudan", "khartoum", "hartum"),
+    "south-sudan": ("south sudan", "juba", "güney sudan"),
+    "libya": ("libya", "tripoli", "benghazi", "trablus"),
+    "somalia": ("somalia", "mogadishu", "somali"),
+    "afghanistan": ("afghanistan", "kabul", "afganistan", "kabil"),
+    "north-korea": ("north korea", "pyongyang", "kuzey kore"),
+    "pakistan-west": ("pakistan", "karachi", "lahore", "belucistan"),
+    "venezuela": ("venezuela", "caracas", "maiquetia"),
+    "mali": ("mali", "bamako"),
+    "ethiopia-tigray": ("tigray",),
+    "egypt-sinai": ("sinai", "sina"),
+    "haiti": ("haiti", "port-au-prince"),
+}
+
+
+def present_radar(radar, now=None, stories=None):
+    """Upgrade archived zones with latest FIR coordinates/metadata and attach live geopolitical briefing signals."""
+    if not isinstance(radar, dict):
+        return radar
+    traffic = radar.get("global_traffic") or {}
+    if not traffic or traffic.get("is_estimate") or traffic.get("data_type") == "modelled_estimate":
+        radar["global_traffic"] = get_global_flight_traffic(now=now)
+
+    zones = radar.get("zones") or []
+    for z in zones:
+        _, meta = match_known_region(z.get("title", "") or z.get("country", ""))
+        if meta and (not z.get("lat") or z.get("fir") == "Regional FIR" or z.get("id") != meta.get("id")):
+            lat, lon = meta.get("lat", 0.0), meta.get("lon", 0.0)
+            sx, sy = geo_to_svg(lat, lon) if (lat or lon) else (500.0, 250.0)
+            z.update({
+                "id": meta["id"],
+                "country": meta["country_tr"],
+                "country_tr": meta["country_tr"],
+                "country_en": meta.get("country_en", ""),
+                "fir": meta["fir"],
+                "lat": lat,
+                "lon": lon,
+                "svg_x": sx,
+                "svg_y": sy,
+                "radius_km": meta.get("radius_km", 250),
+                "risk_level": meta["risk_level"],
+                "risk_badge": meta["risk_badge"],
+                "risk_badge_en": meta["risk_badge_en"],
+                "restriction_tr": meta["restriction_tr"],
+                "restriction_en": meta["restriction_en"],
+                "summary_tr": meta["summary_tr"],
+                "summary_en": meta["summary_en"],
+            })
+        elif not z.get("svg_x") or not z.get("svg_y"):
+            sx, sy = geo_to_svg(z.get("lat", 0.0), z.get("lon", 0.0))
+            z["svg_x"], z["svg_y"] = sx, sy
+
+        # Attach live geopolitical / security stories affecting this airspace
+        kw_list = ZONE_STORY_KEYWORDS.get(z.get("id", ""), ())
+        matched_signals = []
+        if kw_list and stories:
+            for s in stories:
+                if not isinstance(s, dict) or s.get("is_strategic_report"):
+                    continue
+                if s.get("event_type") not in {"geopolitics_airspace", "operations_disruption", "safety_incident"}:
+                    continue
+                orig = s.get("original_source") or {}
+                haystack = f"{s.get('headline', '')} {orig.get('title', '')} {s.get('lead', '')}".lower()
+                if any(kw in haystack for kw in kw_list):
+                    matched_signals.append({
+                        "headline": s.get("headline") or orig.get("title", ""),
+                        "source": orig.get("source_name", ""),
+                        "url": orig.get("url", ""),
+                    })
+                    if len(matched_signals) >= 2:
+                        break
+        z["live_signals"] = matched_signals
+
+    priority = {"DO_NOT_OPERATE": 0, "HIGH_RISK": 1, "RESTRICTED": 2, "WARNING": 3, "CAUTION": 4}
+    zones.sort(key=lambda z: priority.get(z.get("risk_level"), 9))
+    radar["do_not_operate_count"] = sum(1 for z in zones if z.get("risk_level") == "DO_NOT_OPERATE")
+    radar["restricted_count"] = sum(1 for z in zones if z.get("risk_level") in ("HIGH_RISK", "RESTRICTED", "WARNING"))
+    radar["caution_count"] = sum(1 for z in zones if z.get("risk_level") == "CAUTION")
+    return radar

@@ -1280,9 +1280,9 @@ def collect_run(market_database=None, recovered=None, deep_scan=None):
                 story["image_url"] = fetch_og_image(orig_url)
     source_registry.record_source_statistics(articles, {"stories": selected})
     print(f"{len(articles)} articles, {len(candidates)} candidate stories, {len(selected)} above the score threshold (deep_scan={is_deep})")
-    radar_data = airspace_radar.load_radar()
-    calendar_data = earnings_calendar.load_calendar()
-    fleet_data = fleet_watch.load_fleet_watch()
+    radar_data = airspace_radar.present_radar(airspace_radar.load_radar(), stories=selected)
+    calendar_data = earnings_calendar.load_calendar(stories=selected)
+    fleet_data = fleet_watch.load_fleet_watch(stories=selected)
     return {
         "stories": selected,
         "market": market_panel,
@@ -1408,23 +1408,13 @@ def get_ready_briefing(mode="daily", date=None, include_low=False, *, reader=Non
         snapshot["mode"] = mode
     snapshot["market"] = market_data.apply_display_settings(snapshot.get("market"))
     snapshot["source_health"] = source_health.present_source_health(pipeline_status)
-    snapshot["fleet_watch"] = fleet_watch.present_fleet_watch(snapshot.get("fleet_watch"), now=now)
+    live_stories = snapshot.get("stories") or []
+    snapshot["fleet_watch"] = fleet_watch.present_fleet_watch(snapshot.get("fleet_watch"), now=now, stories=live_stories)
+    if date is None:
+        snapshot["earnings_calendar"] = earnings_calendar.load_calendar(now=now, stories=live_stories)
     radar = snapshot.get("airspace_radar")
     if radar and isinstance(radar, dict):
-        traffic = radar.get("global_traffic") or {}
-        if not traffic or traffic.get("is_estimate") or traffic.get("data_type") == "modelled_estimate":
-            radar["global_traffic"] = airspace_radar.get_global_flight_traffic(now=now)
-        for z in radar.get("zones", []):
-            if not z.get("svg_x") or not z.get("svg_y"):
-                _, meta = airspace_radar.match_known_region(z.get("title", "") or z.get("country", ""))
-                if meta:
-                    z["id"] = z.get("id") or meta.get("id", "")
-                    z["lat"] = z.get("lat") or meta.get("lat", 0.0)
-                    z["lon"] = z.get("lon") or meta.get("lon", 0.0)
-                    z["radius_km"] = z.get("radius_km") or meta.get("radius_km", 250)
-                    sx, sy = airspace_radar.geo_to_svg(z["lat"], z["lon"])
-                    z["svg_x"] = sx
-                    z["svg_y"] = sy
+        snapshot["airspace_radar"] = airspace_radar.present_radar(radar, now=now, stories=live_stories)
     if store_unreadable:
         snapshot["status"] = "stale"
         snapshot["warning"] = "The live briefing data could not be read; the last committed snapshot is shown."

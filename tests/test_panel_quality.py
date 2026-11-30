@@ -71,10 +71,11 @@ def test_ecb_weekend_keeps_friday_observation_date(monkeypatch):
 
 
 def test_fleet_pipeline_runs_never_advance_verification_date():
-    fleet = fleet_watch.load_fleet_watch(now=NOW)
+    future_now = datetime(2027, 1, 5, 12, tzinfo=timezone.utc)
+    fleet = fleet_watch.load_fleet_watch(now=future_now)
     assert fleet["status"] == "stale"
-    assert fleet["verified_age_days"] == 14
-    assert fleet["last_verified_at"] == "2026-10-18T10:00:00+00:00"
+    assert fleet["verified_age_days"] == 36
+    assert fleet["last_verified_at"] == "2026-11-30T10:00:00+00:00"
     assert fleet["data_type"] == "manual_reference"
 
 

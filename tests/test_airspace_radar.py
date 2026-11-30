@@ -192,11 +192,8 @@ def test_airspace_radar_browser_interaction():
         page.goto(index_url)
         page.wait_for_selector(".page-nav")
         
-        # Verify traffic panel on main page (only displayed on main page)
-        assert page.is_visible(".traffic-panel")
-        assert any(w in page.text_content(".traffic-panel") for w in ["Uçuş sayısı gösterilmiyor", "Flight counts are unavailable"])
-        assert page.locator(".traffic-grid, .traffic-live-dot").count() == 0
-        assert page.locator(".traffic-notice").evaluate("element => getComputedStyle(element).color") == "rgb(255, 255, 255)"
+        # Empty unavailable traffic panel is hidden on main page per UI cleanliness contract
+        assert not page.is_visible(".traffic-panel")
 
         # Navigate to airspace page
         page.click('[data-page="airspace"]')

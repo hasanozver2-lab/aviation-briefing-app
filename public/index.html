@@ -1428,7 +1428,12 @@
 
     function renderReportsList() {
       const { reportFilter } = state;
-      const reports = state.reportStories;
+      const reports = state.reportStories.slice().sort((a, b) => {
+        const da = a.published_at_iso ? Date.parse(a.published_at_iso) || 0 : 0;
+        const db = b.published_at_iso ? Date.parse(b.published_at_iso) || 0 : 0;
+        if (db !== da) return db - da;
+        return (Number(b.relevance_score) || 0) - (Number(a.relevance_score) || 0);
+      });
       if (!reports.length) {
         state.order = [];
         $("content").innerHTML = `<div class="state">${escapeHtml(t("reports_empty"))}</div><div class="end">— ${escapeHtml(t("reports_end"))} —</div>`;
@@ -1494,7 +1499,8 @@
       const actionBtn = isAirspacePage ? "" : `<button class="traffic-link-btn" type="button" data-page="airspace">${escapeHtml(t("traffic_airspace_btn"))}</button>`;
       const isTr = state.uiLang === "tr";
       if (traffic.status === "unavailable" || traffic.is_estimate || traffic.data_type === "modelled_estimate") {
-        return `<div class="traffic-panel" lang="${state.uiLang}"><div class="traffic-head"><span class="traffic-notice">${escapeHtml(isTr ? "Canlı uçuş trafiği verisi bağlı değil. Uçuş sayısı gösterilmiyor." : "A verified flight traffic feed is not connected. Flight counts are unavailable.")}</span>${actionBtn}</div></div>`;
+        // Hide empty traffic-panel notice when no live flight feed is connected
+        return "";
       }
       return `<div class="traffic-panel" lang="${state.uiLang}">
         <div class="traffic-head">
@@ -1671,6 +1677,13 @@
         const zRestr = isTr ? (z.restriction_tr || z.restriction_en) : (z.restriction_en || z.restriction_tr);
         const zSummary = isTr ? (z.summary_tr || z.summary_en) : (z.summary_en || z.summary_tr);
 
+        const liveSignalsHtml = Array.isArray(z.live_signals) && z.live_signals.length
+          ? `<div style="margin:8px 0;padding:8px 10px;background:rgba(199,10,12,0.07);border-left:3px solid #C70A0C;font:400 12.5px/1.45 var(--sans)">
+              <strong>${escapeHtml(isTr ? "Son Brifing Sinyali:" : "Recent Briefing Signal:")}</strong>
+              ${z.live_signals.map(sig => `<a href="${safeExternalUrl(sig.url)}" target="_blank" rel="noopener noreferrer" style="display:block;margin-top:3px;color:inherit;text-decoration:underline">${escapeHtml(sig.headline)}${sig.source ? ` (${escapeHtml(sig.source)})` : ""} ↗</a>`).join("")}
+            </div>`
+          : "";
+
         html += `<div class="airspace-card ${cardClass}" id="zone-${escapeHtml(z.id || '')}">
           <div class="airspace-card-head">
             <div>
@@ -1681,6 +1694,7 @@
           </div>
           <div class="airspace-restr"><strong>${escapeHtml(t("airspace_card_restr"))}</strong> ${escapeHtml(zRestr)}</div>
           <p class="airspace-desc">${escapeHtml(zSummary)}</p>
+          ${liveSignalsHtml}
           <div class="airspace-card-footer">
             <span>${escapeHtml(t("airspace_card_bulletin"))} <strong>${escapeHtml(z.bulletin_code || "EASA CZIB")}</strong> · ${escapeHtml(z.published_date || "")}</span>
             <a class="airspace-link" href="${safeExternalUrl(z.link)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t("airspace_card_link"))}</a>
@@ -1764,6 +1778,10 @@
           </div>
           <p class="fleet-desc">${escapeHtml(pStatus)}</p>
           ${pThyImpact ? `<div class="fleet-thy-box" lang="${state.uiLang}"><strong>${escapeHtml(t("fleet_thy_impact"))}</strong> ${escapeHtml(pThyImpact)}</div>` : ""}
+          ${Array.isArray(p.live_signals) && p.live_signals.length ? `<div style="margin:8px 0;padding:8px 10px;background:var(--paper-2);border-left:3px solid #C70A0C;font:400 12.5px/1.45 var(--sans)">
+            <strong>${escapeHtml(isTr ? "Son Doğrulanmış Gelişmeler (Brifing Akışı):" : "Latest Verified Developments (Briefing Feed):")}</strong>
+            ${p.live_signals.map(sig => `<a href="${safeExternalUrl(sig.url)}" target="_blank" rel="noopener noreferrer" style="display:block;margin-top:3px;color:inherit;text-decoration:underline">${escapeHtml(sig.headline)}${sig.source ? ` · ${escapeHtml(sig.source)}` : ""} ↗</a>`).join("")}
+          </div>` : ""}
           <div style="font:400 12.5px/1.4 var(--sans);color:var(--muted)"><strong>${escapeHtml(t("fleet_impacted_carriers"))}</strong> <div class="fleet-tags" style="display:inline-flex">${affectedBadges}</div></div>
           <div class="fleet-footer">
             <span>${escapeHtml(t("fleet_timeline"))} <strong>${escapeHtml(p.timeline_horizon || "")}</strong></span>
@@ -1839,7 +1857,10 @@
         const isReported = e.status === "REPORTED";
         const cardBorderCls = isToday ? "card-today" : (isThisWeek ? "card-this-week" : (isReported ? "card-reported" : "card-upcoming"));
         const badgeCls = isToday ? "cal-badge-today" : (isThisWeek ? "cal-badge-urgent" : (isReported ? "cal-badge-reported" : "cal-badge-upcoming"));
-        const typeLabel = e.event_type_tr || (e.event_type === "financial_results" ? "Bilanço & Finansallar" : "Aylık Trafik");
+        const typeLabel = isTr
+          ? (e.event_type_tr || (e.event_type === "financial_results" ? "Bilanço & Finansallar" : "Aylık Trafik"))
+          : (e.event_type_en || (e.event_type === "financial_results" ? "Financial Results" : "Monthly Traffic"));
+        const ePeriod = isTr ? (e.period || "") : (e.period_en || e.period || "");
 
         const eTitle = isTr ? (e.title_tr || e.title_en || e.entity) : (e.title_en || e.title_tr || e.entity);
         const eBadge = isTr ? (e.badge_tr || e.badge_en) : (e.badge_en || e.badge_tr);
@@ -1860,9 +1881,13 @@
           <div class="calendar-meta-row">
             <span class="calendar-pill-entity">${escapeHtml(e.entity)}</span>
             <span class="calendar-pill-ticker">${escapeHtml(e.ticker)}</span>
-            <span class="calendar-pill-period">${escapeHtml(e.period)}</span>
+            <span class="calendar-pill-period">${escapeHtml(ePeriod)}</span>
             <span class="calendar-pill-date">📅 ${escapeHtml(e.date)}</span>
           </div>
+
+          ${e.matched_headline ? `<div style="margin:6px 0;padding:6px 10px;background:rgba(22,163,74,0.08);border-left:3px solid #16A34A;font:400 12px/1.4 var(--sans)">
+            <strong>✓ ${escapeHtml(isTr ? "Doğrulanan Haber:" : "Verified Release:")}</strong> ${escapeHtml(e.matched_headline)}
+          </div>` : ""}
 
           ${eWatch ? `<div class="calendar-watch-box">
             <strong>${escapeHtml(t("cal_watchpoints_lbl"))}</strong> ${escapeHtml(eWatch)}
