@@ -92,6 +92,17 @@ def present_fleet_watch(fleet, now=None, stories=None):
     except (ValueError, TypeError, AttributeError):
         result.update(verified_age_days=None, is_stale=True)
     result["status"] = "stale" if result["is_stale"] else "reference"
+    for p in result.get("programs", []):
+        if p.get("title_en"):
+            p["title"] = p["title_en"]
+        if p.get("status_badge_en"):
+            p["status_badge"] = p["status_badge_en"]
+        if p.get("summary_en"):
+            p["summary"] = p["summary_en"]
+        if p.get("thy_impact_en"):
+            p["thy_impact"] = p["thy_impact_en"]
+        if p.get("horizon_en"):
+            p["horizon"] = p["horizon_en"]
     if stories:
         result = attach_live_signals(result, stories)
     return result

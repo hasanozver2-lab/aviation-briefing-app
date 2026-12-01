@@ -42,11 +42,11 @@ def test_eurocontrol_parser_extracts_network_turkiye_iga_and_thy():
     assert traffic["active_airborne_now"] == 25858
     assert traffic["trend_yoy_pct"] == "−0.6%"
 
-    labels_tr = [r["name_tr"] for r in traffic["regions"]]
-    assert any("Türkiye Hava Sahası" in lbl for lbl in labels_tr)
-    assert any("İGA İstanbul (Avrupa #1)" in lbl for lbl in labels_tr)
-    assert any("THY Grubu (Avrupa #3)" in lbl for lbl in labels_tr)
-    assert any("Sabiha Gökçen" in lbl for lbl in labels_tr)
+    labels_en = [r["name_en"] for r in traffic["regions"]]
+    assert any("Türkiye Airspace" in lbl for lbl in labels_en)
+    assert any("iGA Istanbul (Europe #1)" in lbl for lbl in labels_en)
+    assert any("Turkish Airlines Group (Europe #3)" in lbl for lbl in labels_en)
+    assert any("Sabiha Gökçen" in lbl for lbl in labels_en)
 
 
 def test_present_radar_preserves_measured_eurocontrol_and_drops_old_estimates():

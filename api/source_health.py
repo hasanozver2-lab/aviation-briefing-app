@@ -9,9 +9,9 @@ except ImportError:
 
 EXPECTED_REGIONS = ("Europe", "North America", "Latin America", "Middle East", "Asia-Pacific", "Turkey", "Africa")
 STATUS_ACTIONS = {
-    "error": ("Kaynak erişimi kontrol edilmeli; erişim engelleri aşılmaz.", "Check publisher access; access restrictions are respected."),
-    "not_configured": ("Gerekli besleme veya ortam değişkeni yapılandırılmalı.", "Configure the required feed or environment variable."),
-    "no_extractable_feed": ("Onaylı kaynak için geçerli bir besleme gerekiyor.", "A valid feed is required for this approved source."),
+    "error": "Check publisher access; access restrictions are respected.",
+    "not_configured": "Configure the required feed or environment variable.",
+    "no_extractable_feed": "A valid feed is required for this approved source.",
 }
 
 
@@ -33,8 +33,8 @@ def present_source_health(pipeline_status, rows=None):
         if not observed:
             continue
         status = "error" if status == "active" else status
-        action_tr, action_en = STATUS_ACTIONS.get(status, ("Son toplama durumu kontrol edilmeli.", "Check the latest collection status."))
-        issues.append({"name": row["name"], "status": status, "action_tr": action_tr, "action_en": action_en})
+        action_en = STATUS_ACTIONS.get(status, "Check the latest collection status.")
+        issues.append({"name": row["name"], "status": status, "action": action_en, "action_en": action_en, "action_tr": action_en})
     return {
         "status": "reported" if observed else "unavailable",
         "checked_at": (pipeline_status or {}).get("last_attempt_at"),

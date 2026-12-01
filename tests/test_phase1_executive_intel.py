@@ -55,7 +55,7 @@ def test_rival_hub_move_detects_competitor_network_and_fleet_expansions():
     rm = _executive_intel.detect_rival_hub_move(story_gulf)
     assert rm is not None
     assert rm["carrier"] == "Qatar Airways"
-    assert "Transatlantik" in rm["corridor_tr"]
+    assert "Transatlantic" in rm["corridor_en"]
 
     # Home carrier story alone is NOT marked as a rival move
     story_home = {

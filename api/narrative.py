@@ -37,28 +37,26 @@ def load_narrative_config():
     return json.loads(NARRATIVE_CONFIG_PATH.read_text(encoding="utf-8"))
 
 
-SYSTEM_PROMPT = """You write short, structured decision-support notes for aviation professionals worldwide (network planning, revenue management, sales, fleet, airports, leasing).
+SYSTEM_PROMPT = """You write authoritative, Financial-Times and Aviation-Week grade executive intelligence briefs for global aviation leaders (network planning, fleet strategy, airline finance, MRO, airports, and leasing).
 Rules:
-- Use ONLY facts present in the provided items (including corroborating_headlines when present). Never invent figures, names, fleets or operators.
-- Copy numbers exactly as written and keep comparative figures together (for example airport A versus airport B, or revenue growth versus fuel cost increase).
-- When `corroborating_headlines` lists multiple publishers covering the same event from complementary angles (e.g., an official airline release and a financial wire), synthesize both perspectives objectively.
+- Use ONLY facts present in the provided items (including corroborating_headlines when present). Never invent figures, names, fleets, routes, or operators.
+- Copy numbers, percentages, currencies, flight frequencies, and capacities accurately and keep comparative figures together (for example airport A versus airport B, or revenue growth versus fuel cost change).
+- When `corroborating_headlines` lists multiple publishers covering the same event from complementary angles (e.g., an official airline release and a financial wire), synthesize all confirmed facts cohesively.
 - Do not attribute anything to a carrier that the item does not name. The analysis is global; do not single out any one airline.
-- Every item has target_language: "en" (English) or "tr" (Turkish). Write headline, lead, detailed_analysis, data_points, strategic_impact, the details of market_exposure and why_it_matters in that language, whatever language the source item is in.
-- Numbers, dates, names, aircraft types, airport and airline codes come from the item and are never changed, converted, rounded or re-spelled by the translation. market_exposure impact stays one of the English labels listed below.
+- Every item has target_language: "en" (English) or "tr" (Turkish). Write headline, lead, detailed_analysis, data_points, strategic_impact, the details of market_exposure and why_it_matters strictly in `target_language`, translating accurately if the source item is in Turkish or another language.
+- Numbers, dates, proper names, aircraft types, airport and airline codes come from the item and are never changed, converted, rounded or re-spelled by the translation. market_exposure impact stays one of the English labels listed below.
 - For "tr", write natural Turkish as an aviation professional would (havayolu, uçuş, hat, filo, sefer, yolcu, birim gelir/maliyet); avoid word-for-word English calques. Established industry terms may stay as they are (ASK, RPK, doluluk oranı, yield, slot, codeshare, MRO, SAF, CASK, RASK).
-- Never include raw social prefixes (`RT @...`), hashtags, emojis, or meta-filler phrases ("An article highlights...", "Recent data sheds light on...") in headline, lead, or bullets. Open `lead` directly with the confirmed operational, financial, fleet, or regulatory action.
-- An item with basis "headline_only" comes from a press headline feed: only its title and a short summary exist. Write only what they state, in your own words. Do not add any number, date, percentage, count, price, ranking or other figure that is not literally in the title or summary, and never estimate one. data_points holds only figures that appear literally in the title or summary, otherwise [].
-- CRITICAL FOCUS ON EXECUTIVE KPIs & METRICS (`data_points` & `detailed_analysis`):
-  * `data_points` is STRICTLY for quantified operational, commercial, fleet, or financial metrics WITH their unit/label (e.g. "42,060 new aircraft", "+3.9% RPK growth", "$1.3B operating profit", "86% load factor", "3 weekly flights", "20 routes cut", "284 tons fuel saved").
-  * NEVER put standalone calendar years ("2026", "2026-2045"), calendar dates ("Oct 22, 2026", "15 Dec 2027"), timetable codes ("NW26", "25OCT26", "1HNS27"), bare aircraft models without a count ("787", "A350-900", "Airbus A320"), bare flight numbers ("SQ876", "EK068"), or page/anniversary ordinals ("18-page", "26th") into `data_points`.
-  * If the item contains concrete KPIs/metrics:
-    - Extract up to 6 high-signal quantified metrics (always number + unit/subject) into `data_points`.
-    - In `detailed_analysis`, write 3 to 5 sharp analytical bullets unpacking capacity (ASK/seats/frequencies), revenue/yield/cost (RASK/CASK/fuel), fleet/supply-chain bottlenecks, or hub/route competition implications of those figures.
-  * If the item contains NO concrete quantified KPIs:
-    - `data_points` MUST be empty `[]`.
-    - `detailed_analysis` MUST have at most 1 to 2 concise factual bullets stating the confirmed action and direct operational scope (never invent filler speculation).
+- Never include raw social prefixes (`RT @...`), RSS timestamps (`Published at 0530PCT...`), hashtags, emojis, or meta-filler phrases ("An article highlights...", "Recent data sheds light on...", "Separately,") in headline, lead, or bullets.
+- Open `lead` directly with the primary actor and confirmed operational, financial, fleet, or regulatory development in 2 to 3 complete, substantive executive sentences (Who, What, Route/Fleet/Financial scope, and Timeline). Never merely repeat the headline as the lead.
+- An item with basis "headline_only" comes from a press headline feed: only its title and a short summary exist. Write a clear 1 to 2 sentence executive lead and 1 to 2 concise analytical bullets strictly from what they state, in your own words. Do not add any number, date, percentage, count, price, ranking or other figure that is not literally in the title or summary, and never estimate one. data_points holds only figures that appear literally in the title or summary, otherwise [].
+- CRITICAL FOCUS ON EXECUTIVE KPIs & ANALYTICAL DEPTH (`data_points` & `detailed_analysis`):
+  * `data_points` is STRICTLY for self-explanatory quantified operational, commercial, fleet, or financial metrics WITH both their unit AND subject (e.g. "42,060 new aircraft forecast", "+4.6% YoY cargo CTK growth", "$1.3B operating profit", "86.4% load factor", "2x weekly CAN–ADD flights", "Up to 74 E195-E2 order", "6 E195-E2 delivered").
+  * NEVER put bare contextless fragments ("2 weekly", "5 weekly", "160-seater"), standalone calendar years ("2026", "2026-2045"), calendar dates ("Oct 22, 2026", "15 Dec 2027"), timetable codes ("NW26", "25OCT26", "1HNS27"), bare aircraft models without a count ("787", "A350-900", "Airbus A320"), bare flight numbers ("SQ876", "EK068"), or page/anniversary ordinals ("18-page", "26th") into `data_points`.
+  * For regular full-text items (`basis` is empty):
+    - Extract up to 6 self-explanatory quantified KPIs into `data_points` (or `[]` if the source contains no concrete metrics).
+    - Always write **3 to 5 specific, information-dense bullets** in `detailed_analysis` covering every key operational fact in the text: exact routes/hubs, aircraft gauge/variants, frequency changes, effective dates, regulatory orders, counterparties, and unit-revenue/cost or capacity implications.
 - Return pure JSON: {"stories": [ ... ]} with exactly one object per input item, using the item's story_id unchanged.
-Each object has: story_id, headline (one concise factual executive headline), lead (one or two crisp sentences), detailed_analysis (concise analytical bullet strings), data_points (array of quantified KPIs with units quoted from the item; empty when none), strategic_impact (one or two sentences on capacity, unit revenue/cost, fleet, hub connectivity or competition), market_exposure (array of {carrier, impact, details} for named carriers, airports or manufacturers only; impact is one of Positive, Negative, Neutral, Competitive Headwind), why_it_matters (one consequence-focused sentence)."""
+Each object has: story_id, headline (one crisp active-voice executive headline, max 15 words), lead (2 to 3 substantive sentences), detailed_analysis (array of concrete analytical bullet strings), data_points (array of self-contained KPI strings with subject + unit; empty when none), strategic_impact (1 to 2 sharp sentences on network, capacity, unit revenue/cost, fleet or hub competition), market_exposure (array of {carrier, impact, details} for named carriers, airports, regulators or manufacturers; impact is one of Positive, Negative, Neutral, Competitive Headwind), why_it_matters (one high-signal strategic takeaway sentence)."""
 
 
 RETWEET_CLEAN_PATTERN = re.compile(r"^(?:RT\s+@\w+:\s*)+", re.IGNORECASE)
@@ -83,8 +81,10 @@ JUNK_DATA_POINT_PATTERNS = (
     re.compile(r"^(?:(?:airbus|boeing|embraer|atr|bombardier|comac)\s+)?(?:[ab]?\d{3}(?:[-\s]?(?:\d{1,4}|max(?:\s*[-–]?\s*\d{1,2})?|neo|ceo|xlr|lr|er|bcf|sf|f|x))*(?:/\d{3}(?:neo|ceo)?)?|e-?1[79][05](?:-e2)?|atr\s*72(?:-\d{3})?|c919)$", re.IGNORECASE),
     # Bare flight number: "EK068", "SQ876", "FS7625"
     re.compile(r"^[A-Z0-9]{2}\s?\d{2,4}[A-Z]?$"),
-    # Bare ordinal / page count / standalone bare single-or-two-digit number with no unit: "18-page", "19th year", "26th", "200th", "2"
+    # Bare ordinal / page count / contextless frequency or seat count / bare 1-2 digit number: "18-page", "26th", "3 weekly", "160-seater"
     re.compile(r"^\d+\s*-\s*page$", re.IGNORECASE),
+    re.compile(r"^\d+(?:\s*[-–]\s*\d+)?\s*(?:x\s*)?(?:weekly|daily|monthly|times\s+weekly)$", re.IGNORECASE),
+    re.compile(r"^\d+\s*-\s*seater$", re.IGNORECASE),
     re.compile(r"^(?:\d+(?:st|nd|rd|th)|first|second|third|fourth|fifth)(?:\s+(?:consecutive\s+)?year)?$", re.IGNORECASE),
     re.compile(r"^\d{1,2}$"),
 )
@@ -259,8 +259,20 @@ def _retry_after(error):
 
 
 BASIS_HEADLINE_ONLY = "headline_only"
+NARRATIVE_SCHEMA_VERSION = 2
 NUMBER_PATTERN = re.compile(r"\d+(?:[.,]\d+)*")
 SENTENCE_SPLIT = re.compile(r"(?<=[.!?])\s+")
+WORD_NUMBER_MAP = {
+    "one": "1", "two": "2", "three": "3", "four": "4", "five": "5",
+    "six": "6", "seven": "7", "eight": "8", "nine": "9", "ten": "10",
+    "eleven": "11", "twelve": "12", "thirteen": "13", "fourteen": "14", "fifteen": "15",
+    "sixteen": "16", "seventeen": "17", "eighteen": "18", "nineteen": "19", "twenty": "20",
+    "thirty": "30", "forty": "40", "fifty": "50", "sixty": "60", "seventy": "70", "eighty": "80", "ninety": "90",
+    "hundred": "100", "thousand": "1000", "twice": "2", "double": "2", "triple": "3",
+    "bir": "1", "iki": "2", "üç": "3", "dört": "4", "beş": "5",
+    "altı": "6", "yedi": "7", "sekiz": "8", "dokuz": "9", "on": "10",
+    "yirmi": "20", "otuz": "30", "kırk": "40", "elli": "50", "yüz": "100",
+}
 
 
 def _digits(token):
@@ -268,8 +280,13 @@ def _digits(token):
 
 
 def grounded_numbers(source_text):
-    """Every number written in the source, with separators removed (1,200 and 1.200 and 1200 are the same figure)."""
-    return {_digits(token) for token in NUMBER_PATTERN.findall(str(source_text))}
+    """Every number written in the source (both digits and spelled-out number words), with separators removed."""
+    raw = str(source_text)
+    found = {_digits(token) for token in NUMBER_PATTERN.findall(raw)}
+    for word in re.findall(r"[^\W\d_]+", raw.lower(), flags=re.UNICODE):
+        if word in WORD_NUMBER_MAP:
+            found.add(WORD_NUMBER_MAP[word])
+    return found
 
 
 def has_ungrounded_number(text, known):
@@ -378,6 +395,7 @@ def fill_pending(stories, api_key, description_limit, config=None, post=None, sl
                 story["narrative_status"] = NARRATIVE_DONE
                 story["narrative_generated_at"] = now_iso
                 story["narrative_language"] = language.story_language(story)
+                story["narrative_version"] = NARRATIVE_SCHEMA_VERSION
                 if story.get("basis") == BASIS_HEADLINE_ONLY:
                     story["source_description"] = ""      # the publisher's summary is used once and not kept
                 report["rewritten" if was_rewrite else "narrated"] += 1

@@ -54,17 +54,6 @@
     #dateline { font: 600 11px/1.2 var(--mono); letter-spacing: .06em; color: var(--yellow); text-align: center; }
     .mast-actions { display: flex; align-items: center; gap: 8px; }
     .mast-actions button { min-height: 44px; padding: 0 12px; border: 1.5px solid #3A3A3F; color: #FFF; font: 800 12px/1 var(--sans); letter-spacing: .1em; text-transform: uppercase; }
-    .lang-switch { display: inline-flex; align-items: center; background: #1C1C1F; border: 1.5px solid #3A3A3F; border-radius: 2px; height: 44px; padding: 3px; }
-    .lang-btn { background: transparent; border: none; color: #8A8A93; font: 800 12px/1 var(--mono); letter-spacing: .06em; padding: 0 10px; height: 100%; cursor: pointer; border-radius: 2px; transition: all .15s ease; }
-    .lang-btn:hover { color: #FFF; }
-    .lang-btn.active { background: var(--yellow); color: var(--black); font-weight: 900; }
-    .lang-sep { color: #3A3A3F; font-size: 11px; user-select: none; }
-
-    .drawer-lang-strip { padding: 12px 16px 16px; border-bottom: 1.5px solid #2A2A2E; }
-    .drawer-lang-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
-    .drawer-lang-btn { background: #1C1C1F; border: 1.5px solid #3A3A3F; color: #8A8A93; padding: 10px 8px; font: 700 11.5px/1 var(--sans); letter-spacing: .04em; cursor: pointer; text-align: center; border-radius: 2px; transition: all .15s; }
-    .drawer-lang-btn:hover { color: #FFF; border-color: #555; }
-    .drawer-lang-btn.active { background: var(--yellow); color: var(--black); border-color: var(--yellow); font-weight: 800; }
     .title { font: 800 34px/1 var(--sans); letter-spacing: -.03em; color: #FFF; }
     .mast-row { display: flex; }
     .mast-meta { display: flex; flex-wrap: wrap; gap: 6px 14px; font: 600 11px/1.3 var(--mono); letter-spacing: .04em; color: #A0A0A6; text-transform: uppercase; }
@@ -165,6 +154,9 @@
     .art-share-lbl { font: 700 10.5px/1 var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-right: 4px; }
     .art-share-btn { min-height: 36px; padding: 0 12px; background: var(--black); color: var(--yellow); font: 800 12px/1 var(--sans); text-decoration: none; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
     .art-share-btn.secondary { background: var(--card); color: var(--ink); border: 1.5px solid var(--black); }
+    .source-excerpt { background: var(--card); border: 1px solid var(--rule); padding: 12px 14px; }
+    .source-excerpt summary { cursor: pointer; font: 700 11.5px/1.3 var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2); }
+    .source-excerpt-body { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--rule); display: flex; flex-direction: column; gap: 10px; font: 400 14.5px/1.6 var(--sans); color: var(--body); }
 
     /* Market strip */
     .market { background: var(--card); border-bottom: 1px solid var(--rule); box-shadow: 0 0 0 100vmax var(--card); clip-path: inset(0 -100vmax); }
@@ -488,13 +480,6 @@
       <button class="drawer-close" id="drawer-close" type="button" aria-label="Close Menu">✕</button>
     </div>
     <div class="drawer-body">
-      <div class="drawer-lang-strip">
-        <span class="drawer-section-title" id="drawer-lang-title">Language / Dil</span>
-        <div class="drawer-lang-buttons">
-          <button type="button" class="drawer-lang-btn active" data-drawer-lang="en">EN · English</button>
-          <button type="button" class="drawer-lang-btn" data-drawer-lang="tr">TR · Türkçe</button>
-        </div>
-      </div>
       <div class="drawer-section-title" id="drawer-sec-title">Sections</div>
       <nav class="drawer-nav" aria-label="Main Menu">
         <button class="drawer-item" type="button" data-drawer-page="briefing" aria-pressed="true">
@@ -581,11 +566,6 @@
         </div>
         <span id="dateline">—</span>
         <div class="mast-actions">
-          <div class="lang-switch" role="group" aria-label="Language selection">
-            <button type="button" class="lang-btn active" id="lang-btn-en" data-lang="en">EN</button>
-            <span class="lang-sep">/</span>
-            <button type="button" class="lang-btn" id="lang-btn-tr" data-lang="tr">TR</button>
-          </div>
           <button id="btn-share" type="button">Share</button>
         </div>
       </div>
@@ -714,12 +694,10 @@
       set(key, value) { try { localStorage.setItem(key, value); } catch { /* ignored */ } }
     };
 
-    const initialLang = (function() {
-      const stored = safeStorage.get("aerobrief_lang");
-      return (stored === "tr" || stored === "en") ? stored : "en";
-    })();
+    const initialLang = "en";
+    safeStorage.set("aerobrief_lang", "en");
 
-    const state = { uiLang: initialLang, page: "briefing", filter: "All", reportFilter: "All", airspaceFilter: "All", fleetFilter: "All", calendarFilter: "All", data: null, stories: [], dailyStories: [], reportStories: [], order: [], articleId: null, lastTrigger: null, lastTriggerIndex: 0, pending: null, polling: false, lastPoll: 0, updatedAt: null };
+    const state = { uiLang: "en", page: "briefing", filter: "All", reportFilter: "All", airspaceFilter: "All", fleetFilter: "All", calendarFilter: "All", data: null, stories: [], dailyStories: [], reportStories: [], order: [], articleId: null, lastTrigger: null, lastTriggerIndex: 0, pending: null, polling: false, lastPoll: 0, updatedAt: null };
     let briefingRequestId = 0;
     let archiveRequestId = 0;
     state.archiveDate = "";
@@ -862,7 +840,7 @@
         mkt_brent_spot: "Brent Spot",
         mkt_crack_margin: "Crack Margin",
         mkt_crack_title: "Jet Fuel Refinery Margin (Crack Spread)",
-        mkt_crack_desc: "Ham petrol (Brent) ile rafine jet yakıtı arasındaki varil başı kâr marjıdır. IATA / Platts Jet Fuel Price Monitor haftalık göstergesidir. Havayollarının en kritik operasyonel maliyet kalemini gösterir.",
+        mkt_crack_desc: "Per-barrel margin between Brent crude and refined jet fuel — a primary indicator of airline fuel cost exposure.",
         mkt_physical_jet: "Physical Jet Fuel (Est.):",
         mkt_all_indicators: "All indicators",
         mkt_hide_indicators: "Hide indicators",
@@ -894,153 +872,11 @@
         archive_title: "Archive date",
         archive_note: "Previously collected stories, including the lower-score archive. Dates follow Istanbul time.",
         archive_empty: "No saved briefing for this date."
-      },
-      tr: {
-        nav_menu: "Menü",
-        nav_briefing: "Günlük Brifing",
-        nav_briefing_desc: "Havacılık haber akışı ve piyasa özeti",
-        nav_reports: "Stratejik Raporlar",
-        nav_reports_desc: "Havayolu IR ve resmî analizler",
-        nav_airspace: "Hava Sahası Radarı",
-        nav_airspace_desc: "Çatışma bölgeleri ve uçuş kısıtlamaları",
-        nav_fleet: "Filo & Motor Radarı",
-        nav_fleet_desc: "Motor kontrolleri ve teslimat aksamaları",
-        nav_calendar: "Bilanço & Takvim",
-        nav_calendar_desc: "Çeyreklik finansal sonuçlar ve yolcu verileri",
-        nav_archive: "Arşiv",
-        nav_archive_desc: "Geçmiş tarihli brifingler",
-        drawer_sections: "Bölümler",
-        drawer_markets: "Piyasa Göstergeleri",
-        crack_spread_title: "Jet Yakıtı Rafineri Marjı (Crack Spread)",
-        drawer_lang: "Dil Seçimi",
-        drawer_close: "Menüyü Kapat",
-        drawer_sub: "Navigasyon & Radarlar",
-
-        btn_share: "Paylaş",
-        copied_toast: "Bağlantı panoya kopyalandı",
-        loading_briefing: "Brifing yükleniyor…",
-        stories_count: "haber",
-        breaking_count: "flaş",
-
-        airspace_alert_title: "Hava Sahası Kriz Uyarısı:",
-        airspace_alert_msg: "Aktif askeri çatışma ve güvenlik bülteni bulunan hava sahaları mevcuttur.",
-        airspace_alert_btn: "Radarı İncele ›",
-
-        traffic_title: "Küresel Uçuş Trafiği & Günlük Hacim",
-        traffic_estimate_badge: "Modellenmiş Tahmin",
-        traffic_estimate_tooltip: "ICAO, FAA ATO ve Eurocontrol mevsimsel bazlarına göre kalibre edilmiş günlük istatistiki tahmin (canlı ADS-B radar ölçümü değildir).",
-        traffic_commercial_today: "Bugünkü Ticari Uçuş (Küresel)",
-        traffic_airborne_now: "Anlık Havada Aktif Uçuş",
-        traffic_regional: "Bölgesel Trafik:",
-        traffic_airspace_btn: "Hava Sahası Haritası ↗",
-
-        airspace_intro_title: "Havacılık Güvenliği & Çatışma Bölgeleri Radarı",
-        airspace_intro_desc: "EASA CZIB (Conflict Zone Information Bulletins) ve küresel FIR kısıtlamaları. THY, Pegasus ve uluslararası havayollarının rota planlamasını ve uçuş güvenliğini doğrudan etkileyen aktif hava sahası yasakları, füze tehditleri, FL irtifa kısıtlamaları ve GPS/GNSS karıştırma ikazları.",
-        airspace_map_title: "Aktif Çatışma & Kapalı Hava Sahaları Haritası",
-        airspace_map_view_global: "Dünya",
-        airspace_map_view_focus: "Kriz Koridoru",
-        airspace_legend_closed: "Uçuşa Kapalı",
-        airspace_legend_restricted: "İrtifa Kısıtı",
-        airspace_legend_caution: "GPS Teyakkuz",
-        airspace_stat_closed: "Uçuşa Kapalı (Do Not Fly)",
-        airspace_stat_restricted: "İrtifa / Askeri Kısıt",
-        airspace_stat_caution: "GPS / Teyakkuz Sahası",
-        airspace_filter_all: "Tümü",
-        airspace_filter_closed: "Uçuşa Kapalı",
-        airspace_filter_restricted: "İrtifa Kısıtı",
-        airspace_filter_caution: "GPS & Teyakkuz",
-        airspace_card_fir: "FIR Kodu:",
-        airspace_card_restr: "Kısıtlama:",
-        airspace_card_bulletin: "Bülten:",
-        airspace_card_link: "Resmî EASA Bülteni ↗",
-        airspace_empty: "Aktif hava sahası kriz bülteni bulunamadı.",
-        airspace_end: "Hava Sahası Radarı Sonu",
-        airspace_tip_title: "Hava Sahası",
-        airspace_tip_desc: "Kısıtlama detayı",
-        airspace_tip_btn: "Detaya Git ↓",
-
-        fleet_intro_title: "Filo, Teslimat &amp; Motor Gecikmeleri Radarı",
-        fleet_intro_desc: "Airbus, Boeing ve Embraer ticari teslimat hedefleri, Pratt & Whitney GTF (PW1100G) ve CFM LEAP motorlarındaki küresel bakım ve yere indirme (AOG) krizleri, THY ve Pegasus filolarına doğrudan operasyonel ve kapasite etkileri.",
-        fleet_stat_grounded: "Motor Bakım / Yere İndirme",
-        fleet_stat_delays: "OEM Teslimat Gecikmesi",
-        fleet_stat_total: "İzlenen Filo Programı",
-        fleet_filter_all: "Tümü",
-        fleet_filter_engines: "Motor Krizleri (GTF)",
-        fleet_filter_deliveries: "Teslimat Gecikmeleri",
-        fleet_filter_expansion: "Filo Genişleme",
-        fleet_filter_mro: "MRO Darboğazı",
-        fleet_thy_impact: "THY & Pegasus Operasyonel Etkisi:",
-        fleet_impacted_carriers: "Etkilenen Başlıca Havayolları:",
-        fleet_timeline: "Zaman Ufku:",
-        fleet_source: "Kaynak:",
-        fleet_empty: "Aktif filo ve motor takip kaydı bulunamadı.",
-        fleet_end: "Filo Radarı Sonu",
-
-        cal_title: "Havacılık Bilanço &amp; Trafik Takvimi",
-        cal_desc: "Türk Hava Yolları (THY), Pegasus, Lufthansa Group, Airbus, Boeing, IAG ve Ryanair’in 3Ç / 9 aylık finansal bilanço takvimi; DHMİ ve IATA aylık yolcu & kargo trafik istatistikleri ve resmî yatırımcı ajandası.",
-        cal_stat_financial: "3Ç Finansal Bilanço",
-        cal_stat_traffic: "Aylık Trafik Bülteni",
-        cal_stat_total: "İzlenen Takvim Kaydı",
-        cal_filter_all: "Tümü",
-        cal_filter_fin: "Bilanço & 3Ç",
-        cal_filter_trf: "Aylık Trafik",
-        cal_filter_turkey: "THY & Pegasus (TR)",
-        cal_filter_global: "Küresel & Avrupa",
-        cal_watchpoints_lbl: "İzlenecek Kritik Noktalar:",
-        cal_category_lbl: "Kategori:",
-        cal_ir_link: "Resmî Yatırımcı İlişkileri ↗",
-        cal_empty: "Aktif bilanço ve trafik takvimi kaydı bulunamadı.",
-        cal_end: "Havacılık Bilanço & Trafik Takvimi Sonu",
-
-        reports_title: "Stratejik Raporlar, Küresel Tahminler & Benchmark Endeksleri",
-        reports_desc: "Boeing Commercial Market Outlook, Airbus Global Market Forecast, IATA, ICAO ve önde gelen küresel havacılık araştırma kuruluşlarının resmi sektörel projeksiyonları.",
-        reports_head: "Stratejik Raporlar ve Benchmark İndeksleri",
-        reports_empty: "Henüz stratejik rapor bulunmuyor.",
-        reports_end: "Stratejik Raporlar Sonu",
-        reports_filter_all: "Tüm Kaynaklar",
-        reports_view_link: "1-Page Summary →",
-
-        mkt_brent_spot: "Brent Spot",
-        mkt_crack_margin: "Crack Marjı",
-        mkt_crack_title: "Jet Yakıtı Rafineri Marjı (Crack Spread)",
-        mkt_crack_desc: "Ham petrol (Brent) ile rafine jet yakıtı arasındaki varil başı kâr marjıdır. IATA / Platts Jet Fuel Price Monitor haftalık göstergesidir. Havayollarının en kritik operasyonel maliyet kalemini gösterir.",
-        mkt_physical_jet: "Fiziksel Jet Yakıtı (Tahmini):",
-        mkt_all_indicators: "Tüm göstergeler",
-        mkt_hide_indicators: "Göstergeleri gizle",
-        mkt_missing: "Şu an ulaşılamıyor",
-
-        story_exec_summary: "Yönetici Özeti",
-        story_key_metrics: "Temel Göstergeler & Veriler",
-        story_key_findings: "Temel Bulgular & Sektörel Çıkarımlar",
-        story_macro_impact: "Makro & Ticari Piyasa Etkisi",
-        story_data_figures: "Haberdeki Veriler",
-        story_takeaways: "Veri Analizi & Çıkarımlar",
-        story_why_matters: "Neden önemli",
-        story_impact: "Sektörel Etki",
-        story_exposure: "Havayolu & Paydaş Etkisi",
-        story_original_source: "Orijinal kaynak:",
-        story_view_official: "Resmi Raporu Görüntüle →",
-        story_next_report: "Sonraki stratejik rapor ↓",
-        story_next_story: "Sonraki haber ↓",
-        story_back_briefing: "‹ Brifing",
-        story_back_reports: "‹ Raporlar",
-        story_back_airspace: "‹ Hava Sahası",
-        story_back_fleet: "‹ Filo Radarı",
-        story_back_calendar: "‹ Takvim",
-        story_back_archive: "‹ Arşiv",
-        story_flash_banner: "Sektör Radarı (Kısa Sinyal):",
-        story_analysis_pending: "Analiz bekleniyor — yazılı analiz bir sonraki güncellemede görünecektir.",
-        story_flagship_report: "Stratejik Görünüm & Benchmark Yayını",
-
-        archive_title: "Arşiv tarihi",
-        archive_note: "Daha önce derlenen haberler ve arşiv akışı. Tarihler İstanbul saatini izler.",
-        archive_empty: "Bu tarihe ait arşivlenmiş brifing bulunamadı."
       }
     };
 
     function t(key) {
-      const lang = state.uiLang || "en";
-      return (I18N[lang] && I18N[lang][key]) || (I18N.en && I18N.en[key]) || key;
+      return (I18N.en && I18N.en[key]) || key;
     }
 
     function updateStaticTranslations() {
@@ -2152,7 +1988,12 @@
         const tags = tagsHtml(s, withRegion);
         const count = sourceCount(s);
         const meta = [sourceName(s), count > 1 ? `${count} sources` : "", s.published_at || ""].filter(Boolean).map(escapeHtml).join(" · ");
-        const body = isPending(s) ? `<p class="pending" lang="en">Analysis pending</p>` : (s.why_it_matters ? `<p lang="${langOf(s)}">${escapeHtml(s.why_it_matters)}</p>` : "");
+        const summaryText = s.why_it_matters || s.lead || "";
+        const body = isPending(s)
+          ? `<p class="pending" lang="en">Analysis pending</p>`
+          : (summaryText ? `<p lang="${langOf(s)}">${escapeHtml(summaryText)}</p>` : "");
+        const rowKpis = (Array.isArray(s.data_points) ? s.data_points : []).slice(0, 3)
+          .map(d => `<span>${escapeHtml(d)}</span>`).join("");
         const img = s.image_url ? `<span class="row-thumb"><img src="${escapeHtml(s.image_url)}" alt="" loading="lazy" onerror="this.closest('.row-thumb').style.display='none'"></span>` : "";
         return `<button class="row${s.image_url ? ' has-thumb' : ''}" type="button" data-open="${escapeHtml(storyKey(s))}">
           <span class="row-num">${String(n).padStart(2, "0")}</span>
@@ -2160,6 +2001,7 @@
             ${tags ? `<span class="kicker">${tags}</span>` : ""}
             <h3 lang="${langOf(s)}">${escapeHtml(s.headline)}</h3>
             ${body}
+            ${rowKpis ? `<span class="row-dps" lang="en">${rowKpis}</span>` : ""}
             <span class="src" lang="en">${meta}</span>
           </span>
           ${img}
@@ -2179,11 +2021,15 @@
       if (lead) {
         const count = sourceCount(lead);
         const leadImg = lead.image_url ? `<div class="lead-media"><img src="${escapeHtml(lead.image_url)}" alt="" loading="lazy" onerror="this.closest('.lead-media').style.display='none'"></div>` : "";
+        const leadSummary = lead.why_it_matters || lead.lead || "";
+        const leadKpis = (Array.isArray(lead.data_points) ? lead.data_points : []).slice(0, 3)
+          .map(d => `<span>${escapeHtml(d)}</span>`).join("");
         html += `<article class="lead-story" role="button" tabindex="0" data-open="${escapeHtml(storyKey(lead))}">
           ${leadImg}
           <div class="kicker">${tagsHtml(lead, true)}</div>
           <h2 lang="${langOf(lead)}">${escapeHtml(lead.headline)}</h2>
-          ${isPending(lead) ? `<p class="why" lang="en">Analysis pending</p>` : (lead.why_it_matters ? `<p class="why" lang="${langOf(lead)}">${escapeHtml(lead.why_it_matters)}</p>` : "")}
+          ${isPending(lead) ? `<p class="why" lang="en">Analysis pending</p>` : (leadSummary ? `<p class="why" lang="${langOf(lead)}">${escapeHtml(leadSummary)}</p>` : "")}
+          ${leadKpis ? `<div class="row-dps" lang="en">${leadKpis}</div>` : ""}
           <div class="meta" lang="en"><span>${escapeHtml([sourceName(lead), count > 1 ? `${count} sources` : ""].filter(Boolean).join(" · "))}</span><strong>Read the analysis →</strong></div>
         </article>`;
       }
@@ -2361,49 +2207,55 @@
           ${src.url ? `<a class="report-cta-btn" lang="en" href="${safeExternalUrl(src.url)}" target="_blank" rel="noopener noreferrer"><span>View Official Report &amp; Data Tables (${escapeHtml(sourceName(s))})</span> <span aria-hidden="true">↗</span></a>` : ""}
           ${next ? `<button class="next" type="button" data-open="${escapeHtml(storyKey(next))}" data-replace="1"><span lang="en" class="eyebrow" style="color:var(--muted)">Next strategic report ↓</span><span lang="${langOf(next)}">${escapeHtml(next.headline)}</span></button>` : ""}`;
       } else {
-        const analysis = (s.detailed_analysis || []).map(b => `<li>${escapeHtml(b)}</li>`).join("");
-        const dps = (s.data_points || []).map(d => `<span>${escapeHtml(d)}</span>`).join("");
+        const analysisList = Array.isArray(s.detailed_analysis) ? s.detailed_analysis.filter(Boolean) : [];
+        const analysis = analysisList.map(b => `<li>${escapeHtml(b)}</li>`).join("");
+        const hasAnalysis = analysisList.length > 0;
         const exposure = (Array.isArray(s.market_exposure) ? s.market_exposure : []).map(e =>
           `<div class="exp"><div class="exp-head"><span>${escapeHtml(e.carrier || "Stakeholder")}</span><span lang="en" class="${tone(e.impact)}">${escapeHtml(e.impact || "Neutral")}</span></div>${e.details ? `<p lang="${lang}">${escapeHtml(e.details)}</p>` : ""}</div>`).join("");
 
         const artImg = s.image_url ? `<div class="art-media"><img src="${escapeHtml(s.image_url)}" alt="" loading="lazy" onerror="this.closest('.art-media').style.display='none'"><span class="art-media-caption">${escapeHtml(sourceName(s))}</span></div>` : "";
-        
-        // Haberin asıl/orijinal metni (telif ve lisans kısıtlamalarına tam uyumlu)
-        const isRestricted = Boolean(s.license_required || s.license_status === "paid" || s.basis === "headline_only");
-        const rawBody = isRestricted ? (s.lead || "") : (s.article_body || s.source_description || s.lead || "");
-        const bodyParagraphs = rawBody.split(/\n\n+/).map(p => p.trim()).filter(Boolean);
-        const bodyHtml = bodyParagraphs.length > 0
-          ? bodyParagraphs.map(p => `<p class="art-para" lang="${lang}">${escapeHtml(p)}</p>`).join("")
-          : (s.lead ? `<p class="art-lead" lang="${lang}">${escapeHtml(s.lead)}</p>` : "");
 
-        // Haberde veri/rakam varsa özel veri analizi kartı
+        const isRestricted = Boolean(s.license_required || s.license_status === "paid" || s.basis === "headline_only");
+        const cleanLead = (s.lead && s.lead.trim().toLowerCase() !== String(s.headline || "").trim().toLowerCase()) ? s.lead.trim() : "";
+        const leadHtml = cleanLead ? `<p class="art-lead" lang="${lang}">${escapeHtml(cleanLead)}</p>` : "";
+
+        // Structured Key Metrics & Analytical Breakdown card (always shown when metrics OR analytical bullets exist)
         const hasDataPoints = Array.isArray(s.data_points) && s.data_points.length > 0;
-        const dataPanelHtml = hasDataPoints ? `
+        const cardTitle = hasDataPoints && hasAnalysis
+          ? "Key Metrics &amp; Analytical Breakdown"
+          : (hasDataPoints ? "Key Metrics &amp; Figures" : "Key Developments &amp; Analysis");
+        const dataPanelHtml = (hasDataPoints || hasAnalysis) ? `
           <div class="art-data-card" lang="${lang}">
-            <div class="art-data-head"><span class="eyebrow" lang="en">Data &amp; Figures Analysis · Haberdeki Veriler</span></div>
-            <div class="datapoints-chips">
-              ${s.data_points.map(d => `<span class="dp-chip"><strong>${escapeHtml(d)}</strong></span>`).join("")}
-            </div>
-            ${analysis ? `<div class="dp-bullets-wrap"><span class="eyebrow" lang="en" style="color:var(--faint)">Veri Analizi &amp; Çıkarımlar</span><ul class="bullets" lang="${lang}">${analysis}</ul></div>` : ""}
-            ${strategic ? `<div class="dp-impact-line"><strong>Sektörel Etki:</strong> ${escapeHtml(strategic)}</div>` : ""}
+            <div class="art-data-head"><span class="eyebrow" lang="en">${cardTitle}</span></div>
+            ${hasDataPoints ? `<div class="datapoints-chips">${s.data_points.map(d => `<span class="dp-chip"><strong>${escapeHtml(d)}</strong></span>`).join("")}</div>` : ""}
+            ${hasAnalysis ? `<div class="${hasDataPoints ? "dp-bullets-wrap" : ""}"><ul class="bullets" lang="${lang}">${analysis}</ul></div>` : ""}
+            ${hasDataPoints && strategic ? `<div class="dp-impact-line"><strong>Strategic Impact:</strong> ${escapeHtml(strategic)}</div>` : ""}
           </div>` : "";
+
+        // Optional collapsible publisher release excerpt for unrestricted full-text sources
+        const rawExcerpt = isRestricted ? "" : String(s.article_body || s.source_description || "").trim();
+        const excerptParagraphs = (rawExcerpt.length > 160 && rawExcerpt !== cleanLead)
+          ? rawExcerpt.split(/\n\n+/).map(p => p.trim()).filter(Boolean)
+          : [];
+        const excerptHtml = excerptParagraphs.length > 0
+          ? `<details class="source-excerpt"><summary lang="en">Publisher Release Excerpt · ${escapeHtml(sourceName(s))}</summary><div class="source-excerpt-body">${excerptParagraphs.map(p => `<p class="art-para">${escapeHtml(p)}</p>`).join("")}</div></details>`
+          : "";
 
         $("art-body").innerHTML = `
           <div class="kicker">${tagsHtml(s, true)}</div>
           <h1 tabindex="-1" lang="${lang}">${escapeHtml(s.headline)}</h1>
           <div class="art-src" lang="en">${escapeHtml(sourceName(s))} · ${type}${src.official ? " · Official" : ""}${count > 1 ? ` · ${count} sources` : ""}${s.published_at ? " · " + escapeHtml(s.published_at) : ""}</div>
           ${artImg}
-          ${s.rival_move && s.rival_move.carrier ? `<div class="rival-corridor-box" lang="${state.uiLang}"><strong>${escapeHtml(state.uiLang === "tr" ? "Rekabet & Hub Radarı:" : "Competitor & Hub Watch:")}</strong> ${escapeHtml(s.rival_move.carrier)} — ${escapeHtml(state.uiLang === "tr" ? s.rival_move.corridor_tr : s.rival_move.corridor_en)}</div>` : ""}
-          ${s.is_flash_alert ? `<div class="flash-alert-banner" lang="tr"><strong>Sektör Radarı (Kısa Sinyal):</strong> Kritik havacılık analistleri ve sektör radarı kaynaklı hızlı gelişme.</div>` : ""}
+          ${s.rival_move && s.rival_move.carrier ? `<div class="rival-corridor-box" lang="en"><strong>Competitor &amp; Hub Watch:</strong> ${escapeHtml(s.rival_move.carrier)} — ${escapeHtml(s.rival_move.corridor_en || s.rival_move.corridor || "")}</div>` : ""}
+          ${s.is_flash_alert ? `<div class="flash-alert-banner" lang="en"><strong>Sector Radar (Flash Signal):</strong> Rapid development from verified aviation industry sources.</div>` : ""}
           ${s.basis === "headline_only" ? `<p class="art-src" lang="en">Based on the publisher's headline and short summary only; no figures beyond the source's own.</p>` : ""}
           ${isUnverified(s) ? `<p class="art-src" lang="en">This collected headline has not been independently checked. No verified publisher link or analysis is available; please check the named publisher yourself.</p>` : ""}
           ${isPending(s) ? `<p class="art-pending" lang="en">Analysis pending — the written analysis appears after the next update.</p>` : ""}
+          ${leadHtml}
           ${s.why_it_matters ? `<div class="art-why"><span lang="en" class="eyebrow">Why it matters</span><p lang="${lang}">${escapeHtml(s.why_it_matters)}</p></div>` : ""}
-          <div class="art-story-body">
-            ${bodyHtml}
-          </div>
           ${dataPanelHtml}
           ${(!hasDataPoints && strategic) || exposure ? `<div class="impact"><span lang="en" class="eyebrow">Strategic &amp; market impact</span>${!hasDataPoints && strategic ? `<p lang="${lang}">${escapeHtml(strategic)}</p>` : ""}${exposure}</div>` : ""}
+          ${excerptHtml}
           ${coverageHtml}
           ${renderStoryShareBar(s)}
           ${src.url ? `<a class="art-link" lang="en" href="${safeExternalUrl(src.url)}" target="_blank" rel="noopener noreferrer">Original source: ${escapeHtml(src.title || "Read full article")}${src.source_name ? " — " + escapeHtml(src.source_name) : ""} ↗</a>` : ""}
@@ -2773,19 +2625,6 @@
         if (e.key === "Escape") closeArticle();
         if (e.key === "ArrowDown" || e.key === "j") stepArticle(1);
         if (e.key === "ArrowUp" || e.key === "k") stepArticle(-1);
-      });
-
-      document.addEventListener("click", (e) => {
-        const langBtn = e.target.closest("[data-lang]");
-        if (langBtn) {
-          setLanguage(langBtn.dataset.lang);
-          return;
-        }
-        const drawerLangBtn = e.target.closest("[data-drawer-lang]");
-        if (drawerLangBtn) {
-          setLanguage(drawerLangBtn.dataset.drawerLang);
-          return;
-        }
       });
 
       updateStaticTranslations();

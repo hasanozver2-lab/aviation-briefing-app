@@ -753,6 +753,15 @@ def present_radar(radar, now=None, stories=None):
             sx, sy = geo_to_svg(z.get("lat", 0.0), z.get("lon", 0.0))
             z["svg_x"], z["svg_y"] = sx, sy
 
+        if z.get("country_en"):
+            z["country"] = z["country_en"]
+        if z.get("risk_badge_en"):
+            z["risk_badge"] = z["risk_badge_en"]
+        if z.get("restriction_en"):
+            z["restriction"] = z["restriction_en"]
+        if z.get("summary_en"):
+            z["summary"] = z["summary_en"]
+
         # Attach live geopolitical / security stories affecting this airspace
         kw_list = ZONE_STORY_KEYWORDS.get(z.get("id", ""), ())
         matched_signals = []

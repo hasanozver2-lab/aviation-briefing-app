@@ -9,7 +9,7 @@ def test_calendar_never_runs_out_of_upcoming_events_in_any_month_or_year():
         assert cal["upcoming_count"] >= 8, check_date
         assert cal["financial_count"] >= 2, check_date
         assert cal["traffic_count"] >= 5, check_date
-        assert "En yakın açıklama:" in cal["highlight_tr"]
+        assert "Next release:" in cal["highlight_en"]
 
 
 def test_calendar_auto_verifies_past_release_when_matching_briefing_story_exists():
@@ -21,7 +21,7 @@ def test_calendar_auto_verifies_past_release_when_matching_briefing_story_exists
     cal = earnings_calendar.load_calendar(now=date(2026, 11, 25), stories=stories)
     thy_oct = next(e for e in cal["events"] if e["id"] == "thy-traffic-2026-11")
     assert thy_oct["publication_status"] == "CONFIRMED_REPORTED"
-    assert "Doğrulandı" in thy_oct["badge_tr"]
+    assert "Verified" in thy_oct["badge_en"]
     assert thy_oct["official_url"] == "https://investor.turkishairlines.com/oct26"
 
 

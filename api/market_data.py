@@ -35,7 +35,7 @@ ECB_EXR_ENDPOINT = "https://data-api.ecb.europa.eu/service/data/EXR"
 IATA_FUEL_MONITOR_URL = "https://www.iata.org/en/publications/economics/fuel-monitor/"
 IATA_CACHE_PATH = BASE_DIR / "data" / "iata_fuel_cache.json"
 FX_CURRENCIES = ("EUR", "GBP", "JPY", "CNY", "INR", "TRY", "BRL")
-MISSING_FUEL_NOTE = "Brent ve ABD Körfez Kıyısı jet yakıtı göstergeleri bu yayında yok: EIA anahtarı tanımlı değil ve FRED'e ulaşılamadı."
+MISSING_FUEL_NOTE = "Brent and U.S. Gulf Coast jet fuel indicators are unavailable in this edition: EIA_API_KEY is not configured and FRED could not be reached."
 FUEL_CONTEXT_TERMS = text_match.TermSet(["jet fuel", "yakıt*", "brent", "oil", "petrol*"], allow_plural=True)
 
 
@@ -376,8 +376,8 @@ def market_series_definitions(provider_by_series=None):
             "frequency": "daily",
         },
         "brent_futures": {
-            "name": "Brent Vadeli Ham Petrol (ICE)",
-            "unit": "USD/varil",
+            "name": "Brent Crude Futures (ICE)",
+            "unit": "USD/bbl",
             "source": "ICE / Yahoo Finance (BZ=F front-month)",
             "frequency": "daily",
         },
@@ -390,7 +390,7 @@ def market_series_definitions(provider_by_series=None):
     }
     for currency in FX_CURRENCIES:
         definitions[f"fx_usd_{currency.lower()}"] = {
-            "name": f"USD karşısında {currency}",
+            "name": f"{currency} per USD",
             "unit": f"{currency} per USD",
             "source": "European Central Bank",
             "frequency": "business_daily",
@@ -506,9 +506,9 @@ def calculate_crack_spread(brent_observations, jet_fuel_observations, source_lab
     if mean_90_days is not None and standard_deviation_90_days:
         deviation = (indicators["value"] - mean_90_days) / standard_deviation_90_days
     indicators.update({
-        "name": "ABD Körfez Kıyısı jet yakıtı - Brent marjı",
-        "unit": "USD/varil",
-        "source": f"{source_label}; jet yakıtı USD/galon değeri {GALLONS_PER_BARREL} ile USD/varile çevrilmiştir.",
+        "name": "U.S. Gulf Coast Jet Fuel – Brent Crack Spread",
+        "unit": "USD/bbl",
+        "source": f"{source_label}; jet fuel USD/gal converted at {GALLONS_PER_BARREL} gal/bbl.",
         "mean_90_days": mean_90_days,
         "standard_deviation_90_days": standard_deviation_90_days,
         "deviation_from_mean_standard_deviations": deviation,
@@ -551,13 +551,13 @@ def _upsert_event(connection, event_type, occurred_on, headline, source, payload
 def deterministic_market_comment(event_type):
     if event_type == "fuel_energy":
         return (
-            "Yakıt maliyeti hareketi, özellikle uzun menzilli ve hedge oranı düşük taşıyıcılarda daha belirgin olabilir. "
-            "Taşıyıcıların fiyatlama ve kapasite tepkileri ile Brent ve ABD Körfez Kıyısı jet yakıtı marjının yönü izlenmelidir. "
-            "Bu değerlendirme yatırım tavsiyesi değildir."
+            "Fuel cost movements disproportionately affect long-haul and lower-hedged carriers. "
+            "Monitor airline fare/capacity adjustments and the direction of the U.S. Gulf Coast jet fuel vs. Brent crack spread. "
+            "This note is not investment advice."
         )
     return (
-        "Kur hareketi, ABD doları cinsinden maliyet ve gelir dengesi farklı olan taşıyıcılarda etkili olabilir. "
-        "Fiyatlama, kapasite ve hedge açıklamalarındaki değişim izlenmelidir. Bu değerlendirme yatırım tavsiyesi değildir."
+        "Exchange-rate volatility shifts unit revenue and USD-denominated cost balances across international carriers. "
+        "Monitor carrier pricing, capacity, and FX hedging disclosures. This note is not investment advice."
     )
 
 
@@ -566,9 +566,9 @@ def _event_comment(event_type, api_key):
     if not api_key:
         return deterministic_market_comment(event_type)
     prompt = (
-        "Türkçe iki kısa cümle yaz. Rakam, yüzde, tarih, yatırım tavsiyesi veya al/sat dili kullanma. "
-        "Uzun menzil, düşük maliyetli ve hedge oranı düşük taşıyıcıların olası etkisini; fiyatlama/kapasite tepkisini ve "
-        "izlenecek sonraki sinyali anlat. Sadece şu olay türünü yorumla: " + event_type
+        "Write two concise sentences in English. Do not use numbers, percentages, dates, investment advice, or buy/sell language. "
+        "Explain the operational impact on long-haul, low-cost, and unhedged carriers, expected pricing/capacity responses, "
+        "and the next market signal to watch for event type: " + event_type
     )
     payload = {
         "contents": [{"parts": [{"text": prompt}]}],
@@ -604,7 +604,7 @@ def list_threshold_breaches(path, fuel_source="EIA"):
             breaches.append({
                 "event_type": "fuel_energy",
                 "as_of": observed_on.isoformat(),
-                "headline": "ABD Körfez Kıyısı jet yakıtında haftalık eşik aşımı",
+                "headline": "Weekly threshold breach in U.S. Gulf Coast jet fuel",
                 "source": fuel_source,
                 "payload": {
                     "series_id": "us_gulf_coast_jet_fuel",
@@ -633,7 +633,7 @@ def list_threshold_breaches(path, fuel_source="EIA"):
             breaches.append({
                 "event_type": "fuel_energy",
                 "as_of": observed_on.isoformat(),
-                "headline": "ABD Körfez Kıyısı jet yakıtı - Brent marjında 90 günlük eşik aşımı",
+                "headline": "90-day threshold breach in U.S. Gulf Coast jet fuel – Brent crack spread",
                 "source": fuel_source,
                 "payload": {
                     "series_id": "jet_fuel_brent_crack_spread",
@@ -641,7 +641,7 @@ def list_threshold_breaches(path, fuel_source="EIA"):
                     "mean_90_days": mean_value,
                     "standard_deviation_90_days": standard_deviation,
                     "deviation_from_mean_standard_deviations": deviation,
-                    "unit": "USD/varil",
+                    "unit": "USD/bbl",
                 },
             })
 
@@ -655,7 +655,7 @@ def list_threshold_breaches(path, fuel_source="EIA"):
             breaches.append({
                 "event_type": "fx_currency",
                 "as_of": observed_on.isoformat(),
-                "headline": f"{definitions[series_id]['name']} günlük eşik aşımı",
+                "headline": f"Daily threshold breach in {definitions[series_id]['name']}",
                 "source": "ECB",
                 "payload": {
                     "series_id": series_id,

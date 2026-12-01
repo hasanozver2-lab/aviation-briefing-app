@@ -481,25 +481,29 @@ def load_calendar(now=None, stories=None):
             "ticker": ev["ticker"],
             "country": ev["country"],
             "event_type": ev["event_type"],
-            "event_type_tr": "Bilanço & Finansal Sonuçlar" if ev["event_type"] == "financial_results" else "Aylık Trafik Verisi",
+            "event_type_label": "Financial Results" if ev["event_type"] == "financial_results" else "Monthly Traffic Report",
+            "event_type_tr": "Financial Results" if ev["event_type"] == "financial_results" else "Monthly Traffic Report",
             "event_type_en": "Financial Results" if ev["event_type"] == "financial_results" else "Monthly Traffic Report",
-            "title_tr": ev["title_tr"],
+            "title": ev["title_en"],
+            "title_tr": ev["title_en"],
             "title_en": ev["title_en"],
-            "period": ev["period"],
+            "period": ev.get("period_en", ev["period"]),
             "period_en": ev.get("period_en", ev["period"]),
             "date": ev["date"],
             "status": status_code,
             "days_diff": days_diff,
-            "badge_tr": badge_tr,
+            "badge": badge_en,
+            "badge_tr": badge_en,
             "badge_en": badge_en,
             "publication_status": pub_status,
-            "publication_status_tr": pub_status_tr,
+            "publication_status_tr": pub_status_en,
             "publication_status_en": pub_status_en,
             "verification_date": today.isoformat(),
             "document_url": doc_url or ev.get("official_url", ""),
             "official_url": doc_url or ev.get("official_url", ""),
             "matched_headline": (matched or {}).get("headline", ""),
-            "watchpoints_tr": ev.get("watchpoints_tr", ""),
+            "watchpoints": ev.get("watchpoints_en", ""),
+            "watchpoints_tr": ev.get("watchpoints_en", ""),
             "watchpoints_en": ev.get("watchpoints_en", ""),
         })
 
@@ -513,8 +517,8 @@ def load_calendar(now=None, stories=None):
     this_week_count = sum(1 for it in upcoming if it["days_diff"] <= 7)
 
     next_event = upcoming[0] if upcoming else None
-    highlight_tr = f"En yakın açıklama: {next_event['entity']} {next_event['period']} ({next_event['badge_tr']})" if next_event else "Aktif takvim"
     highlight_en = f"Next release: {next_event['entity']} {next_event.get('period_en', next_event['period'])} ({next_event['badge_en']})" if next_event else "Active schedule"
+    highlight_tr = highlight_en
 
     return {
         "status": "ok",

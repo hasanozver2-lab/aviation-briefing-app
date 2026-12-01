@@ -39,7 +39,7 @@ def detect_language(text, config=None):
     word_hits = sum(1 for word in words if word in turkish_words)
     has_turkish_letter = any(letter in text for letter in detection["turkish_only_letters"])
     is_turkish = (has_turkish_letter and word_hits >= 1) or word_hits >= detection["min_word_hits"]
-    return config["story_rule"]["turkish_only_language"] if is_turkish else config["default_language"]
+    return config.get("detected_turkish_language", "tr") if is_turkish else config["default_language"]
 
 
 def article_language(source_name, text="", config=None, known=None):
@@ -50,11 +50,12 @@ def article_language(source_name, text="", config=None, known=None):
 
 
 def story_language_from(languages, config=None):
-    """Turkish only when every source language is Turkish; an empty, mixed or English set is English."""
+    """Apply story_rule from config/language.json (English by default even when all sources are Turkish)."""
     config = config or load_language_config()
     rule = config["story_rule"]
+    tr_code = config.get("detected_turkish_language", "tr")
     languages = [language for language in languages if language]
-    all_turkish = bool(languages) and all(language == rule["turkish_only_language"] for language in languages)
+    all_turkish = bool(languages) and all(language == tr_code for language in languages)
     return rule["turkish_only_language"] if all_turkish else rule["otherwise"]
 
 

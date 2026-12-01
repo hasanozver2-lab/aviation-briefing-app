@@ -449,13 +449,21 @@ def get_rss_sources(max_hours=48):
             source["mode"] = row["mode"]
     return sources
 
+RSS_BOILERPLATE_RE = re.compile(
+    r"(?:^Published\s+at\s+\d{4}[A-Z]{2,4}\s*/\s*\d{4}GMT\s+\d{1,2}[A-Z]{3}\d{2}\s+|"
+    r"\s*The\s+post\s+.+?\s+appeared\s+first\s+on\s+.+?\.$)",
+    flags=re.IGNORECASE,
+)
+
+
 def clean_html(raw_html):
-    """HTML etiketlerini temizler."""
+    """Strip HTML tags and feed boilerplate."""
     if not raw_html:
         return ""
     clean = re.sub(r'<.*?>', ' ', raw_html)
     # Feeds escape punctuation as numeric entities (&#8217;); left raw they show up in the text and as fake numbers.
-    return " ".join(unescape(clean).split()).strip()
+    text = " ".join(unescape(clean).split()).strip()
+    return RSS_BOILERPLATE_RE.sub("", text).strip()
 
 
 def clean_html_paragraphs(raw_html):
@@ -464,8 +472,11 @@ def clean_html_paragraphs(raw_html):
         return ""
     text = re.sub(r'</?(?:p|div|br|li|h[1-6])[^>]*>', '\n\n', raw_html, flags=re.IGNORECASE)
     clean = re.sub(r'<.*?>', ' ', text)
-    paragraphs = [re.sub(r'\s+', ' ', unescape(p)).strip() for p in clean.split('\n\n')]
-    return '\n\n'.join(p for p in paragraphs if len(p) > 10).strip()
+    paragraphs = [
+        RSS_BOILERPLATE_RE.sub("", re.sub(r'\s+', ' ', unescape(p)).strip()).strip()
+        for p in clean.split('\n\n')
+    ]
+    return '\n\n'.join(p for p in paragraphs if len(p) > 10 and "appeared first on" not in p.lower()).strip()
 
 
 def _local_name(tag):
@@ -1418,7 +1429,11 @@ def get_ready_briefing(mode="daily", date=None, include_low=False, *, reader=Non
             if story.get("data_points"):
                 story["data_points"] = narrative.clean_data_points(story["data_points"])
             if story.get("lead"):
-                story["lead"] = narrative._text(story["lead"])
+                story["lead"] = RSS_BOILERPLATE_RE.sub("", narrative._text(story["lead"])).strip()
+            if story.get("article_body"):
+                story["article_body"] = RSS_BOILERPLATE_RE.sub("", str(story["article_body"])).strip()
+            if story.get("source_description"):
+                story["source_description"] = RSS_BOILERPLATE_RE.sub("", str(story["source_description"])).strip()
         everything = snapshot["stories"]
         if not include_low:
             snapshot["stories"] = [story for story in everything if story_lifecycle.is_listed(story)]

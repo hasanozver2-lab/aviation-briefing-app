@@ -291,9 +291,9 @@ def test_market_panel_calculates_us_gulf_coast_jet_fuel_and_weekend_carry_forwar
     panel, indicators = market_data.build_market_panel(database)
     items = {item["series_id"]: item for item in panel["items"]}
 
-    assert items["brent_spot"]["name"] == "Brent spot fiyatı"
-    assert items["us_gulf_coast_jet_fuel"]["name"] == "ABD Körfez Kıyısı jet yakıtı"
-    assert items["us_gulf_coast_jet_fuel"]["unit"] == "USD/galon"
+    assert items["brent_spot"]["name"] == "Brent Crude Spot"
+    assert items["us_gulf_coast_jet_fuel"]["name"] == "U.S. Gulf Coast Jet Fuel"
+    assert items["us_gulf_coast_jet_fuel"]["unit"] == "USD/gal"
     assert len(items["brent_spot"]["sparkline"]) == 30
     assert items["brent_spot"]["carried_forward"] is True
     assert indicators["jet_fuel_brent_crack_spread"]["value"] == jet_fuel[-1][1] * 42 - brent[-1][1]
@@ -315,7 +315,7 @@ def test_market_thresholds_list_historical_jet_fuel_breach(tmp_path):
     assert {
         "event_type": "fuel_energy",
         "as_of": "2026-10-08",
-        "headline": "ABD Körfez Kıyısı jet yakıtında haftalık eşik aşımı",
+        "headline": "Weekly threshold breach in U.S. Gulf Coast jet fuel",
     }.items() <= breaches[-1].items()
     assert round(breaches[-1]["payload"]["weekly_pct"], 6) == 10.0
 

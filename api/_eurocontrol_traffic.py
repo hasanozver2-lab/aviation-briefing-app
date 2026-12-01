@@ -118,8 +118,9 @@ def parse_eurocontrol_tables(ct_table, apt_table=None, ao_table=None, now=None):
         tr_yoy = _to_float(tr_row[ct_yoy_idx]) if ct_yoy_idx >= 0 and ct_yoy_idx < len(tr_row) else None
         if tr_flights is not None:
             regions.append({
-                "name_tr": "Türkiye Hava Sahası (Günlük)",
+                "name": "Türkiye Airspace (Daily)",
                 "name_en": "Türkiye Airspace (Daily)",
+                "name_tr": "Türkiye Airspace (Daily)",
                 "flights": int(round(tr_flights)),
                 "flights_str": _fmt_int(tr_flights),
                 "trend": _fmt_pct(tr_yoy),
@@ -140,8 +141,9 @@ def parse_eurocontrol_tables(ct_table, apt_table=None, ao_table=None, now=None):
                 fl = _to_float(r[4])
                 yoy = _to_float(r[apt_yoy_idx]) if 0 <= apt_yoy_idx < len(r) else None
                 regions.append({
-                    "name_tr": f"İGA İstanbul (Avrupa #{rank})",
+                    "name": f"iGA Istanbul (Europe #{rank})",
                     "name_en": f"iGA Istanbul (Europe #{rank})",
+                    "name_tr": f"iGA Istanbul (Europe #{rank})",
                     "flights": int(round(fl)),
                     "flights_str": _fmt_int(fl),
                     "trend": _fmt_pct(yoy),
@@ -162,8 +164,9 @@ def parse_eurocontrol_tables(ct_table, apt_table=None, ao_table=None, now=None):
                     fl = _to_float(r[4])
                     yoy = _to_float(r[ao_yoy_idx]) if 0 <= ao_yoy_idx < len(r) else None
                     regions.append({
-                        "name_tr": f"THY Grubu (Avrupa #{rank})",
-                        "name_en": f"Turkish Airlines Grp (#{rank})",
+                        "name": f"Turkish Airlines Group (Europe #{rank})",
+                        "name_en": f"Turkish Airlines Group (Europe #{rank})",
+                        "name_tr": f"Turkish Airlines Group (Europe #{rank})",
                         "flights": int(round(fl)),
                         "flights_str": _fmt_int(fl),
                         "trend": _fmt_pct(yoy),
@@ -175,8 +178,9 @@ def parse_eurocontrol_tables(ct_table, apt_table=None, ao_table=None, now=None):
                     fl = _to_float(leader[4])
                     yoy = _to_float(leader[ao_yoy_idx]) if 0 <= ao_yoy_idx < len(leader) else None
                     regions.append({
-                        "name_tr": f"{leader[0]} (#1)",
+                        "name": f"{leader[0]} (#1)",
                         "name_en": f"{leader[0]} (#1)",
+                        "name_tr": f"{leader[0]} (#1)",
                         "flights": int(round(fl)),
                         "flights_str": _fmt_int(fl),
                         "trend": _fmt_pct(yoy),
@@ -187,8 +191,9 @@ def parse_eurocontrol_tables(ct_table, apt_table=None, ao_table=None, now=None):
                 fl = _to_float(r[4])
                 yoy = _to_float(r[apt_yoy_idx]) if 0 <= apt_yoy_idx < len(r) else None
                 regions.append({
-                    "name_tr": "Sabiha Gökçen (SAW)",
+                    "name": "Sabiha Gökçen (SAW)",
                     "name_en": "Sabiha Gökçen (SAW)",
+                    "name_tr": "Sabiha Gökçen (SAW)",
                     "flights": int(round(fl)),
                     "flights_str": _fmt_int(fl),
                     "trend": _fmt_pct(yoy),
@@ -208,9 +213,9 @@ def parse_eurocontrol_tables(ct_table, apt_table=None, ao_table=None, now=None):
         "age_days": age_days,
         "is_stale": age_days > STALE_AFTER_DAYS,
         "updated_at": ref_now.isoformat(timespec="seconds"),
-        "source": f"EUROCONTROL Network Manager ({latest_day})",
-        "source_tr": f"EUROCONTROL Network Manager · Resmî Ölçüm ({latest_day})",
+        "source": f"EUROCONTROL Network Manager · Official Measured ({latest_day})",
         "source_en": f"EUROCONTROL Network Manager · Official Measured ({latest_day})",
+        "source_tr": f"EUROCONTROL Network Manager · Official Measured ({latest_day})",
         "daily_commercial_flights": int(round(nm_flights)),
         "daily_commercial_flights_str": _fmt_int(nm_flights),
         "trend_yoy_pct": _fmt_pct(nm_yoy),

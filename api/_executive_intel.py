@@ -189,8 +189,9 @@ def detect_rival_hub_move(story):
     return {
         "carrier": carrier_label,
         "group": group_key,
-        "corridor_tr": corridor_tr,
+        "corridor": corridor_en,
         "corridor_en": corridor_en,
+        "corridor_tr": corridor_en,
     }
 
 
@@ -266,9 +267,8 @@ def build_executive_digest(stories, market=None, radar=None, calendar=None):
         p1 = pick_first(lambda _: True)
     if p1 is not None:
         closed_count = int((radar or {}).get("do_not_operate_count") or 0) if isinstance(radar, dict) else 0
-        b_tr = f"{closed_count} Kapalı FIR" if closed_count and p1.get("event_type") == "geopolitics_airspace" else ""
         b_en = f"{closed_count} Closed FIRs" if closed_count and p1.get("event_type") == "geopolitics_airspace" else ""
-        items.append(_story_item("ops_risk", "Operasyon & Kritik Gündem", "Operations & Critical Agenda", p1, b_tr, b_en))
+        items.append(_story_item("ops_risk", "Operations & Critical Agenda", "Operations & Critical Agenda", p1, b_en, b_en))
 
     # Pillar 2: Rival Hub Moves, Fleet & Route Network
     net_types = {"route_network", "route_network_change", "fleet_orders", "partnerships_mna", "mro_supply_chain"}
@@ -277,18 +277,16 @@ def build_executive_digest(stories, market=None, radar=None, calendar=None):
         p2 = pick_first(lambda _: True)
     if p2 is not None:
         rm = p2.get("rival_move") or {}
-        b_tr = f"Rakip: {rm['carrier']}" if rm.get("carrier") else ""
         b_en = f"Rival: {rm['carrier']}" if rm.get("carrier") else ""
-        items.append(_story_item("fleet_network", "Filo & Rakip Ağ Radarı", "Fleet & Rival Network", p2, b_tr, b_en))
+        items.append(_story_item("fleet_network", "Fleet & Rival Network", "Fleet & Rival Network", p2, b_en, b_en))
 
     # Pillar 3: Financials, Demand, Airport Infrastructure & Cost
     fin_types = {"airline_financials", "macro_demand", "fuel_energy", "investor_disclosure", "airport_infrastructure", "sustainability_saf"}
     p3 = pick_first(lambda s: s.get("event_type") in fin_types) or pick_first(lambda _: True)
     if p3 is not None:
-        items.append(_story_item("commercial_cost", "Finans, Talep & Kapasite", "Commercial, Demand & Cost", p3))
+        items.append(_story_item("commercial_cost", "Commercial, Demand & Cost", "Commercial, Demand & Cost", p3))
 
     # Build a deterministic 1-line market & calendar pulse bar from verified panels
-    pulse_parts_tr = []
     pulse_parts_en = []
     market_items = (market or {}).get("items") if isinstance(market, dict) else []
     if isinstance(market_items, list):
@@ -297,39 +295,34 @@ def build_executive_digest(stories, market=None, radar=None, calendar=None):
         eur_row = next((i for i in market_items if i.get("series_id") == "fx_usd_eur" and i.get("value")), None)
         try_row = next((i for i in market_items if i.get("series_id") == "fx_usd_try" and i.get("value")), None)
         if brent:
-            pulse_parts_tr.append(f"Brent: {float(brent['value']):.2f} USD")
             pulse_parts_en.append(f"Brent: {float(brent['value']):.2f} USD")
         if crack:
-            pulse_parts_tr.append(f"Jet Marjı: {float(crack['value']):.2f} USD/varil")
             pulse_parts_en.append(f"Jet Crack: {float(crack['value']):.2f} USD/bbl")
         if eur_row and float(eur_row["value"]) > 0:
             eur_usd = 1.0 / float(eur_row["value"])
-            pulse_parts_tr.append(f"EUR/USD: {eur_usd:.3f}")
             pulse_parts_en.append(f"EUR/USD: {eur_usd:.3f}")
         if try_row:
-            pulse_parts_tr.append(f"USD/TRY: {float(try_row['value']):.2f}")
             pulse_parts_en.append(f"USD/TRY: {float(try_row['value']):.2f}")
 
     if isinstance(radar, dict) and radar.get("do_not_operate_count"):
         cnt = int(radar["do_not_operate_count"])
-        pulse_parts_tr.append(f"EASA Kapalı Hava Sahası: {cnt}")
         pulse_parts_en.append(f"EASA Closed Airspaces: {cnt}")
 
     next_ev = (calendar or {}).get("next_highlight") if isinstance(calendar, dict) else None
     if isinstance(next_ev, dict) and next_ev.get("entity") and next_ev.get("days_delta") is not None and int(next_ev["days_delta"]) >= 0:
         days_left = int(next_ev["days_delta"])
-        day_lbl_tr = "Bugün" if days_left == 0 else f"{days_left}g sonra"
         day_lbl_en = "Today" if days_left == 0 else f"in {days_left}d"
-        pulse_parts_tr.append(f"Sıradaki Veri: {next_ev['entity']} ({day_lbl_tr})")
         pulse_parts_en.append(f"Next Release: {next_ev['entity']} ({day_lbl_en})")
 
     rival_count = sum(1 for s in eligible if s.get("rival_move"))
+    pulse_text = " · ".join(pulse_parts_en)
 
     return {
         "status": "ok",
         "story_count": len(eligible),
         "rival_move_count": rival_count,
         "items": items,
-        "pulse_tr": " · ".join(pulse_parts_tr),
-        "pulse_en": " · ".join(pulse_parts_en),
+        "pulse": pulse_text,
+        "pulse_en": pulse_text,
+        "pulse_tr": pulse_text,
     }

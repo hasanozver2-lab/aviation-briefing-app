@@ -148,7 +148,7 @@ def make_reader(out_dir):
     return read_local
 
 
-def plan_files(collected, collection_error, read, now, api_key, narrate=narrative.fill_pending, retry=None):
+def plan_files(collected, collection_error, read, now, api_key, narrate=narrative.fill_pending, retry=None, upgrade_narratives=False):
     """Decide which files must be written for this run (possibly none). Returns (files, narrative_report)."""
     config = story_lifecycle.load_badges_config()
     today = story_lifecycle.day_key(now, config)
@@ -198,8 +198,15 @@ def plan_files(collected, collection_error, read, now, api_key, narrate=narrativ
             if story.get("basis") == HEADLINE_ONLY and not story.get("source_description") and story["story_id"] in incoming:
                 story["source_description"] = incoming[story["story_id"]].get("source_description", "")
         relevance = story_lifecycle.load_relevance_config()
-        report = narrate([story for story in day["stories"] if story_lifecycle.is_listed(story)
-                          and not story_lifecycle.is_excluded(story, relevance)], api_key, description_limit, now=now)
+        eligible_for_narrative = [
+            story for story in day["stories"]
+            if story_lifecycle.is_listed(story) and not story_lifecycle.is_excluded(story, relevance)
+        ]
+        if upgrade_narratives:
+            for story in eligible_for_narrative:
+                if int(story.get("narrative_version") or 1) < narrative.NARRATIVE_SCHEMA_VERSION:
+                    story["narrative_status"] = "pending"
+        report = narrate(eligible_for_narrative, api_key, description_limit, now=now)
         for story in day["stories"]:
             if story.get("basis") == HEADLINE_ONLY:
                 story["source_description"] = ""
@@ -237,7 +244,7 @@ def weekly_retry(read, now):
         return {}, {}
 
 
-def run(out_dir=None, now=None, api_key=None, narrate=narrative.fill_pending, force_morning_reset=False):
+def run(out_dir=None, now=None, api_key=None, narrate=narrative.fill_pending, force_morning_reset=False, upgrade_narratives=False):
     now = now or datetime.now(timezone.utc)
     api_key = _engine.GEMINI_API_KEY if api_key is None else api_key
     reader = make_reader(out_dir)
@@ -247,10 +254,7 @@ def run(out_dir=None, now=None, api_key=None, narrate=narrative.fill_pending, fo
         collected["morning_deep_scan"] = True
         collected["force_morning_reset"] = True
     try:
-        if collected and force_morning_reset:
-            # Propagate force_morning_reset into day_payload
-            pass
-        files, report = plan_files(collected, collection_error, reader, now, api_key, narrate, retry)
+        files, report = plan_files(collected, collection_error, reader, now, api_key, narrate, retry, upgrade_narratives=upgrade_narratives)
         print(f"Narratives: calls={report['calls']} narrated={report['narrated']} pending={report['pending']}"
               + (f" (LLM unavailable: {report['error']}; will retry next run)" if report["error"] else ""))
         if not files:
@@ -288,7 +292,7 @@ def main():
     if not args.force and not args.force_morning_reset and not args.out_dir and _should_skip_unscheduled_cloud_trigger(now):
         print("Skipping off-hour trigger; next scan runs on the 3-hour schedule (08, 11, 14, 17, 20, 23, 02, 05 Europe/Istanbul).")
         return 0
-    return run(args.out_dir, now=now, force_morning_reset=args.force_morning_reset)
+    return run(args.out_dir, now=now, force_morning_reset=args.force_morning_reset, upgrade_narratives=bool(args.force))
 
 
 if __name__ == "__main__":

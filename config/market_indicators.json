@@ -2,15 +2,15 @@
   "series": {
     "brent_spot": {
       "eia_series": "RBRTE",
-      "name": "Brent spot fiyatı",
-      "unit": "USD/varil",
+      "name": "Brent Crude Spot",
+      "unit": "USD/bbl",
       "source": "U.S. Energy Information Administration",
       "fred_series": "DCOILBRENTEU"
     },
     "us_gulf_coast_jet_fuel": {
       "eia_series": "EER_EPJK_PF4_RGC_DPG",
-      "name": "ABD Körfez Kıyısı jet yakıtı",
-      "unit": "USD/galon",
+      "name": "U.S. Gulf Coast Jet Fuel",
+      "unit": "USD/gal",
       "source": "U.S. Energy Information Administration",
       "fred_series": "DJFUELUSGULF"
     }
@@ -27,7 +27,7 @@
     90,
     365
   ],
-  "iatanote": "Jet marjı, ABD Körfez Kıyısı jet yakıtı spot fiyatı × 42 − Brent spot fiyatı olarak hesaplanır. IATA yalnızca dış kaynak bağlantısıdır.",
+  "iatanote": "Jet crack spread is calculated as U.S. Gulf Coast jet fuel spot × 42 − Brent spot. IATA is an external reference link only.",
   "quality": {
     "daily_max_age_days": 4,
     "weekly_max_age_days": 14
@@ -35,7 +35,7 @@
   "providers": {
     "eia": "U.S. Energy Information Administration",
     "fred": "FRED (EIA)",
-    "ice": "ICE Futures (Piyasa Kapanışı)",
+    "ice": "ICE Futures (Market Close)",
     "iata": "IATA / Platts Jet Fuel Price Monitor",
     "_doc": "EIA is primary when EIA_API_KEY is set; otherwise FRED serves the same EIA spot series. Yahoo BZ=F futures are stored separately from Brent spot. IATA is an external reference link only and is never ingested."
   },

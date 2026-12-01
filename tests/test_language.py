@@ -61,9 +61,9 @@ def test_fetched_articles_carry_a_language_field():
 
 # --- stories ------------------------------------------------------------------------------------------------------
 
-def test_all_turkish_sources_make_a_turkish_story():
+def test_all_turkish_sources_now_produce_an_english_story_by_default():
     item = story([("HavaHaber", "THY yeni uçak aldı", "tr"), ("Tolga Özbek Havacılık", "THY filoya katıldı", "tr")])
-    assert language.story_language(item) == "tr"
+    assert language.story_language(item) == "en"
 
 
 def test_an_english_source_makes_an_english_story():
@@ -77,34 +77,36 @@ def test_a_mixed_cluster_is_english():
 
 def test_sources_stored_before_languages_existed_are_looked_up_by_name():
     item = story([("HavaHaber", "x", None)])
-    assert language.story_language(item) == "tr"
+    tr_cfg = {**CONFIG, "story_rule": {"turkish_only_language": "tr", "otherwise": "en"}}
+    assert language.story_language(item, tr_cfg) == "tr"
+    assert language.story_language(item) == "en"
     assert language.story_language(story([("Simple Flying", "x", None)])) == "en"
 
 
 def test_the_cluster_rule_lives_in_the_config_only():
-    assert CONFIG["story_rule"] == {"turkish_only_language": "tr", "otherwise": "en"}
-    assert language.story_language_from(["tr", "tr"], CONFIG) == "tr" and language.story_language_from(["tr", "en"], CONFIG) == "en"
+    assert CONFIG["story_rule"] == {"turkish_only_language": "en", "otherwise": "en"}
+    assert language.story_language_from(["tr", "tr"], CONFIG) == "en" and language.story_language_from(["tr", "en"], CONFIG) == "en"
     assert language.story_language_from([], CONFIG) == "en"
-    flipped = {**CONFIG, "story_rule": {"turkish_only_language": "tr", "otherwise": "tr"}}
-    assert language.story_language_from(["tr", "en"], flipped) == "tr"
+    bilingual = {**CONFIG, "story_rule": {"turkish_only_language": "tr", "otherwise": "en"}}
+    assert language.story_language_from(["tr", "tr"], bilingual) == "tr" and language.story_language_from(["tr", "en"], bilingual) == "en"
 
 
-def test_enrichment_and_the_api_give_every_story_a_language():
+def test_enrichment_and_the_api_give_every_story_english_language():
     now = NOW
     item = story([("HavaHaber", "THY yeni uçak aldı", "tr")])
     item["published_at_iso"] = story_lifecycle.to_iso(now)
     item["first_seen_at"] = story_lifecycle.to_iso(now)
     day = {"stories": [item]}
     story_lifecycle.present_stories(day, now)
-    assert day["stories"][0]["language"] == "tr"
+    assert day["stories"][0]["language"] == "en"
 
 
-def test_a_story_that_gains_an_english_source_changes_language_on_read():
+def test_a_story_that_gains_an_english_source_stays_english_on_read():
     item = story([("HavaHaber", "THY yeni uçak aldı", "tr")])
     item["first_seen_at"] = story_lifecycle.to_iso(NOW)
     day = {"stories": [item]}
     story_lifecycle.present_stories(day, NOW)
-    assert day["stories"][0]["language"] == "tr"
+    assert day["stories"][0]["language"] == "en"
     item["sources"].append({"name": "Simple Flying", "url": "https://example.com/en", "title": "THY new aircraft", "language": "en"})
     story_lifecycle.present_stories(day, NOW)
     assert day["stories"][0]["language"] == "en"
@@ -129,13 +131,13 @@ def run(stories, llm=None):
     return report, llm
 
 
-def test_the_request_names_the_target_language_per_story():
+def test_the_request_targets_english_for_all_stories():
     turkish = story([("HavaHaber", "THY yeni uçak aldı", "tr")], narrative_status="pending")
     english = story([("Simple Flying", "THY takes a new aircraft", "en")], narrative_status="pending")
     english["story_id"] = "story-en"
     _, llm = run([turkish, english])
     sent = {item["story_id"]: item["target_language"] for item in llm.requests[0]}
-    assert sent == {"story-test": "tr", "story-en": "en"}
+    assert sent == {"story-test": "en", "story-en": "en"}
 
 
 def test_the_prompt_asks_for_the_target_language_exact_numbers_and_natural_turkish():
@@ -147,15 +149,15 @@ def test_the_prompt_asks_for_the_target_language_exact_numbers_and_natural_turki
 def test_the_narrative_language_is_stored_with_the_narrative():
     pending = story([("HavaHaber", "x", "tr")], narrative_status="pending")
     run([pending])
-    assert pending["narrative_status"] == "done" and pending["narrative_language"] == "tr"
+    assert pending["narrative_status"] == "done" and pending["narrative_language"] == "en"
 
 
 def test_a_narrative_in_the_wrong_language_is_regenerated_once():
-    old_english = story([("HavaHaber", "x", "tr")], narrative_status="done")              # written before languages existed -> English
-    report, llm = run([old_english])
+    old_turkish = story([("HavaHaber", "x", "tr")], narrative_status="done", narrative_language="tr")
+    report, llm = run([old_turkish])
     assert report["rewritten"] == 1 and report["narrated"] == 0 and len(llm.requests) == 1
-    assert old_english["narrative_language"] == "tr" and old_english["headline"] == "H tr"
-    report, llm = run([old_english])                                                      # second run: nothing left to do
+    assert old_turkish["narrative_language"] == "en" and old_turkish["headline"] == "H en"
+    report, llm = run([old_turkish])                                                      # second run: nothing left to do
     assert report["calls"] == 0 and llm.requests == []
 
 
@@ -166,30 +168,29 @@ def test_a_narrative_in_the_right_language_is_left_alone():
     assert report["calls"] == 0 and llm.requests == []
 
 
-def test_when_a_story_changes_language_it_is_regenerated():
+def test_when_a_turkish_narrative_is_stored_it_is_regenerated_into_english():
     item = story([("HavaHaber", "x", "tr")], narrative_status="done", narrative_language="tr")
-    item["sources"].append({"name": "Simple Flying", "url": "https://example.com/en", "title": "t", "language": "en"})
     report, llm = run([item])
     assert report["rewritten"] == 1 and item["narrative_language"] == "en" and llm.requests[0][0]["target_language"] == "en"
 
 
 def test_a_failed_rewrite_keeps_the_old_narrative_and_the_quota_rules_still_apply():
-    old = story([("HavaHaber", "x", "tr")], narrative_status="done")
-    old["headline"] = "Old English headline"
+    old = story([("HavaHaber", "x", "tr")], narrative_status="done", narrative_language="tr")
+    old["headline"] = "Eski Türkçe başlık"
 
     def refuse(items):
         import urllib.error
         raise urllib.error.HTTPError("u", 429, "rate", {}, None)
 
     report = narrative.fill_pending([old], "key", 800, post=refuse, sleep=lambda s: None, now=NOW)
-    assert old["headline"] == "Old English headline" and old["narrative_status"] == "done" and report["error"]
-    many = [dict(story([("HavaHaber", "x", "tr")]), story_id=f"s{i}") for i in range(40)]
+    assert old["headline"] == "Eski Türkçe başlık" and old["narrative_status"] == "done" and report["error"]
+    many = [dict(story([("HavaHaber", "x", "tr")], narrative_language="tr"), story_id=f"s{i}") for i in range(40)]
     _, llm = run(many)
     assert len(llm.requests) <= narrative.load_narrative_config()["max_calls_per_run"]
 
 
 def test_new_stories_are_narrated_before_language_rewrites():
-    rewrite = story([("HavaHaber", "x", "tr")], narrative_status="done")
+    rewrite = story([("HavaHaber", "x", "tr")], narrative_status="done", narrative_language="tr")
     fresh = story([("Simple Flying", "x", "en")], narrative_status="pending")
     fresh["story_id"] = "story-fresh"
     fresh["relevance_score"] = 10
