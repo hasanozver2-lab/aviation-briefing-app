@@ -72,7 +72,9 @@ def pages_html(html):
     html, count = re.subn(r'\bfetch\((?=`\$\{BRIEFING_URL\})', "fetchBriefing(", html)
     if count != EXPECTED_BRIEFING_FETCHES:
         raise ValueError(f"Expected {EXPECTED_BRIEFING_FETCHES} briefing requests, found {count}")
-    html = html.replace('href="/static/manifest.json"', 'href="./manifest.json"')
+    html = html.replace('href="/static/manifest.json"', 'href="./manifest.json"').replace('href="/manifest.json"', 'href="./manifest.json"')
+    for name in ASSET_NAMES:
+        html = html.replace(f'href="/{name}"', f'href="./static/{name}"')
     return html.replace('href="/static/', 'href="./static/')
 
 

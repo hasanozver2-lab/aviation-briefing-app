@@ -49,27 +49,26 @@ class handler(BaseHTTPRequestHandler):
                 self.send_json({"error": "Briefing generation failed"}, status=500)
             return
 
-        # 2. Statik Dosyalar (Manifest, Icon)
-        if path.endswith("/manifest.json") or path == "/manifest.json":
-            manifest_file = PUBLIC_DIR / "manifest.json"
-            if not manifest_file.exists():
-                manifest_file = BASE_DIR / "manifest.json"
-            if manifest_file.exists():
+        # 2. Statik Dosyalar (Manifest, Icon, PNG PWA Assets)
+        static_assets = {
+            "manifest.json": "application/manifest+json; charset=utf-8",
+            "icon.svg": "image/svg+xml",
+            "apple-touch-icon.png": "image/png",
+            "favicon-32.png": "image/png",
+            "icon-192.png": "image/png",
+            "icon-512.png": "image/png",
+        }
+        asset_name = path.rsplit("/", 1)[-1]
+        if asset_name in static_assets and path in {f"/{asset_name}", f"/static/{asset_name}"}:
+            asset_file = PUBLIC_DIR / asset_name
+            if not asset_file.exists():
+                asset_file = BASE_DIR / asset_name
+            if asset_file.exists():
                 self.send_response(200)
-                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Content-Type", static_assets[asset_name])
+                self.send_header("Cache-Control", "public, max-age=86400")
                 self.end_headers()
-                self.wfile.write(manifest_file.read_bytes())
-                return
-
-        if path.endswith("/icon.svg") or path == "/icon.svg":
-            icon_file = PUBLIC_DIR / "icon.svg"
-            if not icon_file.exists():
-                icon_file = BASE_DIR / "icon.svg"
-            if icon_file.exists():
-                self.send_response(200)
-                self.send_header("Content-Type", "image/svg+xml")
-                self.end_headers()
-                self.wfile.write(icon_file.read_bytes())
+                self.wfile.write(asset_file.read_bytes())
                 return
 
         # 3. Ana Sayfa (HTML Arayüzü)

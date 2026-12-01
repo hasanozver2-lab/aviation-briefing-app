@@ -8,10 +8,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="Aviation Briefing">
-  <link rel="apple-touch-icon" sizes="180x180" href="/static/apple-touch-icon.png">
-  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
-  <link rel="icon" href="/static/favicon-32.png" sizes="32x32" type="image/png">
-  <link rel="manifest" href="/static/manifest.json">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="manifest" href="/manifest.json">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
@@ -22,6 +22,12 @@
       --paper: var(--bg); --paper-2: #EAEAE5; --pos: var(--green); --neg: var(--red);
       --sans: 'Archivo', -apple-system, 'Helvetica Neue', sans-serif; --serif: var(--sans); --mono: 'JetBrains Mono', ui-monospace, monospace;
       --pad: 18px; --tabbar: 64px;
+    }
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0D0E12; --card: #15171E; --ink: #F4F4F6; --ink-2: #E2E2E8; --body: #C9CAD2; --muted: #A2A4B0; --faint: #9294A0;
+      --rule: #252833; --rule-2: #323644; --paper: var(--bg); --paper-2: #1C1F28; --green: #34D399; --red: #F87171;
+      --pos: var(--green); --neg: var(--red);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     html { font-size: 16px; background: var(--black); }
@@ -171,7 +177,14 @@
     .mkt-toggle { flex: none; min-height: 44px; font: 800 11px/1 var(--sans); letter-spacing: .1em; text-transform: uppercase; }
     .mkt-table[hidden] { display: none; }
     .mkt-table { padding: 0 var(--pad) 14px; }
-    .mkt-line { display: grid; grid-template-columns: minmax(0,1fr) 56px auto 56px; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--rule); }
+    .mkt-line { display: grid; grid-template-columns: minmax(0,1fr) 56px auto 56px; gap: 6px 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--rule); }
+    .mkt-sub { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding-top: 2px; font: 600 10.5px/1.2 var(--mono); color: var(--muted); }
+    .mkt-range { display: inline-flex; align-items: center; gap: 6px; min-width: 180px; flex: 1; max-width: 280px; }
+    .mkt-range-track { position: relative; flex: 1; height: 5px; background: var(--paper-2); border: 1px solid var(--rule-2); }
+    .mkt-range-fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--rule-2); }
+    .mkt-range-dot { position: absolute; top: 50%; width: 9px; height: 9px; background: var(--yellow); border: 2px solid var(--black); transform: translate(-50%, -50%); }
+    .mkt-periods { display: inline-flex; gap: 8px; white-space: nowrap; }
+    .mkt-period-pill { padding: 2px 5px; background: var(--paper-2); border: 1px solid var(--rule); }
     .mkt-name { font: 700 13.5px/1.25 var(--sans); }
     .mkt-name small { display: block; font: 500 10.5px/1.2 var(--mono); color: var(--faint); margin-top: 3px; }
     .mkt-val { font: 700 13.5px/1 var(--mono); white-space: nowrap; }
@@ -464,8 +477,143 @@
 
     #toast { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + var(--tabbar) + 14px); transform: translate(-50%, 160px); background: var(--black); color: var(--yellow); padding: 13px 18px; font: 700 13.5px/1.3 var(--sans); z-index: 100; transition: transform .3s ease; pointer-events: none; max-width: calc(100vw - 32px); }
     #toast.show { transform: translate(-50%, 0); }
+
+    /* Personal Executive Workspace: Watchlist, Saved Briefs, Read State & Progress */
+    .kicker .watchlist-badge { background: var(--black); color: var(--yellow); border: 1px solid var(--yellow); padding: 3px 6px; font: 800 9.5px/1.1 var(--sans); letter-spacing: .06em; text-transform: uppercase; }
+    .kicker .saved-badge { background: var(--yellow); color: var(--black); padding: 3px 6px; font: 800 9.5px/1.1 var(--sans); letter-spacing: .06em; text-transform: uppercase; }
+    .save-inline { margin-left: auto; padding: 3px 7px; border: 1px solid var(--rule-2); background: var(--paper-2); color: var(--muted); font: 700 11px/1 var(--mono); cursor: pointer; user-select: none; }
+    .save-inline:hover { border-color: var(--black); color: var(--ink); }
+    .save-inline.is-saved { background: var(--yellow); border-color: var(--black); color: var(--black); }
+    .row.is-read h3 { opacity: .68; }
+    .lead-story.is-read h2 { opacity: .74; }
+    .read-pill { font: 700 9.5px/1 var(--mono); color: var(--faint); letter-spacing: .06em; text-transform: uppercase; }
+    .art-progress-track { flex: none; width: 100%; height: 3px; background: #222226; overflow: hidden; }
+    .art-progress-bar { height: 100%; width: 0%; background: var(--yellow); transition: width .08s linear; }
+    .art-nav .art-save-btn { width: auto; min-width: 44px; padding: 0 11px; font: 800 12px/1 var(--sans); letter-spacing: .04em; color: #FFF; }
+    .art-nav .art-save-btn.is-saved { color: var(--yellow); }
+    .chip.chip-accent { border-color: var(--black); }
+    .chip.chip-manage { background: var(--paper-2); border-style: dashed; font-size: 12px; }
+    .drawer-workspace-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 12px var(--pad) 4px; }
+    .drawer-ws-btn { min-height: 40px; padding: 0 10px; background: #17171A; border: 1px solid #2A2A2E; color: #FFF; font: 700 11.5px/1.2 var(--sans); display: inline-flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .drawer-ws-btn:hover { border-color: var(--yellow); color: var(--yellow); }
+    .drawer-ws-btn strong { font: 700 11px/1 var(--mono); color: var(--yellow); }
+
+    dialog.exec-modal { margin: auto; width: min(540px, calc(100vw - 24px)); max-height: min(84vh, 680px); padding: 0; border: 2px solid var(--black); background: var(--card); color: var(--ink); box-shadow: 0 24px 60px rgba(0,0,0,.45); }
+    dialog.exec-modal::backdrop { background: rgba(11,11,12,.62); backdrop-filter: blur(3px); }
+    .exec-modal-inner { display: flex; flex-direction: column; max-height: min(84vh, 680px); }
+    .exec-modal-head { padding: 14px 16px; background: var(--black); color: #FFF; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .exec-modal-title { font: 800 15px/1.2 var(--sans); letter-spacing: .04em; text-transform: uppercase; color: var(--yellow); }
+    .exec-modal-close { width: 36px; height: 36px; background: var(--yellow); color: var(--black); font: 800 15px/1 var(--sans); flex: none; }
+    .exec-modal-body { padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+    .exec-modal-note { font: 400 13px/1.45 var(--sans); color: var(--muted); }
+    .wl-form { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 6px; }
+    .wl-form input { min-height: 40px; padding: 0 10px; border: 1.5px solid var(--black); background: var(--card); color: var(--ink); font: 500 14px/1 var(--sans); }
+    .wl-form button { min-height: 40px; padding: 0 14px; background: var(--black); color: var(--yellow); font: 800 12px/1 var(--sans); text-transform: uppercase; letter-spacing: .05em; }
+    .wl-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .wl-chip { min-height: 32px; padding: 0 10px; border: 1.5px solid var(--rule-2); background: var(--paper-2); color: var(--ink); font: 700 12px/1 var(--sans); display: inline-flex; align-items: center; gap: 6px; }
+    .wl-chip.active { background: var(--black); border-color: var(--black); color: var(--yellow); }
+    .exec-modal-foot { padding: 12px 16px; border-top: 1px solid var(--rule); display: flex; justify-content: space-between; align-items: center; gap: 10px; background: var(--paper-2); }
+    .exec-modal-foot button { min-height: 38px; padding: 0 14px; font: 800 12px/1 var(--sans); text-transform: uppercase; letter-spacing: .05em; }
+    .btn-dark { background: var(--black); color: var(--yellow); }
+    .btn-ghost { border: 1px solid var(--rule-2); background: var(--card); color: var(--muted); }
+
+    /* Cockpit Dark Mode surface overrides */
+    html[data-theme="dark"] header.mast { border-bottom: 1px solid #252833; }
+    html[data-theme="dark"] .page-nav { background: #111217; border-top-color: #2A2D3A; }
+    html[data-theme="dark"] .page-btn { color: #9294A0; }
+    html[data-theme="dark"] .page-btn:hover, html[data-theme="dark"] .page-btn[aria-pressed="true"] { color: #FFF; }
+    html[data-theme="dark"] .page-btn[aria-pressed="true"] span[lang] { color: #0B0B0C; }
+    html[data-theme="dark"] .row:hover, html[data-theme="dark"] .exec-digest-item:hover { background: #1B1E27; }
+    html[data-theme="dark"] .lead-story:hover { border-color: var(--yellow); }
+    html[data-theme="dark"] .spark polyline { stroke: #E4E4E8; }
+    html[data-theme="dark"] .kicker .lvl-watch { background: #252833; color: #E2E2E8; }
+    html[data-theme="dark"] .kicker .rival-badge { background: #2D1416; color: #FCA5A5; border-color: #EF4444; }
+    html[data-theme="dark"] .rival-corridor-box { background: #261215; color: #F4F4F6; }
+    html[data-theme="dark"] .art-data-head .eyebrow { color: var(--yellow); }
+    html[data-theme="dark"] .art-data-card, html[data-theme="dark"] .exec-digest, html[data-theme="dark"] .archive-controls, html[data-theme="dark"] dialog.exec-modal, html[data-theme="dark"] .stale { border-color: #323644; }
+    html[data-theme="dark"] .archive-controls input, html[data-theme="dark"] .archive-search-row input[type="search"], html[data-theme="dark"] .wl-form input { background: #0D0E12; border-color: #3A3E4E; color: #F4F4F6; }
+    html[data-theme="dark"] .group-head::after { background: #323644; }
+    html[data-theme="dark"] .group-head::before { outline-color: #323644; }
+    html[data-theme="dark"] .row.compact .row-num { color: var(--yellow); }
+    html[data-theme="dark"] .fleet-tag { border-color: #3A3E4E; }
+    html[data-theme="dark"] .cal-badge-upcoming { border-color: #3A3E4E; }
+    html[data-theme="dark"] .cal-badge-reported { background: #252833; color: #A2A4B0; }
+    html[data-theme="dark"] .art-share-btn.secondary { border-color: #3A3E4E; }
+
+    /* Skeleton Shimmer Loader */
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    @keyframes skelShimmer { 0% { opacity: .45; } 50% { opacity: .9; } 100% { opacity: .45; } }
+    .skel-stack { padding: 14px var(--pad) 0; display: flex; flex-direction: column; gap: 12px; }
+    .skel-card { background: var(--card); border: 1px solid var(--rule); padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+    .skel-bar { height: 12px; background: var(--paper-2); animation: skelShimmer 1.5s ease-in-out infinite; }
+    .skel-bar.h-lg { height: 22px; width: 84%; }
+    .skel-bar.h-md { height: 15px; width: 92%; }
+    .skel-bar.w-40 { width: 40%; }
+    .skel-bar.w-65 { width: 65%; }
+
+    /* Active selected story highlight & Wide Split-Pane Cockpit */
+    .row.is-active-story, .lead-story.is-active-story { border-left: 4px solid var(--yellow); background: var(--paper-2); }
+
+    /* Entity Intelligence Dossier */
+    .art-entities { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .art-entities-lbl { font: 700 10px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-right: 2px; }
+    .entity-chip { min-height: 28px; padding: 0 9px; background: var(--paper-2); border: 1px solid var(--rule-2); color: var(--ink); font: 700 11.5px/1 var(--sans); display: inline-flex; align-items: center; gap: 5px; }
+    .entity-chip:hover { background: var(--yellow); border-color: var(--black); color: var(--black); }
+    .entity-chip.followed { border-color: var(--yellow); background: var(--black); color: var(--yellow); }
+    .entity-inline-btn { font: inherit; font-weight: 800; text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px; cursor: pointer; text-align: left; }
+    .entity-inline-btn:hover { color: var(--red); }
+    .dossier-sec { display: flex; flex-direction: column; gap: 8px; }
+    .dossier-sec-head { font: 800 11px/1.2 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--rule); padding-bottom: 5px; }
+    .dossier-card { padding: 10px 12px; background: var(--paper-2); border: 1px solid var(--rule-2); display: flex; flex-direction: column; gap: 4px; font: 400 13px/1.45 var(--sans); }
+    .dossier-card strong { font: 800 13.5px/1.25 var(--sans); color: var(--ink); }
+    .dossier-story-btn { width: 100%; text-align: left; padding: 10px 12px; background: var(--card); border: 1px solid var(--rule); display: flex; flex-direction: column; gap: 4px; }
+    .dossier-story-btn:hover { border-color: var(--yellow); background: var(--paper-2); }
+    .dossier-story-meta { font: 600 10px/1.2 var(--mono); color: var(--faint); text-transform: uppercase; }
+    .dossier-story-title { font: 700 14px/1.3 var(--sans); color: var(--ink); }
+
+    /* Audio Executive Briefing Mini-Bar */
+    .audio-bar { position: fixed; left: 0; right: 0; bottom: calc(var(--tabbar) + env(safe-area-inset-bottom)); z-index: 65; background: var(--black); color: #FFF; border-top: 2px solid var(--yellow); padding: 8px var(--pad); display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 10px; box-shadow: 0 -8px 24px rgba(0,0,0,.35); }
+    .audio-bar[hidden] { display: none; }
+    .audio-meta { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .audio-kicker { font: 700 9.5px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--yellow); }
+    .audio-title { font: 700 12.5px/1.25 var(--sans); color: #FFF; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .audio-ctrls { display: inline-flex; align-items: center; gap: 4px; }
+    .audio-btn { min-width: 34px; min-height: 34px; padding: 0 8px; border: 1px solid #33333A; background: #1A1A20; color: #FFF; font: 800 12px/1 var(--mono); }
+    .audio-btn:hover { border-color: var(--yellow); color: var(--yellow); }
+    .audio-btn.primary { background: var(--yellow); border-color: var(--yellow); color: var(--black); }
+
+    /* Executive Print / PDF Tear-Sheet */
+    .art-print-head { display: none; }
+    @media print {
+      @page { margin: 14mm 12mm; }
+      html, body { background: #FFFFFF !important; color: #0B0B0C !important; font-size: 11pt; overflow: visible !important; height: auto !important; }
+      .page-nav, .drawer, .drawer-backdrop, .mast-actions, .menu-toggle-btn, .filters, .exec-share-row, .art-share-bar, .art-bar, .art-progress-track, .save-inline, .next, #audio-bar, #toast, #new-pill, .ios-prompt, dialog, #source-health, .mkt-toggle { display: none !important; }
+      header.mast { width: 100% !important; margin: 0 0 12pt !important; padding: 0 0 10pt !important; background: #FFFFFF !important; color: #0B0B0C !important; border-bottom: 2pt solid #0B0B0C !important; }
+      header.mast .title, header.mast #dateline, header.mast .mast-meta { color: #0B0B0C !important; text-align: left !important; }
+      .wrap { max-width: 100% !important; margin: 0 !important; padding: 0 !important; }
+      .card, .lead-story, .row, .exec-digest, .art-data-card, .impact, .sources, .art-why, .report-why { background: #FFFFFF !important; color: #0B0B0C !important; border-color: #CCCCCC !important; box-shadow: none !important; break-inside: avoid; }
+      .art-why .eyebrow, .report-why .eyebrow, .exec-digest-title { color: #0B0B0C !important; }
+      .exec-digest-head { background: #F4F4F0 !important; color: #0B0B0C !important; border-bottom: 1pt solid #0B0B0C !important; }
+      .exec-digest-sub { color: #333333 !important; }
+      body:not(.article-open) .article { display: none !important; }
+      body.article-open #wrap { display: none !important; }
+      body.article-open .article { position: static !important; inset: auto !important; width: 100% !important; transform: none !important; visibility: visible !important; background: #FFFFFF !important; border: 0 !important; box-shadow: none !important; }
+      body.article-open .art-scroll { overflow: visible !important; height: auto !important; }
+      body.article-open .art-body { max-width: 100% !important; padding: 0 !important; color: #0B0B0C !important; }
+      .art-print-head { display: flex !important; justify-content: space-between; align-items: baseline; padding-bottom: 8pt; margin-bottom: 8pt; border-bottom: 2pt solid #0B0B0C; font: 800 10pt/1.2 var(--mono); text-transform: uppercase; color: #0B0B0C; }
+    }
+    @media (min-width: 1120px) {
+      .wrap { max-width: 720px; }
+      header.mast { padding-left: max(var(--pad), calc(50vw - 342px)); padding-right: max(var(--pad), calc(50vw - 342px)); }
+      body.article-open { overflow-y: auto; }
+      body.article-open .article { left: auto; right: 0; width: min(560px, 46vw); border-left: 2px solid var(--rule-2); box-shadow: -18px 0 48px rgba(0,0,0,.22); }
+      body.article-open .wrap { max-width: min(680px, calc(54vw - 36px)); margin-left: max(20px, calc((54vw - 680px) / 2)); margin-right: auto; }
+      body.article-open header.mast { width: 54vw; margin-left: calc(-1 * max(20px, calc((54vw - 680px) / 2))); padding-left: max(20px, calc((54vw - 680px) / 2 + var(--pad))); padding-right: var(--pad); }
+      body.article-open .page-nav { right: min(560px, 46vw); }
+    }
+
     @media (min-width: 700px) { .title { font-size: 46px; } .lead-story h2 { font-size: 32px; } }
-    @media (prefers-reduced-motion: reduce) { .article, .drawer, .drawer-backdrop, #toast { transition: none; } }
+    @media (prefers-reduced-motion: reduce) { .article, .drawer, .drawer-backdrop, #toast, .art-progress-bar, .skel-bar { transition: none; animation: none; } }
   </style>
 </head>
 <body>
@@ -480,6 +628,12 @@
       <button class="drawer-close" id="drawer-close" type="button" aria-label="Close Menu">✕</button>
     </div>
     <div class="drawer-body">
+      <div class="drawer-section-title">Personal Desk</div>
+      <div class="drawer-workspace-row">
+        <button class="drawer-ws-btn" type="button" id="drawer-watchlist-btn"><span>★ Watchlist</span><strong id="drawer-wl-count">0</strong></button>
+        <button class="drawer-ws-btn" type="button" id="drawer-saved-btn"><span>🔖 Saved</span><strong id="drawer-saved-count">0</strong></button>
+        <button class="drawer-ws-btn" type="button" id="drawer-theme-btn" style="grid-column: 1 / -1"><span>Display Theme</span><strong id="drawer-theme-label">☀ Light</strong></button>
+      </div>
       <div class="drawer-section-title" id="drawer-sec-title">Sections</div>
       <nav class="drawer-nav" aria-label="Main Menu">
         <button class="drawer-item" type="button" data-drawer-page="briefing" aria-pressed="true">
@@ -566,6 +720,8 @@
         </div>
         <span id="dateline">—</span>
         <div class="mast-actions">
+          <button id="btn-theme" type="button" title="Switch Theme (Light / Dark / Auto)" aria-label="Switch theme">☀ Light</button>
+          <button id="btn-watchlist" type="button" title="Customize Personal Watchlist">★ Watchlist</button>
           <button id="btn-share" type="button">Share</button>
         </div>
       </div>
@@ -646,11 +802,69 @@
       <button class="art-back" id="art-back" type="button">‹ Briefing</button>
       <span class="pos" id="art-pos"></span>
       <div class="art-nav">
+        <button id="art-save" class="art-save-btn" type="button" aria-label="Save brief" aria-pressed="false">☆ Save</button>
         <button id="art-prev" type="button" aria-label="Previous story">↑</button>
         <button id="art-next" type="button" aria-label="Next story">↓</button>
       </div>
     </div>
+    <div class="art-progress-track" aria-hidden="true"><div class="art-progress-bar" id="art-progress-bar"></div></div>
     <div class="art-scroll" id="art-scroll"><div class="art-body" id="art-body"></div></div>
+  </div>
+
+  <dialog id="watchlist-dialog" class="exec-modal" aria-labelledby="watchlist-dialog-title">
+    <div class="exec-modal-inner">
+      <div class="exec-modal-head">
+        <span class="exec-modal-title" id="watchlist-dialog-title">★ Personal Executive Watchlist</span>
+        <button class="exec-modal-close" type="button" id="watchlist-close" aria-label="Close watchlist">✕</button>
+      </div>
+      <div class="exec-modal-body">
+        <p class="exec-modal-note">Stories mentioning your tracked airlines, OEMs, aircraft, or engines are badged with <strong>★ WATCHLIST</strong> and surfaced under your 1-tap Watchlist filter.</p>
+        <form id="watchlist-form" class="wl-form">
+          <input id="watchlist-input" type="text" maxlength="60" placeholder="Add airline, aircraft, engine, or airport (e.g. GE9X, ITA)…">
+          <button type="submit">+ Add</button>
+        </form>
+        <div>
+          <div class="eyebrow" style="margin-bottom:8px;color:var(--muted)">Active Watchlist</div>
+          <div class="wl-chips" id="watchlist-active-chips"></div>
+        </div>
+        <div>
+          <div class="eyebrow" style="margin-bottom:8px;color:var(--muted)">Quick-Toggle Industry Presets</div>
+          <div class="wl-chips" id="watchlist-preset-chips"></div>
+        </div>
+      </div>
+      <div class="exec-modal-foot">
+        <button type="button" class="btn-ghost" id="watchlist-reset">Reset Defaults</button>
+        <button type="button" class="btn-dark" id="watchlist-done">Done</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="dossier-dialog" class="exec-modal" aria-labelledby="dossier-dialog-title">
+    <div class="exec-modal-inner">
+      <div class="exec-modal-head">
+        <span class="exec-modal-title" id="dossier-dialog-title">🔎 Entity Dossier</span>
+        <button class="exec-modal-close" type="button" id="dossier-close" aria-label="Close dossier">✕</button>
+      </div>
+      <div class="exec-modal-body" id="dossier-body"></div>
+      <div class="exec-modal-foot">
+        <button type="button" class="btn-ghost" id="dossier-follow-btn">+ Follow in Watchlist</button>
+        <button type="button" class="btn-dark" id="dossier-done">Close</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="audio-bar" id="audio-bar" role="region" aria-label="Audio briefing player" hidden>
+    <div class="audio-meta">
+      <span class="audio-kicker" id="audio-kicker">🎧 Audio Briefing</span>
+      <span class="audio-title" id="audio-title">Ready</span>
+    </div>
+    <div class="audio-ctrls">
+      <button type="button" class="audio-btn" id="audio-prev" aria-label="Previous audio item">⏮</button>
+      <button type="button" class="audio-btn primary" id="audio-play" aria-label="Pause or resume audio">⏸</button>
+      <button type="button" class="audio-btn" id="audio-next" aria-label="Next audio item">⏭</button>
+      <button type="button" class="audio-btn" id="audio-rate" aria-label="Playback speed">1.0x</button>
+      <button type="button" class="audio-btn" id="audio-stop" aria-label="Stop audio">✕</button>
+    </div>
   </div>
 
   <div id="toast" role="status" aria-live="polite"></div>
@@ -697,7 +911,98 @@
     const initialLang = "en";
     safeStorage.set("aerobrief_lang", "en");
 
-    const state = { uiLang: "en", page: "briefing", filter: "All", reportFilter: "All", airspaceFilter: "All", fleetFilter: "All", calendarFilter: "All", data: null, stories: [], dailyStories: [], reportStories: [], order: [], articleId: null, lastTrigger: null, lastTriggerIndex: 0, pending: null, polling: false, lastPoll: 0, updatedAt: null };
+    function readJson(key, fallback) {
+      const raw = safeStorage.get(key);
+      if (!raw) return fallback;
+      try { return JSON.parse(raw); } catch { return fallback; }
+    }
+    function writeJson(key, value) {
+      try { safeStorage.set(key, JSON.stringify(value)); } catch { /* ignored */ }
+    }
+
+    const WATCHLIST_STORAGE_KEY = "aerobrief_watchlist_v1";
+    const SAVED_STORAGE_KEY = "aerobrief_saved_v1";
+    const READ_STORAGE_KEY = "aerobrief_read_v1";
+    const CACHED_BRIEFING_KEY = "aerobrief_cached_briefing_v1";
+    const THEME_STORAGE_KEY = "aerobrief_theme_v1";
+    const THEME_MODES = ["light", "dark", "auto"];
+    const THEME_LABELS = { light: "☀ Light", dark: "☾ Dark", auto: "◐ Auto" };
+    const DEFAULT_WATCHLIST = ["Turkish Airlines", "Airbus", "Boeing", "A321XLR", "PW1100G"];
+    const WATCHLIST_PRESETS = [
+      "Turkish Airlines", "Pegasus", "Emirates", "Qatar Airways", "Lufthansa",
+      "Air France-KLM", "British Airways", "Ryanair", "IndiGo", "Delta", "United",
+      "Airbus", "Boeing", "Embraer", "A321XLR", "A350", "737 MAX", "787", "777X",
+      "PW1100G", "CFM LEAP", "EASA", "FAA", "IATA"
+    ];
+    const MAX_SAVED_BRIEFS = 100;
+    const MAX_READ_IDS = 400;
+
+    function loadWatchlist() {
+      const stored = readJson(WATCHLIST_STORAGE_KEY, null);
+      if (Array.isArray(stored)) return stored.map(v => String(v || "").trim()).filter(Boolean);
+      return DEFAULT_WATCHLIST.slice();
+    }
+    function loadSavedMap() {
+      const stored = readJson(SAVED_STORAGE_KEY, []);
+      if (!Array.isArray(stored)) return new Map();
+      const map = new Map();
+      stored.forEach(item => {
+        if (item && item._savedKey) map.set(String(item._savedKey), item);
+      });
+      return map;
+    }
+    function loadReadSet() {
+      const stored = readJson(READ_STORAGE_KEY, []);
+      return new Set(Array.isArray(stored) ? stored.map(v => String(v || "")) : []);
+    }
+
+    function loadThemeMode() {
+      const stored = safeStorage.get(THEME_STORAGE_KEY);
+      return THEME_MODES.includes(stored) ? stored : "light";
+    }
+    function resolveEffectiveTheme(mode) {
+      if (mode === "dark") return "dark";
+      if (mode === "auto" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) return "dark";
+      return "light";
+    }
+    function applyTheme(mode) {
+      const cleanMode = THEME_MODES.includes(mode) ? mode : "light";
+      state.themeMode = cleanMode;
+      safeStorage.set(THEME_STORAGE_KEY, cleanMode);
+      const effective = resolveEffectiveTheme(cleanMode);
+      document.documentElement.dataset.theme = effective;
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) metaTheme.setAttribute("content", effective === "dark" ? "#0D0E12" : "#0B0B0C");
+      const label = THEME_LABELS[cleanMode] || THEME_LABELS.light;
+      if ($("btn-theme")) $("btn-theme").textContent = label;
+      if ($("drawer-theme-label")) $("drawer-theme-label").textContent = label;
+    }
+    function cycleTheme() {
+      const idx = THEME_MODES.indexOf(state.themeMode || "light");
+      const next = THEME_MODES[(idx + 1) % THEME_MODES.length];
+      applyTheme(next);
+      showToast(`Theme: ${(THEME_LABELS[next] || next).replace(/^.\s/, "")}`);
+    }
+    function renderSkeletonBriefing() {
+      return `<div class="skel-stack" aria-busy="true"><span class="sr-only">${LOADING_TEXT}</span>`
+        + `<div class="skel-card"><div class="skel-bar w-40"></div><div class="skel-bar h-md"></div><div class="skel-bar w-65"></div></div>`
+        + `<div class="skel-card"><div class="skel-bar w-40"></div><div class="skel-bar h-lg"></div><div class="skel-bar h-md"></div><div class="skel-bar w-65"></div></div>`
+        + `<div class="skel-card"><div class="skel-bar w-40"></div><div class="skel-bar h-md"></div><div class="skel-bar w-65"></div></div>`
+        + `<div class="skel-card"><div class="skel-bar w-40"></div><div class="skel-bar h-md"></div><div class="skel-bar w-65"></div></div>`
+        + `</div>`;
+    }
+    function isSplitViewport() {
+      return Boolean(window.matchMedia && window.matchMedia("(min-width: 1120px)").matches);
+    }
+    function syncActiveStoryHighlight() {
+      document.querySelectorAll("[data-open]").forEach(el => {
+        if ($("article") && $("article").contains(el)) return;
+        el.classList.toggle("is-active-story", Boolean(state.articleId && el.dataset.open === state.articleId));
+      });
+    }
+
+    const state = { uiLang: "en", themeMode: loadThemeMode(), page: "briefing", filter: "All", reportFilter: "All", airspaceFilter: "All", fleetFilter: "All", calendarFilter: "All", data: null, stories: [], dailyStories: [], reportStories: [], order: [], articleId: null, lastTrigger: null, lastTriggerIndex: 0, pending: null, polling: false, lastPoll: 0, updatedAt: null, offlineCached: false, watchlist: loadWatchlist(), savedMap: loadSavedMap(), readSet: loadReadSet() };
+    applyTheme(state.themeMode);
     let briefingRequestId = 0;
     let archiveRequestId = 0;
     state.archiveDate = "";
@@ -1037,6 +1342,290 @@
     function langOf(story) { return story && story.language === "tr" ? "tr" : "en"; }
     function sourcesOf(story) { return Array.isArray(story.sources) ? story.sources : []; }
     function sourceCount(story) { return Math.max(Number(story.source_count) || 0, sourcesOf(story).length); }
+    function storyEntitiesList(story) {
+      if (!story) return [];
+      const out = [];
+      const ent = story.entities || {};
+      ["carriers", "aircraft", "manufacturers", "airports", "groups"].forEach(group => {
+        if (Array.isArray(ent[group])) ent[group].forEach(v => { if (v) out.push(String(v).trim()); });
+      });
+      if (story.rival_move && story.rival_move.carrier) out.push(String(story.rival_move.carrier).trim());
+      if (Array.isArray(story.market_exposure)) {
+        story.market_exposure.forEach(e => { if (e && e.carrier) out.push(String(e.carrier).trim()); });
+      }
+      const headlineText = String(story.headline || "").toLowerCase();
+      WATCHLIST_PRESETS.concat(state.watchlist || []).forEach(term => {
+        const clean = String(term || "").trim();
+        if (clean && headlineText.includes(clean.toLowerCase())) out.push(clean);
+      });
+      const seen = new Set();
+      return out.filter(name => {
+        const lower = name.toLowerCase();
+        if (!name || lower === "stakeholder" || seen.has(lower)) return false;
+        seen.add(lower);
+        return true;
+      }).slice(0, 8);
+    }
+    let dossierRequestId = 0;
+    let dossierStoryPool = new Map();
+    function closeEntityDossier() {
+      const dlg = $("dossier-dialog");
+      if (!dlg) return;
+      if (typeof dlg.close === "function" && dlg.open) dlg.close();
+      else dlg.removeAttribute("open");
+    }
+    function syncDossierFollowBtn(entityName) {
+      const btn = $("dossier-follow-btn");
+      if (!btn) return;
+      const followed = isWatchlistedEntity(entityName);
+      btn.dataset.entity = entityName;
+      btn.className = followed ? "btn-dark" : "btn-ghost";
+      btn.textContent = followed ? "★ Following in Watchlist" : "+ Follow in Watchlist";
+    }
+    function renderDossierBody(entityName, timelineStories, isScanning) {
+      const body = $("dossier-body");
+      if (!body) return;
+      const q = entityName.toLowerCase();
+      const fleetPrograms = ((state.data && state.data.fleet_watch && state.data.fleet_watch.programs) || []).filter(p => {
+        const hay = [p.title_en, p.engine_model, ...(p.aircraft_models || []), ...(p.affected_carriers || [])].filter(Boolean).join(" ").toLowerCase();
+        return hay.includes(q);
+      });
+      const calEvents = ((state.data && state.data.earnings_calendar && state.data.earnings_calendar.events) || []).filter(ev => {
+        const hay = [ev.entity, ev.ticker, ev.title_en].filter(Boolean).join(" ").toLowerCase();
+        return hay.includes(q);
+      });
+      let html = "";
+      if (fleetPrograms.length) {
+        html += `<div class="dossier-sec"><div class="dossier-sec-head">✈️ Fleet &amp; Engine Watch (${fleetPrograms.length})</div>`
+          + fleetPrograms.slice(0, 3).map(p => `<div class="dossier-card"><strong>${escapeHtml(p.title_en || p.engine_model)}</strong><span>${escapeHtml(p.current_status_en || "")}</span></div>`).join("")
+          + `</div>`;
+      }
+      if (calEvents.length) {
+        html += `<div class="dossier-sec"><div class="dossier-sec-head">📅 Earnings &amp; Traffic Calendar (${calEvents.length})</div>`
+          + calEvents.slice(0, 3).map(ev => `<div class="dossier-card"><strong>${escapeHtml(ev.title_en || ev.entity)} · ${escapeHtml(ev.date || "")}</strong><span>${escapeHtml(ev.watchpoints_en || ev.period_en || "")}</span></div>`).join("")
+          + `</div>`;
+      }
+      html += `<div class="dossier-sec"><div class="dossier-sec-head">📰 30-Day Coverage Timeline ${isScanning ? "(Scanning…)" : `(${timelineStories.length})`}</div>`;
+      if (timelineStories.length) {
+        html += timelineStories.slice(0, 12).map(st => {
+          const k = storyKey(st);
+          dossierStoryPool.set(k, st);
+          const meta = [st.archive_date || st.published_at || "Recent", sourceName(st), LEVEL_LABELS[st.level] || ""].filter(Boolean).join(" · ");
+          return `<button type="button" class="dossier-story-btn" data-dossier-story="${escapeHtml(k)}"><span class="dossier-story-meta">${escapeHtml(meta)}</span><span class="dossier-story-title">${escapeHtml(st.headline)}</span></button>`;
+        }).join("");
+      } else if (isScanning) {
+        html += `<div class="exec-modal-note">Scanning the past 30 days of verified briefings for "${escapeHtml(entityName)}"…</div>`;
+      } else {
+        html += `<div class="exec-modal-note">No verified stories matched "${escapeHtml(entityName)}" in the past 30 days.</div>`;
+      }
+      html += `</div>`;
+      body.innerHTML = html;
+    }
+    async function openEntityDossier(rawEntity) {
+      const entityName = String(rawEntity || "").trim();
+      if (!entityName) return;
+      const dlg = $("dossier-dialog");
+      if (!dlg) return;
+      const reqId = ++dossierRequestId;
+      state.activeDossierEntity = entityName;
+      if ($("dossier-dialog-title")) $("dossier-dialog-title").textContent = `🔎 ${entityName}`;
+      syncDossierFollowBtn(entityName);
+      const q = entityName.toLowerCase();
+      const localMatches = dedupe((state.dailyStories || []).concat(state.reportStories || []).filter(s => {
+        const hay = [s.headline, s.lead, s.why_it_matters, ...storyEntitiesList(s)].filter(Boolean).join(" ").toLowerCase();
+        return hay.includes(q);
+      }));
+      dossierStoryPool = new Map();
+      renderDossierBody(entityName, localMatches, true);
+      if (typeof dlg.showModal === "function" && !dlg.open) dlg.showModal();
+      else dlg.setAttribute("open", "");
+      try {
+        const params = new URLSearchParams({ search: entityName, days: "30" });
+        const searchEndpoint = BRIEFING_URL + "?" + params.toString();
+        const res = await fetch(searchEndpoint, { headers: { "Accept": "application/json" } });
+        if (reqId !== dossierRequestId) return;
+        if (!res.ok) throw new Error("Dossier search failed");
+        const payload = await res.json();
+        if (reqId !== dossierRequestId) return;
+        const remote = Array.isArray(payload.stories) ? payload.stories : [];
+        renderDossierBody(entityName, dedupe(localMatches.concat(remote)), false);
+      } catch {
+        if (reqId !== dossierRequestId) return;
+        renderDossierBody(entityName, localMatches, false);
+      }
+    }
+    function renderEntityTagsBar(story) {
+      const list = storyEntitiesList(story);
+      if (!list.length) return "";
+      return `<div class="art-entities" lang="en"><span class="art-entities-lbl">Entity Dossier:</span>`
+        + list.map(name => `<button type="button" class="entity-chip${isWatchlistedEntity(name) ? ' followed' : ''}" data-entity-dossier="${escapeHtml(name)}">${isWatchlistedEntity(name) ? "★" : "🔎"} ${escapeHtml(name)}</button>`).join("")
+        + `</div>`;
+    }
+    function storyMatchesWatchlist(story) {
+      if (!story || !state.watchlist.length) return [];
+      const haystack = [
+        story.headline, story.lead, story.why_it_matters,
+        ...storyEntitiesList(story)
+      ].filter(Boolean).join(" ").toLowerCase();
+      return state.watchlist.filter(term => {
+        const clean = term.trim().toLowerCase();
+        return clean && haystack.includes(clean);
+      });
+    }
+    function isWatchlistedEntity(name) {
+      const target = String(name || "").trim().toLowerCase();
+      return Boolean(target && state.watchlist.some(w => w.toLowerCase() === target));
+    }
+    function saveWatchlist(list) {
+      const seen = new Set();
+      state.watchlist = list.map(v => String(v || "").trim()).filter(v => {
+        const k = v.toLowerCase();
+        if (!v || seen.has(k)) return false;
+        seen.add(k);
+        return true;
+      });
+      writeJson(WATCHLIST_STORAGE_KEY, state.watchlist);
+      syncWorkspaceCounts();
+      renderWatchlistDialog();
+      if (state.data || state.archiveData) renderList();
+      if (state.articleId) renderArticle();
+    }
+    function toggleWatchlistTerm(term) {
+      const clean = String(term || "").trim();
+      if (!clean) return false;
+      const exists = isWatchlistedEntity(clean);
+      const next = exists
+        ? state.watchlist.filter(w => w.toLowerCase() !== clean.toLowerCase())
+        : state.watchlist.concat([clean]);
+      saveWatchlist(next);
+      showToast(exists ? `Removed "${clean}" from Watchlist` : `Following "${clean}" in Watchlist`);
+      return !exists;
+    }
+    function isSavedStory(storyOrKey) {
+      const key = typeof storyOrKey === "string" ? storyOrKey : storyKey(storyOrKey);
+      return state.savedMap.has(key);
+    }
+    function isReadStory(storyOrKey) {
+      const key = typeof storyOrKey === "string" ? storyOrKey : storyKey(storyOrKey);
+      return state.readSet.has(key);
+    }
+    function markStoryRead(key) {
+      if (!key) return;
+      state.readSet.delete(key);
+      state.readSet.add(key);
+      const arr = [...state.readSet];
+      if (arr.length > MAX_READ_IDS) state.readSet = new Set(arr.slice(arr.length - MAX_READ_IDS));
+      writeJson(READ_STORAGE_KEY, [...state.readSet]);
+      rowsFor(key).forEach(el => el.classList.add("is-read"));
+      updateMastCount();
+    }
+    function findStoryByKey(key) {
+      return state.order.find(s => storyKey(s) === key)
+        || state.stories.find(s => storyKey(s) === key)
+        || state.dailyStories.find(s => storyKey(s) === key)
+        || state.reportStories.find(s => storyKey(s) === key)
+        || state.savedMap.get(key)
+        || null;
+    }
+    function compactStorySnapshot(s) {
+      const key = storyKey(s);
+      const copy = Object.assign({}, s, { _savedKey: key, _savedAt: Date.now() });
+      if (copy.article_body && copy.article_body.length > 1800) {
+        copy.article_body = copy.article_body.slice(0, 1800) + "…";
+      }
+      return copy;
+    }
+    function persistSavedMap() {
+      const list = [...state.savedMap.values()].sort((a, b) => (b._savedAt || 0) - (a._savedAt || 0)).slice(0, MAX_SAVED_BRIEFS);
+      state.savedMap = new Map(list.map(it => [it._savedKey, it]));
+      writeJson(SAVED_STORAGE_KEY, list);
+      syncWorkspaceCounts();
+    }
+    function toggleSaveStory(key) {
+      if (!key) return;
+      if (state.savedMap.has(key)) {
+        state.savedMap.delete(key);
+        persistSavedMap();
+        showToast("Removed from Saved Briefs");
+      } else {
+        const story = findStoryByKey(key);
+        if (!story) return;
+        state.savedMap.set(key, compactStorySnapshot(story));
+        persistSavedMap();
+        showToast("Saved for offline reading");
+      }
+      updateSaveUi(key);
+      if (state.filter === "__saved__") renderList();
+    }
+    function updateSaveUi(key) {
+      const saved = isSavedStory(key);
+      document.querySelectorAll("[data-toggle-save]").forEach(el => {
+        if (el.dataset.toggleSave === key) {
+          el.classList.toggle("is-saved", saved);
+          el.textContent = saved ? "★ Saved" : "☆ Save";
+        }
+      });
+      const artSave = $("art-save");
+      if (artSave && state.articleId === key) {
+        artSave.classList.toggle("is-saved", saved);
+        artSave.setAttribute("aria-pressed", String(saved));
+        artSave.textContent = saved ? "★ Saved" : "☆ Save";
+      }
+      document.querySelectorAll("[data-story-save]").forEach(btn => {
+        if (state.articleId === key) {
+          btn.classList.toggle("is-saved", saved);
+          btn.textContent = saved ? "★ Saved Brief" : "☆ Save Brief";
+        }
+      });
+      const chipCnt = document.querySelector('[data-filter="__saved__"] span');
+      if (chipCnt) chipCnt.textContent = String(state.savedMap.size);
+    }
+    function syncWorkspaceCounts() {
+      if ($("drawer-wl-count")) $("drawer-wl-count").textContent = String(state.watchlist.length);
+      if ($("drawer-saved-count")) $("drawer-saved-count").textContent = String(state.savedMap.size);
+      const wlBtn = $("btn-watchlist");
+      if (wlBtn) {
+        const matched = (state.dailyStories || []).filter(s => storyMatchesWatchlist(s).length > 0).length;
+        wlBtn.textContent = matched > 0 ? `★ Watchlist (${matched})` : "★ Watchlist";
+      }
+    }
+    function renderWatchlistDialog() {
+      const activeBox = $("watchlist-active-chips");
+      const presetBox = $("watchlist-preset-chips");
+      if (!activeBox || !presetBox) return;
+      activeBox.innerHTML = state.watchlist.length
+        ? state.watchlist.map(term => `<button type="button" class="wl-chip active" data-wl-toggle="${escapeHtml(term)}">${escapeHtml(term)} <span aria-hidden="true">✕</span></button>`).join("")
+        : `<span class="exec-modal-note">No entities followed yet. Pick presets below or add any custom carrier/program above.</span>`;
+      presetBox.innerHTML = WATCHLIST_PRESETS.map(term => {
+        const on = isWatchlistedEntity(term);
+        return `<button type="button" class="wl-chip${on ? " active" : ""}" data-wl-toggle="${escapeHtml(term)}">${on ? "✓ " : "+ "}${escapeHtml(term)}</button>`;
+      }).join("");
+    }
+    function openWatchlistDialog() {
+      const dlg = $("watchlist-dialog");
+      if (!dlg) return;
+      renderWatchlistDialog();
+      if (typeof dlg.showModal === "function" && !dlg.open) dlg.showModal();
+      else dlg.setAttribute("open", "");
+    }
+    function closeWatchlistDialog() {
+      const dlg = $("watchlist-dialog");
+      if (!dlg) return;
+      if (typeof dlg.close === "function" && dlg.open) dlg.close();
+      else dlg.removeAttribute("open");
+    }
+    function cacheBriefingSnapshot(data) {
+      if (!data || !Array.isArray(data.stories)) return;
+      const slim = Object.assign({}, data, {
+        _cachedAt: Date.now(),
+        stories: data.stories.map(s => {
+          if (!s || !s.article_body || s.article_body.length <= 1200) return s;
+          return Object.assign({}, s, { article_body: s.article_body.slice(0, 1200) + "…" });
+        })
+      });
+      writeJson(CACHED_BRIEFING_KEY, slim);
+    }
+
     function tagsHtml(story, withRegion) {
       const badges = state.page === "archive" ? new Set() : badgeSet(story);
       const level = LEVEL_LABELS[story.level];
@@ -1045,8 +1634,11 @@
       const rm = story && story.rival_move;
       const rivalBadge = rm && rm.carrier ? `<span class="rival-badge" lang="${state.uiLang}">${escapeHtml(state.uiLang === "tr" ? `RAKİP HAMLESİ · ${rm.carrier}` : `RIVAL MOVE · ${rm.carrier}`)}</span>` : "";
       const archDate = (state.page === "archive" && story && story.archive_date) ? `<span class="archive-date-badge" lang="en">${escapeHtml(story.archive_date)}</span>` : "";
+      const wlMatches = storyMatchesWatchlist(story);
+      const wlBadge = wlMatches.length ? `<span lang="en" class="watchlist-badge">★ WATCHLIST · ${escapeHtml(wlMatches[0])}</span>` : "";
       return [
         archDate,
+        wlBadge,
         isUnverified(story) ? `<span lang="en">Source not checked</span>` : "",
         isFlash ? `<span lang="en" class="flash-alert-badge">FLASH ALERT</span>` : "",
         rivalBadge,
@@ -1072,7 +1664,7 @@
     async function loadBriefing(requestLatest = true) {
       const requestId = ++briefingRequestId;
       const keepsCurrent = requestLatest && state.data;
-      if (!keepsCurrent) $("content").innerHTML = `<div class="state">${LOADING_TEXT}</div>`;
+      if (!keepsCurrent) $("content").innerHTML = renderSkeletonBriefing();
       try {
         const cacheBuster = requestLatest ? `?view=${Date.now()}` : `?t=${Date.now()}`;
         const res = await fetch(`${BRIEFING_URL}${cacheBuster}`, {
@@ -1083,11 +1675,20 @@
         if (!(res.headers.get("content-type") || "").includes("application/json")) throw new Error("Invalid API response");
         const data = await res.json();
         if (requestId !== briefingRequestId) return;
+        state.offlineCached = false;
+        cacheBriefingSnapshot(data);
         render(data);
       } catch (err) {
         if (requestId !== briefingRequestId) return;
         console.error("Briefing load failed:", err);
         if (keepsCurrent) { showToast("Couldn't refresh — showing the last briefing."); return; }
+        const cached = readJson(CACHED_BRIEFING_KEY, null);
+        if (cached && Array.isArray(cached.stories)) {
+          state.offlineCached = true;
+          render(cached);
+          showToast("Offline mode — showing cached briefing.");
+          return;
+        }
         $("content").innerHTML = `<div class="state"><strong>The briefing couldn't be loaded.</strong>Please try again shortly.</div>`;
       }
     }
@@ -1125,7 +1726,8 @@
               : `${cal.upcoming_count || 0} upcoming earnings & traffic releases`)
           : t("nav_calendar");
       } else {
-        $("counts").textContent = `${stories.length} ${stories.length === 1 ? "story" : "stories"} · ${breakingCount} breaking`;
+        const readToday = stories.filter(s => isReadStory(s)).length;
+        $("counts").textContent = `${stories.length} ${stories.length === 1 ? "story" : "stories"} · ${breakingCount} breaking${readToday ? ` · ${readToday}/${stories.length} read` : ""}`;
       }
     }
 
@@ -1241,7 +1843,8 @@
       $("content").innerHTML = `<div class="state">${escapeHtml(isTr ? "Arşiv bültenleri taranıyor…" : "Scanning archived briefings…")}</div>`;
       try {
         const params = new URLSearchParams({ search: q, days: String(daysVal) });
-        const response = await fetch(`${BRIEFING_URL}?${params}`, { headers: { "Accept": "application/json" } });
+        const searchEndpoint = BRIEFING_URL + "?" + params.toString();
+        const response = await fetch(searchEndpoint, { headers: { "Accept": "application/json" } });
         if (requestId !== archiveRequestId || state.page !== "archive") return;
         if (!response.ok || !(response.headers.get("content-type") || "").includes("application/json")) throw new Error("Search failed");
         const data = await response.json();
@@ -1360,8 +1963,9 @@
 
       if (state.page === "archive") return;
 
+      syncWorkspaceCounts();
       const sections = new Set(dailyStories.map(sectionOf));
-      if (state.filter !== "All" && !sections.has(state.filter)) state.filter = "All";
+      if (state.filter !== "All" && state.filter !== "__watchlist__" && state.filter !== "__saved__" && !sections.has(state.filter)) state.filter = "All";
       const reportSources = new Set(reportStories.map(sourceName));
       if (state.reportFilter !== "All" && !reportSources.has(state.reportFilter)) state.reportFilter = "All";
 
@@ -1390,6 +1994,9 @@
       const minutes = state.updatedAt === null ? null : Math.max(0, Math.round((Date.now() - state.updatedAt) / 60000));
       $("updated").textContent = minutes === null ? "" : `Updated ${ageText(minutes)}`;
       const lines = [];
+      if (state.offlineCached) {
+        lines.push("Offline mode — showing your last synced briefing" + (state.updatedAt !== null ? ` from ${new Date(state.updatedAt).toUTCString().slice(5, 22)} UTC.` : "."));
+      }
       if (data.status === "stale") {
         lines.push("The latest update didn't complete. Showing the last successful briefing" + (state.updatedAt !== null ? ` from ${new Date(state.updatedAt).toUTCString().slice(5, 22)} UTC.` : "."));
       }
@@ -1421,15 +2028,18 @@
       let n = 0;
       const reportRow = (s) => {
         n++;
+        const sKey = storyKey(s);
+        const saved = isSavedStory(sKey);
+        const readCls = isReadStory(sKey) ? " is-read" : "";
         const count = sourceCount(s);
         const meta = [sourceName(s), count > 1 ? `${count} sources` : "", s.published_at || ""].filter(Boolean).map(escapeHtml).join(" · ");
         const body = isPending(s) ? `<p class="pending" lang="en">Analysis pending</p>` : (s.why_it_matters ? `<p lang="${langOf(s)}">${escapeHtml(s.why_it_matters)}</p>` : (s.lead ? `<p lang="${langOf(s)}">${escapeHtml(s.lead)}</p>` : ""));
         const dps = (Array.isArray(s.data_points) ? s.data_points : []).slice(0, 4).map(d => `<span class="report-dp-chip">${escapeHtml(d)}</span>`).join("");
         const img = s.image_url ? `<span class="row-thumb"><img src="${escapeHtml(s.image_url)}" alt="" loading="lazy" onerror="this.closest('.row-thumb').style.display='none'"></span>` : "";
-        return `<button class="row${s.image_url ? ' has-thumb' : ''}" type="button" data-open="${escapeHtml(storyKey(s))}">
+        return `<button class="row${s.image_url ? ' has-thumb' : ''}${readCls}" type="button" data-open="${escapeHtml(sKey)}">
           <span class="row-num">${String(n).padStart(2, "0")}</span>
           <span class="row-body">
-            <span class="kicker"><span class="report-badge-pill">STRATEGIC REPORT</span> · <strong>${escapeHtml(sourceName(s))}</strong></span>
+            <span class="kicker"><span class="report-badge-pill">STRATEGIC REPORT</span> · <strong>${escapeHtml(sourceName(s))}</strong><span class="save-inline${saved ? ' is-saved' : ''}" data-toggle-save="${escapeHtml(sKey)}">${saved ? "★ Saved" : "☆ Save"}</span></span>
             <h3 lang="${langOf(s)}">${escapeHtml(s.headline)}</h3>
             ${body}
             ${dps ? `<div class="report-dps-bar" lang="${langOf(s)}">${dps}</div>` : ""}
@@ -1500,6 +2110,8 @@
             <div class="exec-digest-sub" lang="${state.uiLang}" style="margin-top:3px">${escapeHtml(sub)}</div>
           </div>
           <div class="exec-share-row">
+            ${canSpeak() ? `<button type="button" class="exec-share-btn" data-exec-listen="1">🎧 Listen</button>` : ""}
+            <button type="button" class="exec-share-btn" data-exec-print="1">🖨️ Print / PDF</button>
             <button type="button" class="exec-share-btn" data-exec-share="whatsapp">💬 WhatsApp</button>
             <button type="button" class="exec-share-btn" data-exec-share="email">✉️ ${escapeHtml(isTr ? "E-posta" : "Email")}</button>
             <button type="button" class="exec-share-btn" data-exec-share="copy">📋 ${escapeHtml(isTr ? "Özeti Kopyala" : "Copy Digest")}</button>
@@ -1790,8 +2402,8 @@
         const sevClass = p.severity === "CRITICAL" ? "sev-critical" : (p.severity === "HIGH" ? "sev-high" : "sev-watch");
         const pillBg = p.severity === "CRITICAL" ? "#DC2626" : (p.severity === "HIGH" ? "#EA580C" : "#16A34A");
 
-        const affectedBadges = (p.affected_carriers || []).map(c => `<span class="fleet-tag"><strong>${escapeHtml(c)}</strong></span>`).join("");
-        const modelBadges = (p.aircraft_models || []).map(m => `<span class="fleet-tag">${escapeHtml(m)}</span>`).join("");
+        const affectedBadges = (p.affected_carriers || []).map(c => `<button type="button" class="fleet-tag" data-entity-dossier="${escapeHtml(c)}"><strong>🔎 ${escapeHtml(c)}</strong></button>`).join("");
+        const modelBadges = (p.aircraft_models || []).map(m => `<button type="button" class="fleet-tag" data-entity-dossier="${escapeHtml(m)}">${escapeHtml(m)}</button>`).join("");
 
         const pCategory = isTr ? (p.category_tr || p.category_en) : (p.category_en || p.category_tr);
         const pTitle = isTr ? (p.title_tr || p.title_en) : (p.title_en || p.title_tr);
@@ -1913,7 +2525,7 @@
           </div>
 
           <div class="calendar-meta-row">
-            <span class="calendar-pill-entity">${escapeHtml(e.entity)}</span>
+            <button type="button" class="calendar-pill-entity entity-inline-btn" data-entity-dossier="${escapeHtml(e.entity)}">🔎 ${escapeHtml(e.entity)}</button>
             <span class="calendar-pill-ticker">${escapeHtml(e.ticker)}</span>
             <span class="calendar-pill-period">${escapeHtml(ePeriod)}</span>
             <span class="calendar-pill-date">📅 ${escapeHtml(e.date)}</span>
@@ -1957,6 +2569,8 @@
       const counts = {};
       stories.forEach(s => { const k = sectionOf(s); counts[k] = (counts[k] || 0) + 1; });
       const sectionNames = Object.keys(counts).sort((a, b) => sectionRank(a) - sectionRank(b));
+      const watchlistItems = stories.filter(s => storyMatchesWatchlist(s).length > 0);
+      const savedItems = [...state.savedMap.values()].sort((a, b) => (b._savedAt || 0) - (a._savedAt || 0));
 
       // "All" opens with a region-independent Critical & Important block (a short list of the top stories), then every story
       // grouped by region. A region filter shows only that region's group, at every level. The reading order (prev/next)
@@ -1965,18 +2579,28 @@
       const block = showBlock ? stories.filter(isTopLevel) : [];
       const lead = block.find(s => s.image_url) || block[0] || null;
       const blockRest = lead ? block.filter(s => storyKey(s) !== storyKey(lead)) : block.slice(1);
-      const groups = (showBlock ? sectionNames : [filter]).map(name => ({ name, items: stories.filter(s => sectionOf(s) === name) })).filter(g => g.items.length);
+      let groups = [];
+      if (filter === "__watchlist__") {
+        groups = watchlistItems.length ? [{ name: `My Watchlist · ${watchlistItems.length}`, items: watchlistItems }] : [];
+      } else if (filter === "__saved__") {
+        groups = savedItems.length ? [{ name: `Saved Briefs · ${savedItems.length}`, items: savedItems }] : [];
+      } else {
+        groups = (showBlock ? sectionNames : [filter]).map(name => ({ name, items: stories.filter(s => sectionOf(s) === name) })).filter(g => g.items.length);
+      }
       state.order = [].concat(...groups.map(g => g.items));
 
       let n = 0;
       const compactRow = (s) => {
+        const sKey = storyKey(s);
+        const saved = isSavedStory(sKey);
+        const readCls = isReadStory(sKey) ? " is-read" : "";
         const count = sourceCount(s);
         const meta = [sourceName(s), count > 1 ? `${count} sources` : ""].filter(Boolean).map(escapeHtml).join(" · ");
         const img = s.image_url ? `<span class="row-thumb"><img src="${escapeHtml(s.image_url)}" alt="" loading="lazy" onerror="this.closest('.row-thumb').style.display='none'"></span>` : "";
-        return `<button class="row compact${s.image_url ? ' has-thumb' : ''}" type="button" data-open="${escapeHtml(storyKey(s))}">
+        return `<button class="row compact${s.image_url ? ' has-thumb' : ''}${readCls}" type="button" data-open="${escapeHtml(sKey)}">
           <span class="row-num" aria-hidden="true">•</span>
           <span class="row-body">
-            <span class="kicker">${tagsHtml(s, true)}</span>
+            <span class="kicker">${tagsHtml(s, true)}<span class="save-inline${saved ? ' is-saved' : ''}" data-toggle-save="${escapeHtml(sKey)}">${saved ? "★ Saved" : "☆ Save"}</span></span>
             <h3 lang="${langOf(s)}">${escapeHtml(s.headline)}</h3>
             <span class="src" lang="en">${meta}</span>
           </span>
@@ -1985,6 +2609,9 @@
       };
       const row = (s, withRegion) => {
         n++;
+        const sKey = storyKey(s);
+        const saved = isSavedStory(sKey);
+        const readCls = isReadStory(sKey) ? " is-read" : "";
         const tags = tagsHtml(s, withRegion);
         const count = sourceCount(s);
         const meta = [sourceName(s), count > 1 ? `${count} sources` : "", s.published_at || ""].filter(Boolean).map(escapeHtml).join(" · ");
@@ -1995,10 +2622,10 @@
         const rowKpis = (Array.isArray(s.data_points) ? s.data_points : []).slice(0, 3)
           .map(d => `<span>${escapeHtml(d)}</span>`).join("");
         const img = s.image_url ? `<span class="row-thumb"><img src="${escapeHtml(s.image_url)}" alt="" loading="lazy" onerror="this.closest('.row-thumb').style.display='none'"></span>` : "";
-        return `<button class="row${s.image_url ? ' has-thumb' : ''}" type="button" data-open="${escapeHtml(storyKey(s))}">
+        return `<button class="row${s.image_url ? ' has-thumb' : ''}${readCls}" type="button" data-open="${escapeHtml(sKey)}">
           <span class="row-num">${String(n).padStart(2, "0")}</span>
           <span class="row-body">
-            ${tags ? `<span class="kicker">${tags}</span>` : ""}
+            <span class="kicker">${tags}<span class="save-inline${saved ? ' is-saved' : ''}" data-toggle-save="${escapeHtml(sKey)}">${saved ? "★ Saved" : "☆ Save"}</span></span>
             <h3 lang="${langOf(s)}">${escapeHtml(s.headline)}</h3>
             ${body}
             ${rowKpis ? `<span class="row-dps" lang="en">${rowKpis}</span>` : ""}
@@ -2019,14 +2646,17 @@
       }
       if (block.length) html += `<section class="group"><div lang="en" class="group-head eyebrow">Critical &amp; Important · ${block.length}</div></section>`;
       if (lead) {
+        const lKey = storyKey(lead);
+        const lSaved = isSavedStory(lKey);
+        const lRead = isReadStory(lKey) ? " is-read" : "";
         const count = sourceCount(lead);
         const leadImg = lead.image_url ? `<div class="lead-media"><img src="${escapeHtml(lead.image_url)}" alt="" loading="lazy" onerror="this.closest('.lead-media').style.display='none'"></div>` : "";
         const leadSummary = lead.why_it_matters || lead.lead || "";
         const leadKpis = (Array.isArray(lead.data_points) ? lead.data_points : []).slice(0, 3)
           .map(d => `<span>${escapeHtml(d)}</span>`).join("");
-        html += `<article class="lead-story" role="button" tabindex="0" data-open="${escapeHtml(storyKey(lead))}">
+        html += `<article class="lead-story${lRead}" role="button" tabindex="0" data-open="${escapeHtml(lKey)}">
           ${leadImg}
-          <div class="kicker">${tagsHtml(lead, true)}</div>
+          <div class="kicker">${tagsHtml(lead, true)}<span class="save-inline${lSaved ? ' is-saved' : ''}" data-toggle-save="${escapeHtml(lKey)}">${lSaved ? "★ Saved" : "☆ Save"}</span></div>
           <h2 lang="${langOf(lead)}">${escapeHtml(lead.headline)}</h2>
           ${isPending(lead) ? `<p class="why" lang="en">Analysis pending</p>` : (leadSummary ? `<p class="why" lang="${langOf(lead)}">${escapeHtml(leadSummary)}</p>` : "")}
           ${leadKpis ? `<div class="row-dps" lang="en">${leadKpis}</div>` : ""}
@@ -2034,12 +2664,26 @@
         </article>`;
       }
       if (blockRest.length) html += `<section class="group">${blockRest.map(compactRow).join("")}</section>`;
-      if (stories.length) html += `<nav class="filters" aria-label="Filter by region"><div class="filters-inner">
-        ${[["All", stories.length]].concat(sectionNames.map(name => [name, counts[name]])).map(([name, c]) =>
-          `<button class="chip" type="button" data-filter="${escapeHtml(name)}" aria-pressed="${name === filter}">${escapeHtml(name)}<span>${c}</span></button>`).join("")}
-      </div></nav>`;
+      if (stories.length) {
+        const deskChips = state.page === "briefing"
+          ? `<button class="chip chip-accent" type="button" data-filter="__watchlist__" aria-pressed="${filter === '__watchlist__'}">★ Watchlist<span>${watchlistItems.length}</span></button>`
+            + `<button class="chip chip-accent" type="button" data-filter="__saved__" aria-pressed="${filter === '__saved__'}">🔖 Saved<span>${savedItems.length}</span></button>`
+            + `<button class="chip chip-manage" type="button" data-open-watchlist="1">⚙ Edit Watchlist</button>`
+          : "";
+        html += `<nav class="filters" aria-label="Filter by region"><div class="filters-inner">
+          <button class="chip" type="button" data-filter="All" aria-pressed="${filter === 'All'}">All<span>${stories.length}</span></button>
+          ${deskChips}
+          ${sectionNames.map(name => `<button class="chip" type="button" data-filter="${escapeHtml(name)}" aria-pressed="${name === filter}">${escapeHtml(name)}<span>${counts[name]}</span></button>`).join("")}
+        </div></nav>`;
+      }
+      if (filter === "__watchlist__" && !groups.length) {
+        html += `<div class="state"><strong>No Watchlist matches in today's briefing yet.</strong>Following: ${escapeHtml(state.watchlist.join(", ") || "None")}. <button type="button" class="chip chip-manage" style="margin-top:10px" data-open-watchlist="1">⚙ Edit Watchlist</button></div>`;
+      } else if (filter === "__saved__" && !groups.length) {
+        html += `<div class="state"><strong>No saved briefs yet.</strong>Tap <strong>☆ Save</strong> on any story or strategic report to bookmark it for offline reading.</div>`;
+      }
       groups.forEach(g => {
-        html += `<section class="group"><div lang="en" class="group-head eyebrow">${escapeHtml(g.name)}</div>${g.items.map(s => row(s, false)).join("")}</section>`;
+        const showRegionInRow = filter === "__watchlist__" || filter === "__saved__";
+        html += `<section class="group"><div lang="en" class="group-head eyebrow">${escapeHtml(g.name)}</div>${g.items.map(s => row(s, showRegionInRow)).join("")}</section>`;
       });
       html += `<div class="end">— End of briefing —</div>`;
       $("content").innerHTML = html;
@@ -2091,11 +2735,32 @@
       $("mkt-table").innerHTML = items.map(it => {
         const age = Number(it.age_days) || 0;
         const asOf = it.as_of ? `${it.as_of}${it.carried_forward && age > 0 ? ` · ${age} d old` : ""}${it.is_stale ? " · " + (state.uiLang === "tr" ? "Eski veri" : "Stale") : ""}` : "—";
+        const chgPeriod = (field) => {
+          const raw = it.changes && it.changes[field];
+          if (raw == null || raw === "") return NaN;
+          const num = Number(raw);
+          return it.series_id === "fx_usd_eur" ? -num : num;
+        };
+        const wk = chgPeriod("weekly_pct"), mo = chgPeriod("monthly_pct");
+        const isEur = it.series_id === "fx_usd_eur";
+        const low52 = isEur ? (Number(it.high_52_weeks) > 0 ? 1 / Number(it.high_52_weeks) : NaN) : Number(it.low_52_weeks);
+        const high52 = isEur ? (Number(it.low_52_weeks) > 0 ? 1 / Number(it.low_52_weeks) : NaN) : Number(it.high_52_weeks);
+        const rawPos = Number(it.position_52_weeks_pct);
+        const pos52 = Number.isFinite(rawPos) ? Math.min(100, Math.max(0, isEur ? 100 - rawPos : rawPos)) : NaN;
+        const has52 = Number.isFinite(low52) && Number.isFinite(high52) && Number.isFinite(pos52);
+        const digits52 = it.series_id === "fx_usd_eur" ? 3 : 2;
+        const rangeHtml = has52
+          ? `<span class="mkt-range" title="52-Week Range"><span>52W ${fmtNumber(low52, digits52)}</span><span class="mkt-range-track"><span class="mkt-range-fill" style="width:${pos52.toFixed(1)}%"></span><span class="mkt-range-dot" style="left:${pos52.toFixed(1)}%"></span></span><span>${fmtNumber(high52, digits52)}</span></span>`
+          : "";
+        const periodsHtml = (Number.isFinite(wk) || Number.isFinite(mo))
+          ? `<span class="mkt-periods">${Number.isFinite(wk) ? `<span class="mkt-period-pill">7D <strong class="${cls(wk)}">${fmtChange(wk)}</strong></span>` : ""}${Number.isFinite(mo) ? `<span class="mkt-period-pill">30D <strong class="${cls(mo)}">${fmtChange(mo)}</strong></span>` : ""}</span>`
+          : "";
         return `<div class="mkt-line">
           <span class="mkt-name">${escapeHtml(label(it)[1])}<small>${escapeHtml(asOf)}</small></span>
           ${sparkline(dispSpark(it))}
           <span class="mkt-val">${fmtNumber(dispVal(it), 3)} <small>${escapeHtml(dispUnit(it))}</small></span>
           <span class="mkt-chg ${cls(chg(it))}">${fmtChange(chg(it))}</span>
+          ${(rangeHtml || periodsHtml) ? `<div class="mkt-sub">${rangeHtml}${periodsHtml}</div>` : ""}
         </div>`;
       }).join("")
         + (missing.length ? `<p class="mkt-note">Unavailable right now: ${escapeHtml(missing.join(", "))}.</p>` : "")
@@ -2123,14 +2788,27 @@
       return `<svg class="spark" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="#1B1A17" stroke-width="1.3" vector-effect="non-scaling-stroke" points="${pts}"/></svg>`;
     }
 
+    function updateReadingProgress() {
+      const scroller = $("art-scroll"), bar = $("art-progress-bar");
+      if (!scroller || !bar) return;
+      const maxScroll = scroller.scrollHeight - scroller.clientHeight;
+      const pct = maxScroll <= 8 ? 100 : Math.min(100, Math.max(0, (scroller.scrollTop / maxScroll) * 100));
+      bar.style.width = `${pct.toFixed(1)}%`;
+    }
     function openArticle(key, push = true) {
       if (!state.articleId) rememberTrigger(key);
       state.articleId = key;
+      markStoryRead(key);
       renderArticle();
       $("article").classList.add("open");
       $("article").setAttribute("aria-hidden", "false");
-      $("wrap").inert = true;                       // keyboard and screen-reader focus stay inside the open story
+      if (!isSplitViewport()) {
+        $("wrap").inert = true;                     // keyboard and screen-reader focus stay inside the open story
+      } else {
+        $("wrap").inert = false;
+      }
       document.body.classList.add("article-open");
+      syncActiveStoryHighlight();
       if (push) history.pushState({ article: key }, "", "#" + encodeURIComponent(key));
       focusArticleHeading();
     }
@@ -2147,6 +2825,7 @@
       $("article").setAttribute("aria-hidden", "true");
       $("wrap").inert = false;
       document.body.classList.remove("article-open");
+      syncActiveStoryHighlight();
       returnFocus(key);
       if (!fromPop && history.state && history.state.article) history.back();
       setTimeout(checkForNewVersion, 0);
@@ -2181,20 +2860,32 @@
       $("art-pos").textContent = `${i + 1} of ${state.order.length}`;
       $("art-prev").disabled = i === 0;
       $("art-next").disabled = !next;
+      const artSave = $("art-save");
+      if (artSave) {
+        const saved = isSavedStory(state.articleId);
+        artSave.classList.toggle("is-saved", saved);
+        artSave.setAttribute("aria-pressed", String(saved));
+        artSave.textContent = saved ? "★ Saved" : "☆ Save";
+      }
 
       if (isStrategicReport(s)) {
         const kpiItems = (s.data_points || []).slice(0, 6).map(d =>
           `<div class="report-kpi-card"><span class="report-kpi-val">${escapeHtml(d)}</span><span class="report-kpi-label">Projection / Stat</span></div>`
         ).join("");
         const analysisItems = (s.detailed_analysis || []).map(b => `<li>${escapeHtml(b)}</li>`).join("");
-        const exposure = (Array.isArray(s.market_exposure) ? s.market_exposure : []).map(e =>
-          `<div class="exp"><div class="exp-head"><span>${escapeHtml(e.carrier || "Stakeholder")}</span><span lang="en" class="${tone(e.impact)}">${escapeHtml(e.impact || "Neutral")}</span></div>${e.details ? `<p lang="${lang}">${escapeHtml(e.details)}</p>` : ""}</div>`).join("");
+        const exposure = (Array.isArray(s.market_exposure) ? s.market_exposure : []).map(e => {
+          const cName = e.carrier || "Stakeholder";
+          const cNode = cName !== "Stakeholder" ? `<button type="button" class="entity-inline-btn" data-entity-dossier="${escapeHtml(cName)}">${escapeHtml(cName)} ↗</button>` : `<span>Stakeholder</span>`;
+          return `<div class="exp"><div class="exp-head">${cNode}<span lang="en" class="${tone(e.impact)}">${escapeHtml(e.impact || "Neutral")}</span></div>${e.details ? `<p lang="${lang}">${escapeHtml(e.details)}</p>` : ""}</div>`;
+        }).join("");
 
         const artImg = s.image_url ? `<div class="art-media"><img src="${escapeHtml(s.image_url)}" alt="" loading="lazy" onerror="this.closest('.art-media').style.display='none'"><span class="art-media-caption">${escapeHtml(sourceName(s))}</span></div>` : "";
         $("art-body").innerHTML = `
+          <div class="art-print-head"><span>The Aviation Briefing · Strategic Report Tear-Sheet</span><span>${escapeHtml((state.data && state.data.date_str) || "")}</span></div>
           <div class="kicker"><span class="report-badge-pill">STRATEGIC REPORT</span> · <strong>${escapeHtml(sourceName(s))}</strong>${s.published_at ? ` · ${escapeHtml(s.published_at)}` : ""}</div>
           <h1 tabindex="-1" lang="${lang}">${escapeHtml(s.headline)}</h1>
           <div class="art-src" lang="en">Flagship Outlook &amp; Benchmark Publication · ${escapeHtml(sourceName(s))}${src.official ? " · Official Report" : ""}${count > 1 ? ` · ${count} sources` : ""}</div>
+          ${renderEntityTagsBar(s)}
           ${artImg}
           ${isPending(s) ? `<p class="art-pending" lang="en">Analysis pending — the executive summary appears after the next update.</p>` : ""}
           ${s.why_it_matters ? `<div class="report-why"><span lang="en" class="eyebrow">Executive Summary</span><p lang="${lang}">${escapeHtml(s.why_it_matters)}</p></div>` : ""}
@@ -2210,8 +2901,11 @@
         const analysisList = Array.isArray(s.detailed_analysis) ? s.detailed_analysis.filter(Boolean) : [];
         const analysis = analysisList.map(b => `<li>${escapeHtml(b)}</li>`).join("");
         const hasAnalysis = analysisList.length > 0;
-        const exposure = (Array.isArray(s.market_exposure) ? s.market_exposure : []).map(e =>
-          `<div class="exp"><div class="exp-head"><span>${escapeHtml(e.carrier || "Stakeholder")}</span><span lang="en" class="${tone(e.impact)}">${escapeHtml(e.impact || "Neutral")}</span></div>${e.details ? `<p lang="${lang}">${escapeHtml(e.details)}</p>` : ""}</div>`).join("");
+        const exposure = (Array.isArray(s.market_exposure) ? s.market_exposure : []).map(e => {
+          const cName = e.carrier || "Stakeholder";
+          const cNode = cName !== "Stakeholder" ? `<button type="button" class="entity-inline-btn" data-entity-dossier="${escapeHtml(cName)}">${escapeHtml(cName)} ↗</button>` : `<span>Stakeholder</span>`;
+          return `<div class="exp"><div class="exp-head">${cNode}<span lang="en" class="${tone(e.impact)}">${escapeHtml(e.impact || "Neutral")}</span></div>${e.details ? `<p lang="${lang}">${escapeHtml(e.details)}</p>` : ""}</div>`;
+        }).join("");
 
         const artImg = s.image_url ? `<div class="art-media"><img src="${escapeHtml(s.image_url)}" alt="" loading="lazy" onerror="this.closest('.art-media').style.display='none'"><span class="art-media-caption">${escapeHtml(sourceName(s))}</span></div>` : "";
 
@@ -2242,11 +2936,13 @@
           : "";
 
         $("art-body").innerHTML = `
+          <div class="art-print-head"><span>The Aviation Briefing · Executive Story Tear-Sheet</span><span>${escapeHtml((state.data && state.data.date_str) || state.archiveDate || "")}</span></div>
           <div class="kicker">${tagsHtml(s, true)}</div>
           <h1 tabindex="-1" lang="${lang}">${escapeHtml(s.headline)}</h1>
           <div class="art-src" lang="en">${escapeHtml(sourceName(s))} · ${type}${src.official ? " · Official" : ""}${count > 1 ? ` · ${count} sources` : ""}${s.published_at ? " · " + escapeHtml(s.published_at) : ""}</div>
+          ${renderEntityTagsBar(s)}
           ${artImg}
-          ${s.rival_move && s.rival_move.carrier ? `<div class="rival-corridor-box" lang="en"><strong>Competitor &amp; Hub Watch:</strong> ${escapeHtml(s.rival_move.carrier)} — ${escapeHtml(s.rival_move.corridor_en || s.rival_move.corridor || "")}</div>` : ""}
+          ${s.rival_move && s.rival_move.carrier ? `<div class="rival-corridor-box" lang="en"><strong>Competitor &amp; Hub Watch:</strong> <button type="button" class="entity-inline-btn" data-entity-dossier="${escapeHtml(s.rival_move.carrier)}">${escapeHtml(s.rival_move.carrier)} ↗</button> — ${escapeHtml(s.rival_move.corridor_en || s.rival_move.corridor || "")}</div>` : ""}
           ${s.is_flash_alert ? `<div class="flash-alert-banner" lang="en"><strong>Sector Radar (Flash Signal):</strong> Rapid development from verified aviation industry sources.</div>` : ""}
           ${s.basis === "headline_only" ? `<p class="art-src" lang="en">Based on the publisher's headline and short summary only; no figures beyond the source's own.</p>` : ""}
           ${isUnverified(s) ? `<p class="art-src" lang="en">This collected headline has not been independently checked. No verified publisher link or analysis is available; please check the named publisher yourself.</p>` : ""}
@@ -2262,12 +2958,15 @@
           ${next ? `<button class="next" type="button" data-open="${escapeHtml(storyKey(next))}" data-replace="1"><span lang="en" class="eyebrow" style="color:var(--muted)">Next story ↓</span><span lang="${langOf(next)}">${escapeHtml(next.headline)}</span></button>` : ""}`;
       }
       $("art-scroll").scrollTop = 0;
+      updateReadingProgress();
+      syncActiveStoryHighlight();
     }
     function stepArticle(delta, moveFocus = false) {
       const i = state.order.findIndex(s => storyKey(s) === state.articleId);
       const target = state.order[i + delta];
       if (!target) return;
       state.articleId = storyKey(target);
+      markStoryRead(state.articleId);
       history.replaceState({ article: state.articleId }, "", "#" + encodeURIComponent(state.articleId));
       renderArticle();
       if (moveFocus) focusArticleHeading();
@@ -2290,13 +2989,134 @@
 
     function renderStoryShareBar(s) {
       const isTr = state.uiLang === "tr";
+      const saved = isSavedStory(s);
       return `<div class="art-share-bar" lang="${state.uiLang}">
-        <span class="art-share-lbl">${escapeHtml(isTr ? "Yönetici Özeti Paylaş:" : "Share Executive Note:")}</span>
+        <span class="art-share-lbl">${escapeHtml(isTr ? "Yönetici Özeti Paylaş:" : "Executive Actions:")}</span>
+        <button type="button" class="art-share-btn secondary${saved ? ' is-saved' : ''}" data-story-save="1">${saved ? "★ Saved Brief" : "☆ Save Brief"}</button>
+        ${canSpeak() ? `<button type="button" class="art-share-btn secondary" data-story-listen="1">🎧 Listen</button>` : ""}
+        <button type="button" class="art-share-btn secondary" data-story-print="1">🖨️ Print / PDF</button>
         <button type="button" class="art-share-btn" data-story-share="native">📤 ${escapeHtml(isTr ? "Paylaş" : "Share")}</button>
         <button type="button" class="art-share-btn secondary" data-story-share="whatsapp">💬 WhatsApp</button>
         <button type="button" class="art-share-btn secondary" data-story-share="email">✉️ ${escapeHtml(isTr ? "E-posta" : "Email")}</button>
         <button type="button" class="art-share-btn secondary" data-story-share="copy">📋 ${escapeHtml(isTr ? "Kopyala" : "Copy")}</button>
       </div>`;
+    }
+
+    const AUDIO_RATES = [1.0, 1.25, 1.5];
+    const audioState = { queue: [], index: 0, rateIdx: 0, paused: false, active: false, token: 0 };
+    function canSpeak() {
+      return typeof window !== "undefined" && "speechSynthesis" in window && typeof window.SpeechSynthesisUtterance === "function";
+    }
+    function pickEnglishVoice() {
+      if (!canSpeak()) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      return voices.find(v => /^en(-|_)(GB|US)/i.test(v.lang) && /natural|premium|enhanced|google|daniel|samantha/i.test(v.name))
+        || voices.find(v => /^en/i.test(v.lang))
+        || null;
+    }
+    function updateAudioUi() {
+      const bar = $("audio-bar");
+      if (!bar) return;
+      bar.hidden = !audioState.active;
+      if (!audioState.active) return;
+      const item = audioState.queue[audioState.index] || {};
+      if ($("audio-kicker")) $("audio-kicker").textContent = `🎧 Audio Briefing · ${audioState.index + 1}/${audioState.queue.length}`;
+      if ($("audio-title")) $("audio-title").textContent = item.title || "Playing briefing…";
+      if ($("audio-play")) $("audio-play").textContent = audioState.paused ? "▶" : "⏸";
+      if ($("audio-prev")) $("audio-prev").disabled = audioState.index <= 0;
+      if ($("audio-next")) $("audio-next").disabled = audioState.index >= audioState.queue.length - 1;
+      if ($("audio-rate")) $("audio-rate").textContent = `${AUDIO_RATES[audioState.rateIdx].toFixed(audioState.rateIdx === 1 ? 2 : 1)}x`;
+    }
+    function speakCurrentTrack() {
+      if (!canSpeak() || !audioState.active) return;
+      const item = audioState.queue[audioState.index];
+      if (!item) { stopAudioPlayer(); return; }
+      const myToken = ++audioState.token;
+      window.speechSynthesis.cancel();
+      audioState.paused = false;
+      updateAudioUi();
+      const utter = new SpeechSynthesisUtterance(item.speech);
+      utter.lang = "en-US";
+      const voice = pickEnglishVoice();
+      if (voice) utter.voice = voice;
+      utter.rate = AUDIO_RATES[audioState.rateIdx] || 1.0;
+      utter.onend = () => {
+        if (myToken !== audioState.token || !audioState.active) return;
+        if (audioState.index < audioState.queue.length - 1) {
+          audioState.index += 1;
+          speakCurrentTrack();
+        } else {
+          stopAudioPlayer();
+        }
+      };
+      utter.onerror = () => {
+        if (myToken !== audioState.token) return;
+        stopAudioPlayer();
+      };
+      window.speechSynthesis.speak(utter);
+    }
+    function startBriefingAudio() {
+      if (!canSpeak()) { showToast("Audio playback is not supported in this browser."); return; }
+      const data = state.data;
+      if (!data) return;
+      const queue = [];
+      const digest = data.executive_digest;
+      if (digest && Array.isArray(digest.items) && digest.items.length) {
+        const summarySpeech = digest.items.map((it, i) => `Point ${i + 1}, ${it.label_en || "Update"}: ${it.summary || it.headline}.`).join(" ");
+        queue.push({ title: "Today in 30 Seconds · Executive Digest", speech: `The Aviation Briefing for ${data.date_str || "today"}. Today in 30 seconds. ${summarySpeech}` });
+      }
+      const topStories = (state.order.length ? state.order : state.dailyStories).slice(0, 6);
+      topStories.forEach((s, idx) => {
+        const body = [s.headline, s.why_it_matters || s.lead || "", s.strategic_impact || ""].filter(Boolean).join(". ");
+        queue.push({ title: `${s.headline}`, speech: `Story ${idx + 1}. ${body}` });
+      });
+      if (!queue.length) { showToast("No stories available to read."); return; }
+      audioState.queue = queue;
+      audioState.index = 0;
+      audioState.active = true;
+      speakCurrentTrack();
+    }
+    function startStoryAudio(s) {
+      if (!canSpeak() || !s) return;
+      const bullets = Array.isArray(s.detailed_analysis) ? s.detailed_analysis.join(" ") : "";
+      const text = [s.headline, s.why_it_matters || "", s.lead || "", bullets, s.strategic_impact || ""].filter(Boolean).join(". ");
+      audioState.queue = [{ title: s.headline || "Executive Story", speech: text }];
+      audioState.index = 0;
+      audioState.active = true;
+      speakCurrentTrack();
+    }
+    function toggleAudioPause() {
+      if (!canSpeak() || !audioState.active) return;
+      if (audioState.paused) {
+        window.speechSynthesis.resume();
+        audioState.paused = false;
+      } else {
+        window.speechSynthesis.pause();
+        audioState.paused = true;
+      }
+      updateAudioUi();
+    }
+    function stepAudioTrack(delta) {
+      if (!audioState.active) return;
+      const nextIdx = audioState.index + delta;
+      if (nextIdx < 0 || nextIdx >= audioState.queue.length) return;
+      audioState.index = nextIdx;
+      speakCurrentTrack();
+    }
+    function cycleAudioSpeed() {
+      audioState.rateIdx = (audioState.rateIdx + 1) % AUDIO_RATES.length;
+      if (audioState.active) speakCurrentTrack();
+      else updateAudioUi();
+    }
+    function stopAudioPlayer() {
+      audioState.token += 1;
+      audioState.active = false;
+      audioState.paused = false;
+      if (canSpeak()) window.speechSynthesis.cancel();
+      updateAudioUi();
+    }
+    function triggerExecutivePrint() {
+      window.print();
     }
 
     function formatStoryExecText(s) {
@@ -2411,6 +3231,8 @@
         const res = await fetch(`${BRIEFING_URL}?t=${Date.now()}`, { cache: "no-store", headers: { "Accept": "application/json" } });
         if (!res.ok || !(res.headers.get("content-type") || "").includes("application/json")) return;
         const data = await res.json();
+        state.offlineCached = false;
+        cacheBriefingSnapshot(data);
         applyPolled(data);
       } catch (err) {
         console.error("Background refresh failed:", err);
@@ -2446,7 +3268,101 @@
         if (Date.now() - state.lastPoll > MIN_POLL_GAP_MS) pollBriefing();
       });
       checkForNewVersion();
+      applyTheme(state.themeMode);
+      if (window.matchMedia) {
+        const mqDark = window.matchMedia("(prefers-color-scheme: dark)");
+        const onScheme = () => { if (state.themeMode === "auto") applyTheme("auto"); };
+        if (mqDark.addEventListener) mqDark.addEventListener("change", onScheme);
+        const mqSplit = window.matchMedia("(min-width: 1120px)");
+        const onSplit = () => { if (state.articleId) $("wrap").inert = !mqSplit.matches; };
+        if (mqSplit.addEventListener) mqSplit.addEventListener("change", onSplit);
+      }
+      if ($("btn-theme")) $("btn-theme").addEventListener("click", cycleTheme);
+      if ($("drawer-theme-btn")) $("drawer-theme-btn").addEventListener("click", cycleTheme);
+      let touchStartX = 0, touchStartY = 0, touchValid = false;
+      if ($("article")) {
+        $("article").addEventListener("touchstart", (e) => {
+          if (!state.articleId || e.touches.length !== 1) { touchValid = false; return; }
+          const t0 = e.touches[0];
+          const inScroller = e.target.closest(".art-share-bar, .datapoints-chips, pre, table");
+          touchStartX = t0.clientX;
+          touchStartY = t0.clientY;
+          touchValid = !inScroller || touchStartX <= 40;
+        }, { passive: true });
+        $("article").addEventListener("touchend", (e) => {
+          if (!touchValid || !state.articleId || !e.changedTouches.length) return;
+          touchValid = false;
+          const dx = e.changedTouches[0].clientX - touchStartX;
+          const dy = e.changedTouches[0].clientY - touchStartY;
+          if (dx > 78 && Math.abs(dy) < 56) closeArticle();
+        }, { passive: true });
+      }
+      syncWorkspaceCounts();
       $("btn-share").addEventListener("click", shareBriefing);
+      if ($("btn-watchlist")) $("btn-watchlist").addEventListener("click", openWatchlistDialog);
+      if ($("drawer-watchlist-btn")) {
+        $("drawer-watchlist-btn").addEventListener("click", () => { closeDrawer(); openWatchlistDialog(); });
+      }
+      if ($("drawer-saved-btn")) {
+        $("drawer-saved-btn").addEventListener("click", () => {
+          closeDrawer();
+          state.filter = "__saved__";
+          if (state.page !== "briefing") setPage("briefing");
+          else renderList();
+        });
+      }
+      const wlDialog = $("watchlist-dialog");
+      if (wlDialog) {
+        if ($("watchlist-close")) $("watchlist-close").addEventListener("click", closeWatchlistDialog);
+        if ($("watchlist-done")) $("watchlist-done").addEventListener("click", closeWatchlistDialog);
+        if ($("watchlist-reset")) {
+          $("watchlist-reset").addEventListener("click", () => {
+            saveWatchlist(DEFAULT_WATCHLIST.slice());
+            showToast("Watchlist reset to defaults");
+          });
+        }
+        if ($("watchlist-form")) {
+          $("watchlist-form").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const inp = $("watchlist-input");
+            const val = inp ? inp.value.trim() : "";
+            if (!val) return;
+            if (!isWatchlistedEntity(val)) toggleWatchlistTerm(val);
+            inp.value = "";
+          });
+        }
+        wlDialog.addEventListener("click", (e) => {
+          if (e.target === wlDialog) { closeWatchlistDialog(); return; }
+          const chipBtn = e.target.closest("[data-wl-toggle]");
+          if (chipBtn) toggleWatchlistTerm(chipBtn.dataset.wlToggle);
+        });
+      }
+      const dossierDialog = $("dossier-dialog");
+      if (dossierDialog) {
+        if ($("dossier-close")) $("dossier-close").addEventListener("click", closeEntityDossier);
+        if ($("dossier-done")) $("dossier-done").addEventListener("click", closeEntityDossier);
+        if ($("dossier-follow-btn")) {
+          $("dossier-follow-btn").addEventListener("click", () => {
+            const ent = $("dossier-follow-btn").dataset.entity;
+            if (!ent) return;
+            toggleWatchlistTerm(ent);
+            syncDossierFollowBtn(ent);
+          });
+        }
+        dossierDialog.addEventListener("click", (e) => {
+          if (e.target === dossierDialog) { closeEntityDossier(); return; }
+          const stBtn = e.target.closest("[data-dossier-story]");
+          if (stBtn) {
+            const k = stBtn.dataset.dossierStory;
+            const st = dossierStoryPool.get(k);
+            closeEntityDossier();
+            if (st && !state.order.some(item => storyKey(item) === k)) {
+              state.order.unshift(st);
+            }
+            if (k) openArticle(k, true);
+          }
+        });
+      }
       const menuBtn = $("menu-btn");
       if (menuBtn) menuBtn.addEventListener("click", openDrawer);
       const pageNavMenuBtn = $("page-nav-menu-btn");
@@ -2498,6 +3414,33 @@
         $("mkt-toggle").setAttribute("aria-expanded", String(open));
       });
       $("content").addEventListener("click", (e) => {
+        const entityBtn = e.target.closest("[data-entity-dossier]");
+        if (entityBtn) {
+          e.stopPropagation();
+          openEntityDossier(entityBtn.dataset.entityDossier);
+          return;
+        }
+        const openWlBtn = e.target.closest("[data-open-watchlist]");
+        if (openWlBtn) {
+          openWatchlistDialog();
+          return;
+        }
+        const saveToggle = e.target.closest("[data-toggle-save]");
+        if (saveToggle) {
+          e.stopPropagation();
+          toggleSaveStory(saveToggle.dataset.toggleSave);
+          return;
+        }
+        const execListenBtn = e.target.closest("[data-exec-listen]");
+        if (execListenBtn) {
+          startBriefingAudio();
+          return;
+        }
+        const execPrintBtn = e.target.closest("[data-exec-print]");
+        if (execPrintBtn) {
+          triggerExecutivePrint();
+          return;
+        }
         const execShareBtn = e.target.closest("[data-exec-share]");
         if (execShareBtn) {
           const data = state.page === "archive" ? state.archiveData : state.data;
@@ -2604,6 +3547,27 @@
         if (lead && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openArticle(lead.dataset.open); }
       });
       $("art-body").addEventListener("click", (e) => {
+        const entityBtn = e.target.closest("[data-entity-dossier]");
+        if (entityBtn) {
+          openEntityDossier(entityBtn.dataset.entityDossier);
+          return;
+        }
+        const saveBtn = e.target.closest("[data-story-save]");
+        if (saveBtn && state.articleId) {
+          toggleSaveStory(state.articleId);
+          return;
+        }
+        const listenBtn = e.target.closest("[data-story-listen]");
+        if (listenBtn) {
+          const s = state.order.find(item => storyKey(item) === state.articleId);
+          if (s) startStoryAudio(s);
+          return;
+        }
+        const printBtn = e.target.closest("[data-story-print]");
+        if (printBtn) {
+          triggerExecutivePrint();
+          return;
+        }
         const shareBtn = e.target.closest("[data-story-share]");
         if (shareBtn) {
           const s = state.order.find(item => storyKey(item) === state.articleId);
@@ -2613,6 +3577,14 @@
         const n = e.target.closest("[data-open]");
         if (n) stepArticle(1, true);
       });
+      if ($("art-save")) $("art-save").addEventListener("click", () => { if (state.articleId) toggleSaveStory(state.articleId); });
+      if ($("art-scroll")) $("art-scroll").addEventListener("scroll", updateReadingProgress, { passive: true });
+      if ($("audio-play")) $("audio-play").addEventListener("click", toggleAudioPause);
+      if ($("audio-prev")) $("audio-prev").addEventListener("click", () => stepAudioTrack(-1));
+      if ($("audio-next")) $("audio-next").addEventListener("click", () => stepAudioTrack(1));
+      if ($("audio-rate")) $("audio-rate").addEventListener("click", cycleAudioSpeed);
+      if ($("audio-stop")) $("audio-stop").addEventListener("click", stopAudioPlayer);
+      window.addEventListener("pagehide", stopAudioPlayer);
       $("art-back").addEventListener("click", () => closeArticle());
       $("art-prev").addEventListener("click", () => stepArticle(-1));
       $("art-next").addEventListener("click", () => stepArticle(1));
