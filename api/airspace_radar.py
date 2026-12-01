@@ -14,9 +14,10 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 
 try:
-    from . import _eurocontrol_traffic
+    from . import _eurocontrol_traffic, _fir_detour
 except ImportError:
     import _eurocontrol_traffic
+    import _fir_detour
 
 FEED_URL = "https://www.easa.europa.eu/en/domains/air-operations/czibs/feed.xml"
 CZIB_PORTAL_URL = "https://www.easa.europa.eu/en/domains/air-operations/czibs"
@@ -722,7 +723,7 @@ COUNTRY_EN_FALLBACK = {
 }
 
 
-def present_radar(radar, now=None, stories=None):
+def present_radar(radar, now=None, stories=None, market=None):
     """Upgrade archived zones with latest FIR coordinates/metadata and attach live geopolitical briefing signals."""
     if not isinstance(radar, dict):
         return radar
@@ -808,4 +809,5 @@ def present_radar(radar, now=None, stories=None):
     radar["do_not_operate_count"] = sum(1 for z in zones if z.get("risk_level") == "DO_NOT_OPERATE")
     radar["restricted_count"] = sum(1 for z in zones if z.get("risk_level") in ("HIGH_RISK", "RESTRICTED", "WARNING"))
     radar["caution_count"] = sum(1 for z in zones if z.get("risk_level") == "CAUTION")
+    radar["corridor_impacts"] = _fir_detour.build_corridor_impacts(zones, market=market)
     return radar

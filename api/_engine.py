@@ -44,6 +44,7 @@ try:
     from . import _executive_intel
     from . import _sec_edgar
     from . import _archive_search
+    from . import _route_intel
     from .urls import canonicalize_url
 except ImportError:
     import source_registry
@@ -68,6 +69,7 @@ except ImportError:
     import _executive_intel
     import _sec_edgar
     import _archive_search
+    import _route_intel
     from urls import canonicalize_url
 
 # Windows cp1254 encoding fix
@@ -1442,15 +1444,23 @@ def get_ready_briefing(mode="daily", date=None, include_low=False, *, reader=Non
         if mode == "hourly" and snapshot["date"] == today:
             snapshot = story_lifecycle.hourly_view(snapshot, now, config)
         snapshot["mode"] = mode
-    snapshot["market"] = market_data.apply_display_settings(snapshot.get("market"))
+    raw_market = snapshot.get("market")
+    snapshot["market"] = market_data.apply_display_settings(raw_market)
     snapshot["source_health"] = source_health.present_source_health(pipeline_status)
     live_stories = snapshot.get("stories") or []
+    route_pool = list(everything) if is_archive else list(live_stories)
+    if date is None and is_archive and len(route_pool) < 40:
+        prev_key = story_lifecycle.previous_day_key(snapshot.get("date") or today)
+        prev_snap = read_snapshot(briefing_store.day_path(prev_key))
+        if isinstance(prev_snap, dict) and isinstance(prev_snap.get("stories"), list):
+            route_pool.extend(prev_snap["stories"])
+    snapshot["route_radar"] = _route_intel.build_route_radar(route_pool)
     snapshot["fleet_watch"] = fleet_watch.present_fleet_watch(snapshot.get("fleet_watch"), now=now, stories=live_stories)
     if date is None:
         snapshot["earnings_calendar"] = earnings_calendar.load_calendar(now=now, stories=live_stories)
     radar = snapshot.get("airspace_radar")
     if radar and isinstance(radar, dict):
-        snapshot["airspace_radar"] = airspace_radar.present_radar(radar, now=now, stories=live_stories)
+        snapshot["airspace_radar"] = airspace_radar.present_radar(radar, now=now, stories=live_stories, market=raw_market)
     snapshot["executive_digest"] = _executive_intel.build_executive_digest(
         live_stories,
         market=snapshot.get("market"),

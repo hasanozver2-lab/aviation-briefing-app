@@ -66,7 +66,7 @@
     .mast-meta #updated::before { content: "● "; color: #3DDC97; }
 
     /* Bottom tab bar (was the top page nav) */
-    .page-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); background: #FFF; border-top: 1.5px solid var(--black); padding: 0 max(env(safe-area-inset-left), 6px) env(safe-area-inset-bottom); }
+    .page-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); background: #FFF; border-top: 1.5px solid var(--black); padding: 0 max(env(safe-area-inset-left), 4px) env(safe-area-inset-bottom); }
     .page-nav::-webkit-scrollbar { display: none; }
     .page-nav-menu-btn { display: none; }
     .page-btn { position: relative; min-width: 0; min-height: var(--tabbar); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; padding: 6px 2px; color: #8A8A90; font: 700 10px/1.1 var(--sans); text-align: center; }
@@ -79,6 +79,7 @@
     .page-btn[data-page="airspace"] .page-cnt { background: var(--red); color: #FFF; }
     .page-btn:hover { color: var(--black); }
     .page-btn[data-page="briefing"]::before, .drawer-item[data-drawer-page="briefing"] .drawer-item-icon::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.9'%20stroke-linecap%3D'square'%20stroke-linejoin%3D'miter'%3E%3Cpath%20d%3D'M4%205h12v14H6.5A2.5%202.5%200%200%201%204%2016.5zM16%209h4v7.5a2.5%202.5%200%200%201-2.5%202.5M7%209h6M7%2012h6M7%2015h3'%2F%3E%3C%2Fsvg%3E"); mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.9'%20stroke-linecap%3D'square'%20stroke-linejoin%3D'miter'%3E%3Cpath%20d%3D'M4%205h12v14H6.5A2.5%202.5%200%200%201%204%2016.5zM16%209h4v7.5a2.5%202.5%200%200%201-2.5%202.5M7%209h6M7%2012h6M7%2015h3'%2F%3E%3C%2Fsvg%3E"); }
+    .page-btn[data-page="routes"]::before, .drawer-item[data-drawer-page="routes"] .drawer-item-icon::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.9'%20stroke-linecap%3D'square'%20stroke-linejoin%3D'miter'%3E%3Ccircle%20cx%3D'5.5'%20cy%3D'17.5'%20r%3D'2.5'%2F%3E%3Ccircle%20cx%3D'18.5'%20cy%3D'6.5'%20r%3D'2.5'%2F%3E%3Cpath%20d%3D'M7.5%2016C11%2013%2013%2011%2016.5%208M14%206.5h4.5V11'%2F%3E%3C%2Fsvg%3E"); mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.9'%20stroke-linecap%3D'square'%20stroke-linejoin%3D'miter'%3E%3Ccircle%20cx%3D'5.5'%20cy%3D'17.5'%20r%3D'2.5'%2F%3E%3Ccircle%20cx%3D'18.5'%20cy%3D'6.5'%20r%3D'2.5'%2F%3E%3Cpath%20d%3D'M7.5%2016C11%2013%2013%2011%2016.5%208M14%206.5h4.5V11'%2F%3E%3C%2Fsvg%3E"); }
     .page-btn[data-page="reports"]::before, .drawer-item[data-drawer-page="reports"] .drawer-item-icon::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.9'%20stroke-linecap%3D'square'%20stroke-linejoin%3D'miter'%3E%3Cpath%20d%3D'M7%203.5h7.5L19%208v12.5H7zM14%203.5V8h5M10%2012.5h6M10%2016h6'%2F%3E%3C%2Fsvg%3E"); mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.9'%20stroke-linecap%3D'square'%20stroke-linejoin%3D'miter'%3E%3Cpath%20d%3D'M7%203.5h7.5L19%208v12.5H7zM14%203.5V8h5M10%2012.5h6M10%2016h6'%2F%3E%3C%2Fsvg%3E"); }
     .page-btn[data-page="airspace"]::before, .drawer-item[data-drawer-page="airspace"] .drawer-item-icon::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.9'%20stroke-linecap%3D'square'%20stroke-linejoin%3D'miter'%3E%3Cpath%20d%3D'M12%203.5L2.5%2020h19zM12%2010v4.5M12%2017.4v.2'%2F%3E%3C%2Fsvg%3E"); mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.9'%20stroke-linecap%3D'square'%20stroke-linejoin%3D'miter'%3E%3Cpath%20d%3D'M12%203.5L2.5%2020h19zM12%2010v4.5M12%2017.4v.2'%2F%3E%3C%2Fsvg%3E"); }
     .page-btn[data-page="fleet"]::before, .drawer-item[data-drawer-page="fleet"] .drawer-item-icon::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.9'%20stroke-linecap%3D'square'%20stroke-linejoin%3D'miter'%3E%3Cpath%20d%3D'M12%202.8c.8%200%201.3.7%201.3%201.5v5.1l7.4%204.4v1.9l-7.4-2.2v4.4l2%201.6v1.7L12%2020.4l-3.3.8v-1.7l2-1.6v-4.4l-7.4%202.2v-1.9l7.4-4.4V4.3c0-.8.5-1.5%201.3-1.5z'%2F%3E%3C%2Fsvg%3E"); mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.9'%20stroke-linecap%3D'square'%20stroke-linejoin%3D'miter'%3E%3Cpath%20d%3D'M12%202.8c.8%200%201.3.7%201.3%201.5v5.1l7.4%204.4v1.9l-7.4-2.2v4.4l2%201.6v1.7L12%2020.4l-3.3.8v-1.7l2-1.6v-4.4l-7.4%202.2v-1.9l7.4-4.4V4.3c0-.8.5-1.5%201.3-1.5z'%2F%3E%3C%2Fsvg%3E"); }
@@ -573,6 +574,49 @@
 
     /* Audio Executive Briefing Mini-Bar */
     .audio-bar { position: fixed; left: 0; right: 0; bottom: calc(var(--tabbar) + env(safe-area-inset-bottom)); z-index: 65; background: var(--black); color: #FFF; border-top: 2px solid var(--yellow); padding: 8px var(--pad); display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 10px; box-shadow: 0 -8px 24px rgba(0,0,0,.35); }
+
+    /* Route & Capacity Matrix + FIR Detour & Fuel Burn Matrix */
+    .routes-intro { margin: 16px var(--pad) 0; padding: 14px; background: var(--card); border: 1px solid var(--rule); font: 400 13px/1.5 var(--sans); color: var(--body); }
+    .routes-intro strong { display: block; margin-bottom: 4px; font: 800 15px/1.25 var(--sans); color: var(--ink); }
+    .routes-stats-grid { margin: 14px var(--pad) 0; display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); background: var(--black); }
+    .routes-list { padding: 12px var(--pad) 0; display: flex; flex-direction: column; gap: 10px; }
+    .route-card { background: var(--card); border: 1px solid var(--rule); border-left: 5px solid var(--black); padding: 14px; display: flex; flex-direction: column; gap: 9px; }
+    .route-card.tone-pos { border-left-color: var(--green); }
+    .route-card.tone-neg { border-left-color: var(--red); }
+    .route-card.tone-neutral { border-left-color: var(--yellow); }
+    .route-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font: 700 10.5px/1 var(--mono); }
+    .route-act-pill { padding: 4px 6px; font: 800 10px/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; background: var(--black); color: var(--yellow); }
+    .route-card.tone-pos .route-act-pill { background: var(--green); color: #FFF; }
+    .route-card.tone-neg .route-act-pill { background: var(--red); color: #FFF; }
+    .route-season-pill { margin-left: auto; padding: 3px 6px; background: var(--paper-2); border: 1px solid var(--rule-2); color: var(--ink-2); }
+    .route-pair-title { font: 800 18.5px/1.2 var(--sans); letter-spacing: -.015em; color: var(--ink); }
+    .route-specs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .route-spec { padding: 4px 8px; background: var(--paper-2); border: 1px solid var(--rule-2); font: 700 11.5px/1.1 var(--mono); color: var(--ink); }
+    .route-summary { font: 400 13.5px/1.5 var(--sans); color: var(--body); }
+    .route-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-top: 8px; border-top: 1px solid var(--rule); font: 600 10.5px/1.3 var(--mono); color: var(--faint); text-transform: uppercase; }
+    .route-open-btn { min-height: 32px; padding: 0 11px; background: var(--black); color: var(--yellow); font: 800 11.5px/1 var(--sans); text-transform: none; }
+
+    .detour-panel { margin: 14px var(--pad) 0; background: var(--card); border: 1.5px solid var(--black); display: flex; flex-direction: column; }
+    html[data-theme="dark"] .detour-panel { border-color: #323644; }
+    .detour-head { padding: 12px 14px; background: var(--black); color: #FFF; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+    .detour-title { font: 800 12.5px/1.2 var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--yellow); }
+    .detour-bench { font: 700 10.5px/1.2 var(--mono); color: #E4E4E8; background: #1E1E24; border: 1px solid #34343E; padding: 4px 8px; }
+    .detour-list { display: flex; flex-direction: column; }
+    .detour-card { padding: 14px; border-top: 1px solid var(--rule); display: flex; flex-direction: column; gap: 10px; }
+    .detour-card:first-child { border-top: 0; }
+    .detour-card-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .detour-corridor-name { font: 800 16px/1.25 var(--sans); color: var(--ink); }
+    .detour-firs { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
+    .detour-fir-tag { padding: 2px 6px; background: var(--black); color: var(--yellow); font: 700 10px/1.2 var(--mono); }
+    .detour-metrics { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 6px; }
+    @media (max-width: 640px) { .detour-metrics { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+    .detour-mbox { padding: 9px 10px; background: var(--paper-2); border: 1px solid var(--rule-2); display: flex; flex-direction: column; gap: 3px; }
+    .detour-mval { font: 800 14px/1.15 var(--mono); color: var(--ink); }
+    .detour-mval.cost { color: var(--red); }
+    .detour-mlbl { font: 600 9.5px/1.2 var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+    .detour-text { font: 400 13px/1.48 var(--sans); color: var(--body); }
+    .detour-text strong { font-weight: 800; color: var(--ink); }
+    .detour-foot-note { padding: 9px 14px; background: var(--paper-2); border-top: 1px solid var(--rule-2); font: 500 11px/1.4 var(--sans); color: var(--muted); }
     .audio-bar[hidden] { display: none; }
     .audio-meta { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
     .audio-kicker { font: 700 9.5px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--yellow); }
@@ -643,6 +687,14 @@
             <span class="drawer-item-desc">Aviation news flow &amp; market briefing</span>
           </div>
           <span class="drawer-cnt" id="drawer-briefing-count">0</span>
+        </button>
+        <button class="drawer-item" type="button" data-drawer-page="routes" aria-pressed="false">
+          <span class="drawer-item-icon">🛫</span>
+          <div class="drawer-item-text">
+            <span class="drawer-item-title">Routes &amp; Capacity</span>
+            <span class="drawer-item-desc">New routes, frequency &amp; gauge moves</span>
+          </div>
+          <span class="drawer-cnt" id="drawer-routes-count">0</span>
         </button>
         <button class="drawer-item" type="button" data-drawer-page="reports" aria-pressed="false">
           <span class="drawer-item-icon">📊</span>
@@ -734,6 +786,7 @@
           <span aria-hidden="true">☰</span> <span id="page-nav-menu-btn-label">Menu</span>
         </button>
         <button class="page-btn" type="button" data-page="briefing" aria-pressed="true"><span class="btn-icon">📰</span> <span lang="en">Daily Briefing</span> <span class="page-cnt" id="nav-briefing-count">0</span></button>
+        <button class="page-btn" type="button" data-page="routes" aria-pressed="false"><span class="btn-icon">🛫</span> <span lang="en">Routes</span> <span class="page-cnt" id="nav-routes-count">0</span></button>
         <button class="page-btn" type="button" data-page="reports" aria-pressed="false"><span class="btn-icon">📊</span> <span lang="en">Strategic Reports</span> <span class="page-cnt" id="nav-reports-count">0</span></button>
         <button class="page-btn" type="button" data-page="airspace" aria-pressed="false"><span class="btn-icon">🚨</span> <span lang="en">Airspace Radar</span> <span class="page-cnt" id="nav-airspace-count">0</span></button>
         <button class="page-btn" type="button" data-page="fleet" aria-pressed="false"><span class="btn-icon">✈️</span> <span lang="en">Fleet &amp; Engines</span> <span class="page-cnt" id="nav-fleet-count">0</span></button>
@@ -1001,7 +1054,7 @@
       });
     }
 
-    const state = { uiLang: "en", themeMode: loadThemeMode(), page: "briefing", filter: "All", reportFilter: "All", airspaceFilter: "All", fleetFilter: "All", calendarFilter: "All", data: null, stories: [], dailyStories: [], reportStories: [], order: [], articleId: null, lastTrigger: null, lastTriggerIndex: 0, pending: null, polling: false, lastPoll: 0, updatedAt: null, offlineCached: false, watchlist: loadWatchlist(), savedMap: loadSavedMap(), readSet: loadReadSet() };
+    const state = { uiLang: "en", themeMode: loadThemeMode(), page: "briefing", filter: "All", routeFilter: "All", reportFilter: "All", airspaceFilter: "All", fleetFilter: "All", calendarFilter: "All", data: null, stories: [], dailyStories: [], reportStories: [], order: [], articleId: null, lastTrigger: null, lastTriggerIndex: 0, pending: null, polling: false, lastPoll: 0, updatedAt: null, offlineCached: false, watchlist: loadWatchlist(), savedMap: loadSavedMap(), readSet: loadReadSet() };
     applyTheme(state.themeMode);
     let briefingRequestId = 0;
     let archiveRequestId = 0;
@@ -1041,6 +1094,8 @@
         nav_menu: "Menu",
         nav_briefing: "Daily Briefing",
         nav_briefing_desc: "Aviation news flow & market briefing",
+        nav_routes: "Routes & Capacity",
+        nav_routes_desc: "New routes, frequency & gauge moves",
         nav_reports: "Strategic Reports",
         nav_reports_desc: "Airline IR & benchmark outlooks",
         nav_airspace: "Airspace Radar",
@@ -1347,7 +1402,13 @@
       const out = [];
       const ent = story.entities || {};
       ["carriers", "aircraft", "manufacturers", "airports", "groups"].forEach(group => {
-        if (Array.isArray(ent[group])) ent[group].forEach(v => { if (v) out.push(String(v).trim()); });
+        if (Array.isArray(ent[group])) {
+          ent[group].forEach(v => {
+            if (!v) return;
+            const lbl = typeof v === "object" ? (v.name || v.slug || v.code || "") : String(v);
+            if (lbl) out.push(String(lbl).trim());
+          });
+        }
       });
       if (story.rival_move && story.rival_move.carrier) out.push(String(story.rival_move.carrier).trim());
       if (Array.isArray(story.market_exposure)) {
@@ -1700,7 +1761,13 @@
       }
       const stories = state.dailyStories;
       const breakingCount = stories.filter(isBreaking).length;
-      if (state.page === "reports") {
+      if (state.page === "routes") {
+        const rr = state.data && state.data.route_radar;
+        const rc = rr && rr.counts ? rr.counts : {};
+        $("counts").textContent = rr
+          ? `${rr.total_moves || 0} route & capacity moves · ${rc.hub_rival_moves || 0} hub rival moves`
+          : t("nav_routes");
+      } else if (state.page === "reports") {
         $("counts").textContent = state.uiLang === "tr"
           ? `${state.reportStories.length} stratejik rapor & küresel endeks`
           : `${state.reportStories.length} strategic reports & global indices`;
@@ -1758,7 +1825,7 @@
     }
 
     function setPage(pageName) {
-      if (!["briefing", "reports", "airspace", "fleet", "calendar", "archive"].includes(pageName)) return;
+      if (!["briefing", "routes", "reports", "airspace", "fleet", "calendar", "archive"].includes(pageName)) return;
       state.page = pageName;
       renderSourceHealth(state.data && state.data.source_health);
       archiveRequestId++;
@@ -1774,6 +1841,7 @@
       closeDrawer();
       const backTitles = {
         archive: t("story_back_archive"),
+        routes: "‹ Routes",
         reports: t("story_back_reports"),
         airspace: t("story_back_airspace"),
         fleet: t("story_back_fleet"),
@@ -1927,6 +1995,9 @@
       const stories = state.page === "reports" ? reportStories : dailyStories;
       if (state.page !== "archive") state.stories = stories;
       $("nav-briefing-count").textContent = String(dailyStories.length);
+      const routeRadar = data.route_radar;
+      const routeCount = routeRadar ? (routeRadar.total_moves || (routeRadar.moves || []).length) : 0;
+      if ($("nav-routes-count")) $("nav-routes-count").textContent = String(routeCount);
       $("nav-reports-count").textContent = String(reportStories.length);
       const radar = data.airspace_radar;
       const airspaceCount = radar ? (radar.total_active_zones || (radar.zones || []).length) : 0;
@@ -1939,6 +2010,7 @@
       if ($("nav-calendar-count")) $("nav-calendar-count").textContent = String(calCount);
 
       if ($("drawer-briefing-count")) $("drawer-briefing-count").textContent = String(dailyStories.length);
+      if ($("drawer-routes-count")) $("drawer-routes-count").textContent = String(routeCount);
       if ($("drawer-reports-count")) $("drawer-reports-count").textContent = String(reportStories.length);
       if ($("drawer-airspace-count")) $("drawer-airspace-count").textContent = String(airspaceCount);
       if ($("drawer-fleet-count")) $("drawer-fleet-count").textContent = String(fleetCount);
@@ -2125,7 +2197,9 @@
     function renderTrafficPanel(traffic) {
       if (!traffic) return "";
       const isAirspacePage = state.page === "airspace";
-      const actionBtn = isAirspacePage ? "" : `<button class="traffic-link-btn" type="button" data-page="airspace">${escapeHtml(t("traffic_airspace_btn"))}</button>`;
+      const rMoves = state.data && state.data.route_radar ? (state.data.route_radar.total_moves || 0) : 0;
+      const routeBtn = (!isAirspacePage && rMoves > 0) ? `<button class="traffic-link-btn" type="button" data-page="routes">Routes (${rMoves}) ↗</button>` : "";
+      const actionBtn = isAirspacePage ? "" : `${routeBtn}<button class="traffic-link-btn" type="button" data-page="airspace">${escapeHtml(t("traffic_airspace_btn"))}</button>`;
       const isTr = state.uiLang === "tr";
       if (traffic.status === "unavailable" || traffic.is_estimate || traffic.data_type === "modelled_estimate") {
         // Hide empty traffic-panel notice when no verified flight feed is connected
@@ -2298,6 +2372,8 @@
           <span class="airspace-stat-label">${escapeHtml(t("airspace_stat_caution"))}</span>
         </div>
       </div>`;
+
+      html += renderCorridorImpacts(radar.corridor_impacts);
 
       const filterOptions = [
         ["All", t("airspace_filter_all"), allZones.length],
@@ -2550,7 +2626,134 @@
       $("content").innerHTML = html;
     }
 
+    function renderCorridorImpacts(impacts) {
+      if (!impacts || !Array.isArray(impacts.corridors) || !impacts.corridors.length) return "";
+      const bench = impacts.fuel_benchmark || {};
+      const jetMt = bench.jet_usd_per_mt ? `$${fmtNumber(bench.jet_usd_per_mt, 0)}/mt` : "—";
+      const jetBbl = bench.jet_usd_per_bbl ? ` ($${fmtNumber(bench.jet_usd_per_bbl, 2)}/bbl)` : "";
+      const cards = impacts.corridors.map(c => {
+        const pillCls = c.severity === "CRITICAL" ? "pill-danger" : (c.severity === "HIGH" ? "pill-warning" : "pill-caution");
+        const firTags = (c.active_firs || []).map(f => `<span class="detour-fir-tag">${escapeHtml(f)}</span>`).join("");
+        const exposedChips = (c.exposed_carriers || []).map(name => `<button type="button" class="entity-chip" data-entity-dossier="${escapeHtml(name)}">🔎 ${escapeHtml(name)}</button>`).join("");
+        const advText = Array.isArray(c.advantaged_hubs) && c.advantaged_hubs.length
+          ? `<div class="detour-text"><strong>Structural Schedule Advantage:</strong> ${escapeHtml(c.advantaged_hubs.join(" · "))}</div>`
+          : "";
+        return `<div class="detour-card">
+          <div class="detour-card-top">
+            <div>
+              <div class="detour-corridor-name">${escapeHtml(c.corridor)}</div>
+              <div class="detour-firs">${firTags}<span style="font:600 10.5px/1.4 var(--mono);color:var(--muted)">· ${escapeHtml(c.aircraft_gauge || "")}</span></div>
+            </div>
+            <span class="airspace-pill ${pillCls}">${escapeHtml(c.severity)}</span>
+          </div>
+          <div class="detour-metrics">
+            <div class="detour-mbox"><span class="detour-mval">${escapeHtml(c.detour_nm_range)}</span><span class="detour-mlbl">Route Detour</span></div>
+            <div class="detour-mbox"><span class="detour-mval">${escapeHtml(c.block_time_range)}</span><span class="detour-mlbl">Block-Time Penalty</span></div>
+            <div class="detour-mbox"><span class="detour-mval cost">+${fmtNumber(c.extra_fuel_mt, 2)} mt ($${fmtNumber(c.extra_fuel_usd, 0)})</span><span class="detour-mlbl">Extra Fuel / Sector</span></div>
+            <div class="detour-mbox"><span class="detour-mval cost">+$${fmtNumber(c.extra_doc_usd, 0)} / 1-way</span><span class="detour-mlbl">Total DOC ($${fmtNumber(c.roundtrip_doc_usd, 0)} RT)</span></div>
+          </div>
+          <div class="detour-text"><strong>Active Reroute Trajectory:</strong> ${escapeHtml(c.reroute_path)}</div>
+          <div class="detour-text"><strong>Competitive &amp; Network Effect:</strong> ${escapeHtml(c.carrier_dynamics)}</div>
+          ${advText}
+          ${exposedChips ? `<div class="art-entities"><span class="art-entities-lbl">Exposed Carriers:</span>${exposedChips}</div>` : ""}
+        </div>`;
+      }).join("");
+      return `<section class="detour-panel" aria-label="FIR Detour and Fuel Burn Impact Matrix">
+        <div class="detour-head">
+          <span class="detour-title">⛽ FIR Detour, Block-Time &amp; Fuel Burn Impact Matrix</span>
+          <span class="detour-bench">Jet A-1 Anchor: ${escapeHtml(jetMt + jetBbl)}</span>
+        </div>
+        <div class="detour-list">${cards}</div>
+        <div class="detour-foot-note">${escapeHtml(impacts.methodology_note || "")}</div>
+      </section>`;
+    }
+
+    function renderRoutesPage() {
+      const rr = state.data && state.data.route_radar ? state.data.route_radar : null;
+      const allMoves = rr && Array.isArray(rr.moves) ? rr.moves : [];
+      if (!allMoves.length) {
+        state.order = [];
+        $("content").innerHTML = `<div class="state">No structured route or capacity moves extracted yet today.</div><div class="end">— End of Routes &amp; Capacity —</div>`;
+        return;
+      }
+      const counts = rr.counts || {};
+      const filter = state.routeFilter || "All";
+      let visible = allMoves;
+      if (filter === "NEW") visible = allMoves.filter(m => m.action === "NEW_ROUTE" || m.action === "RESUMPTION");
+      else if (filter === "CAPACITY") visible = allMoves.filter(m => m.action === "FREQ_BOOST" || m.action === "GAUGE_CHANGE");
+      else if (filter === "RIVAL") visible = allMoves.filter(m => m.is_hub_rival);
+      else if (filter === "XLR") visible = allMoves.filter(m => m.is_xlr);
+      else if (filter === "SUSPENSION") visible = allMoves.filter(m => m.action === "SUSPENSION");
+      else if (filter === "CODESHARE") visible = allMoves.filter(m => m.action === "CODESHARE");
+
+      state.order = visible.map(m => m.story_card).filter(Boolean);
+
+      let html = `<div class="routes-intro" lang="en">
+        <strong>Route &amp; Capacity Changes Matrix</strong> — Structured commercial network filings, new city pairs, frequency boosts, widebody/A321XLR equipment deployments, and route suspensions extracted from verified carrier releases and AeroRoutes.
+      </div>`;
+
+      html += `<div class="routes-stats-grid">
+        <div class="fleet-stat-card">
+          <span class="fleet-stat-val" style="color:#34D399">${counts.new_routes || 0}</span>
+          <span class="fleet-stat-label">New Routes &amp; Resumptions</span>
+        </div>
+        <div class="fleet-stat-card">
+          <span class="fleet-stat-val" style="color:var(--yellow)">${counts.capacity_boosts || 0}</span>
+          <span class="fleet-stat-label">Frequency &amp; Gauge Upgrades</span>
+        </div>
+        <div class="fleet-stat-card">
+          <span class="fleet-stat-val" style="color:#F87171">${counts.hub_rival_moves || 0}</span>
+          <span class="fleet-stat-label">Mega-Hub Rival Moves</span>
+        </div>
+      </div>`;
+
+      const filterOptions = [
+        ["All", "All Moves", allMoves.length],
+        ["NEW", "New & Resumed", counts.new_routes || 0],
+        ["CAPACITY", "Capacity & Gauge", counts.capacity_boosts || 0],
+        ["RIVAL", "Hub Rivals", counts.hub_rival_moves || 0],
+        ["XLR", "A321XLR", counts.xlr_moves || 0],
+        ["SUSPENSION", "Suspensions", counts.suspensions || 0],
+        ["CODESHARE", "Codeshares", counts.codeshares || 0]
+      ].filter(([key, , cnt]) => key === "All" || cnt > 0);
+
+      html += `<nav class="filters" aria-label="Filter route moves"><div class="filters-inner">
+        ${filterOptions.map(([val, lbl, cnt]) =>
+          `<button class="chip" type="button" data-route-filter="${escapeHtml(val)}" aria-pressed="${val === filter}">${escapeHtml(lbl)}<span>${cnt}</span></button>`).join("")}
+      </div></nav>`;
+
+      html += `<div class="routes-list">`;
+      visible.forEach(m => {
+        const sCard = m.story_card || null;
+        const sKey = sCard ? storyKey(sCard) : String(m.story_id || "").toLowerCase();
+        const carrierLbl = m.carrier_iata ? `${m.carrier} (${m.carrier_iata})` : m.carrier;
+        const specs = [];
+        if (m.frequency) specs.push(`<span class="route-spec">⏱ ${escapeHtml(m.frequency)}</span>`);
+        if (m.aircraft) specs.push(`<button type="button" class="route-spec entity-inline-btn" data-entity-dossier="${escapeHtml(m.aircraft.split("/")[0].trim())}">✈️ ${escapeHtml(m.aircraft)}</button>`);
+        if (m.region) specs.push(`<span class="route-spec">🌍 ${escapeHtml(m.region)}</span>`);
+        html += `<div class="route-card tone-${escapeHtml(m.tone || 'neutral')}">
+          <div class="route-top">
+            <span class="route-act-pill">${escapeHtml(m.action_badge || m.action)}</span>
+            <button type="button" class="entity-chip" data-entity-dossier="${escapeHtml(m.carrier)}">🔎 ${escapeHtml(carrierLbl)}</button>
+            ${m.is_hub_rival ? `<span class="kicker"><span class="rival-badge">RIVAL HUB</span></span>` : ""}
+            ${m.is_xlr ? `<span class="kicker"><span class="watchlist-badge">A321XLR</span></span>` : ""}
+            ${m.season ? `<span class="route-season-pill">📅 ${escapeHtml(m.season)}</span>` : ""}
+          </div>
+          <div class="route-pair-title">${escapeHtml(m.route_pair)}</div>
+          ${specs.length ? `<div class="route-specs">${specs.join("")}</div>` : ""}
+          <p class="route-summary">${escapeHtml(m.summary || m.headline)}</p>
+          <div class="route-foot">
+            <span>${escapeHtml([m.source, m.published_at].filter(Boolean).join(" · "))}</span>
+            ${sKey ? `<button type="button" class="route-open-btn" data-open-route="${escapeHtml(sKey)}">Executive Brief →</button>` : ""}
+          </div>
+        </div>`;
+      });
+      html += `</div><div class="end">— End of Routes &amp; Capacity —</div>`;
+      $("content").innerHTML = html;
+    }
+
     function renderList() {
+      if (state.page === "routes") { renderRoutesPage(); return; }
       if (state.page === "reports") { renderReportsList(); return; }
       if (state.page === "airspace") { renderAirspaceRadar(); return; }
       if (state.page === "fleet") { renderFleetWatch(); return; }
@@ -3445,6 +3648,25 @@
         if (execShareBtn) {
           const data = state.page === "archive" ? state.archiveData : state.data;
           if (data) dispatchExecShare(execShareBtn.dataset.execShare, data.heading || "The Aviation Briefing", formatBriefingExecText(data));
+          return;
+        }
+        const routeChip = e.target.closest("[data-route-filter]");
+        if (routeChip) {
+          state.routeFilter = routeChip.dataset.routeFilter;
+          renderList();
+          const pressed = [...document.querySelectorAll("[data-route-filter]")].find(el => el.dataset.routeFilter === state.routeFilter);
+          if (pressed) pressed.focus({ preventScroll: true });
+          return;
+        }
+        const openRouteBtn = e.target.closest("[data-open-route]");
+        if (openRouteBtn) {
+          const rKey = openRouteBtn.dataset.openRoute;
+          const rr = state.data && state.data.route_radar;
+          const foundMove = rr && Array.isArray(rr.moves) ? rr.moves.find(m => m.story_card && storyKey(m.story_card) === rKey) : null;
+          if (foundMove && foundMove.story_card && !state.order.some(s => storyKey(s) === rKey)) {
+            state.order.unshift(foundMove.story_card);
+          }
+          openArticle(rKey, true);
           return;
         }
         const calChip = e.target.closest("[data-calendar-filter]");

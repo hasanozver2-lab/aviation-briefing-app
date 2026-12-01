@@ -31,7 +31,7 @@ RELEVANCE_CONFIG_PATH = BASE_DIR / "config" / "relevance.json"
 DATE_PATTERN = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 BADGE_NEW, BADGE_UPDATED, BADGE_BREAKING = "new", "updated", "breaking"
 # Not part of the change fingerprint: they differ on every run without meaning anything.
-VOLATILE_DAY_KEYS = {"generated_at", "time_str", "last_pipeline_run_at", "last_pipeline_attempt_at", "heading", "warning", "market", "airspace_radar", "earnings_calendar", "fleet_watch", "executive_digest", "badges"}
+VOLATILE_DAY_KEYS = {"generated_at", "time_str", "last_pipeline_run_at", "last_pipeline_attempt_at", "heading", "warning", "market", "airspace_radar", "earnings_calendar", "fleet_watch", "executive_digest", "route_radar", "badges"}
 VOLATILE_STORY_KEYS = {"badges", "rival_move"}
 HEAD_KEYS_TO_DROP = {"stories"}
 # The LLM-written part of a story. It is kept when a story is refreshed, and regenerated only after
