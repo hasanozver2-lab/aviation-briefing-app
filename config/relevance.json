@@ -93,7 +93,10 @@
           "mühimmat*",
           "airpower*",
           "nato flight training",
-          "military flight training"
+          "military flight training",
+          "military investigation*",
+          "mrh90*",
+          "taipan*"
         ],
         "keep_terms": [
           "airspace",

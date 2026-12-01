@@ -450,7 +450,7 @@ def get_rss_sources(max_hours=48):
     return sources
 
 RSS_BOILERPLATE_RE = re.compile(
-    r"(?:^Published\s+at\s+\d{4}[A-Z]{2,4}\s*/\s*\d{4}GMT\s+\d{1,2}[A-Z]{3}\d{2}\s+|"
+    r"(?:^Published\s+at\s+\d{4}[A-Z]{2,4}(?:\s+\d{1,2}[A-Z]{3}\d{2})?\s*/\s*\d{4}GMT\s+\d{1,2}[A-Z]{3}\d{2}\s+|"
     r"\s*The\s+post\s+.+?\s+appeared\s+first\s+on\s+.+?\.$)",
     flags=re.IGNORECASE,
 )

@@ -196,7 +196,7 @@ def detect_rival_hub_move(story):
 
 
 AEROROUTES_PREFIX_RE = re.compile(
-    r"^Published\s+at\s+\d{4}[A-Z]{2,4}\s*/\s*\d{4}GMT\s+\d{1,2}[A-Z]{3}\d{2}\s+",
+    r"^Published\s+at\s+\d{4}[A-Z]{2,4}(?:\s+\d{1,2}[A-Z]{3}\d{2})?\s*/\s*\d{4}GMT\s+\d{1,2}[A-Z]{3}\d{2}\s+",
     re.IGNORECASE,
 )
 

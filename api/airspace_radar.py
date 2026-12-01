@@ -704,6 +704,24 @@ ZONE_STORY_KEYWORDS = {
 }
 
 
+COUNTRY_EN_FALLBACK = {
+    "İran": "Iran",
+    "Lübnan": "Lebanon",
+    "İsrail": "Israel",
+    "Irak": "Iraq",
+    "Basra Körfezi & Umman Denizi": "Persian Gulf & Gulf of Oman",
+    "Suudi Arabistan": "Saudi Arabia",
+    "Ürdün": "Jordan",
+    "Ukrayna": "Ukraine",
+    "Rusya (Güney Sınırı)": "Russia (Southern Border)",
+    "Yemen & Kızıldeniz": "Yemen & Red Sea",
+    "Suriye": "Syria",
+    "Sudan": "Sudan",
+    "Libya": "Libya",
+    "Somali": "Somalia",
+}
+
+
 def present_radar(radar, now=None, stories=None):
     """Upgrade archived zones with latest FIR coordinates/metadata and attach live geopolitical briefing signals."""
     if not isinstance(radar, dict):
@@ -753,8 +771,10 @@ def present_radar(radar, now=None, stories=None):
             sx, sy = geo_to_svg(z.get("lat", 0.0), z.get("lon", 0.0))
             z["svg_x"], z["svg_y"] = sx, sy
 
-        if z.get("country_en"):
-            z["country"] = z["country_en"]
+        en_country = z.get("country_en") or COUNTRY_EN_FALLBACK.get(z.get("country_tr") or z.get("country", ""))
+        if en_country:
+            z["country"] = en_country
+            z["country_en"] = en_country
         if z.get("risk_badge_en"):
             z["risk_badge"] = z["risk_badge_en"]
         if z.get("restriction_en"):
