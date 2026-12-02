@@ -108,16 +108,46 @@ GROUP_DEFAULT_CORRIDORS = {
     "turkiye": ("Türkiye Çıkışlı Hat Rekabeti", "Türkiye Origin-Destination Competition"),
     "asia": ("Avrupa–Asya Uzun Menzil Koridoru", "Europe–Asia Long-Haul Corridor"),
     "africa": ("Afrika Aktarma Koridoru", "Africa Transfer Corridor"),
+    "americas": ("Transatlantik & Amerika Koridoru", "Transatlantic & Americas Corridor"),
 }
 
+EXTENDED_HUB_CARRIERS = {
+    **HUB_RIVALS,
+    "turkish airlines": ("Turkish Airlines", "europe"),
+    "türk hava yolları": ("Turkish Airlines", "europe"),
+    "thy": ("Turkish Airlines", "europe"),
+    "ajet": ("AJet", "turkiye"),
+    "delta": ("Delta Air Lines", "americas"),
+    "delta air lines": ("Delta Air Lines", "americas"),
+    "united": ("United Airlines", "americas"),
+    "united airlines": ("United Airlines", "americas"),
+    "american airlines": ("American Airlines", "americas"),
+    "air canada": ("Air Canada", "americas"),
+    "latam": ("LATAM Airlines", "americas"),
+    "qantas": ("Qantas", "asia"),
+    "ana": ("All Nippon Airways", "asia"),
+    "all nippon airways": ("All Nippon Airways", "asia"),
+    "japan airlines": ("Japan Airlines", "asia"),
+    "korean air": ("Korean Air", "asia"),
+}
 
-def _match_rival_carrier(story):
+NEUTRAL_HOME_MODES = {"global", "neutral", "all", "none"}
+
+
+def _entity_label(item):
+    if isinstance(item, dict):
+        return str(item.get("name") or item.get("slug") or "").strip()
+    return str(item or "").strip()
+
+
+def _match_rival_carrier(story, catalog=None):
+    lookup = catalog or HUB_RIVALS
     entities = story.get("entities") or {}
     entity_names = [
-        str(name).strip().lower()
+        _entity_label(name).lower()
         for kind in ("carriers", "groups")
         for name in (entities.get(kind) or [])
-        if name
+        if _entity_label(name)
     ]
     orig_airline = str((story.get("original_source") or {}).get("airline") or "").strip().lower()
     if orig_airline:
@@ -129,35 +159,58 @@ def _match_rival_carrier(story):
 
     # Check explicit entity hits first
     for raw in entity_names:
-        if raw in HUB_RIVALS:
-            return HUB_RIVALS[raw]
+        if raw in lookup:
+            return lookup[raw]
 
     # Fallback: check whole-phrase match in title
-    for key, info in sorted(HUB_RIVALS.items(), key=lambda kv: -len(kv[0])):
+    for key, info in sorted(lookup.items(), key=lambda kv: -len(kv[0])):
         if re.search(rf"\b{re.escape(key)}\b", combined_title):
             return info
 
     return None
 
 
-def _is_solely_home_carrier(story, matched_rival_label):
+def _is_solely_home_carrier(story, matched_rival_label, home_set=None):
+    active_home = HOME_CARRIER_NAMES if home_set is None else home_set
+    if not active_home:
+        return False
     if matched_rival_label:
+        m_low = matched_rival_label.lower()
+        if any(h == m_low or (len(h) >= 4 and (h in m_low or m_low in h)) for h in active_home):
+            return True
         return False
     entities = story.get("entities") or {}
-    carriers = {str(c).strip().lower() for c in (entities.get("carriers") or []) if c}
-    return bool(carriers) and carriers <= HOME_CARRIER_NAMES
+    carriers = {_entity_label(c).lower() for c in (entities.get("carriers") or []) if _entity_label(c)}
+    return bool(carriers) and carriers <= active_home
 
 
-def detect_rival_hub_move(story):
+def _resolve_home_set(home_carrier):
+    if home_carrier is None:
+        return None
+    norm = str(home_carrier).strip().lower()
+    if not norm or norm in NEUTRAL_HOME_MODES:
+        return set()
+    if norm in HOME_CARRIER_NAMES:
+        return HOME_CARRIER_NAMES
+    aliases = {norm}
+    short = re.sub(r"\s+(?:group|airlines?|airways|air\s+lines)\b", "", norm).strip()
+    if len(short) >= 4:
+        aliases.add(short)
+    return aliases
+
+
+def detect_rival_hub_move(story, home_carrier=None):
     """Return rival hub/corridor metadata dict when a story represents a competitor capacity/fleet/network move."""
     if not isinstance(story, dict) or story.get("is_strategic_report"):
         return None
 
-    matched = _match_rival_carrier(story)
+    catalog = HUB_RIVALS if home_carrier is None else EXTENDED_HUB_CARRIERS
+    matched = _match_rival_carrier(story, catalog=catalog)
     if not matched:
         return None
     carrier_label, group_key = matched
-    if _is_solely_home_carrier(story, carrier_label):
+    home_set = _resolve_home_set(home_carrier)
+    if _is_solely_home_carrier(story, carrier_label, home_set=home_set):
         return None
 
     event_type = story.get("event_type") or ""

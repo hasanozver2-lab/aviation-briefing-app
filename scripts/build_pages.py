@@ -73,6 +73,7 @@ def pages_html(html):
     if count != EXPECTED_BRIEFING_FETCHES:
         raise ValueError(f"Expected {EXPECTED_BRIEFING_FETCHES} briefing requests, found {count}")
     html = html.replace('href="/static/manifest.json"', 'href="./manifest.json"').replace('href="/manifest.json"', 'href="./manifest.json"')
+    html = html.replace('href="/privacy"', 'href="./privacy.html"').replace('href="/terms"', 'href="./terms.html"')
     for name in ASSET_NAMES:
         html = html.replace(f'href="/{name}"', f'href="./static/{name}"')
     return html.replace('href="/static/', 'href="./static/')
@@ -106,6 +107,9 @@ def build(output=DEFAULT_OUTPUT, snapshots=None):
         (output / "data" / name).write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     for name in ASSET_NAMES:
         shutil.copyfile(PUBLIC_DIR / name, output / "static" / name)
+    for legal_name in ("privacy.html", "terms.html"):
+        if (PUBLIC_DIR / legal_name).is_file():
+            shutil.copyfile(PUBLIC_DIR / legal_name, output / legal_name)
     (output / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
     (output / "index.html").write_text(html, encoding="utf-8")
     (output / ".nojekyll").touch()

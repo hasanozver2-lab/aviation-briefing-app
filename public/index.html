@@ -646,6 +646,41 @@
       body.article-open .art-body { max-width: 100% !important; padding: 0 !important; color: #0B0B0C !important; }
       .art-print-head { display: flex !important; justify-content: space-between; align-items: baseline; padding-bottom: 8pt; margin-bottom: 8pt; border-bottom: 2pt solid #0B0B0C; font: 800 10pt/1.2 var(--mono); text-transform: uppercase; color: #0B0B0C; }
     }
+    .home-badge { font: 800 9.5px/1 var(--mono); letter-spacing: 0.4px; text-transform: uppercase; background: #065F46; color: #FFFFFF; padding: 3px 6px; border-radius: 2px; display: inline-block; }
+    .hub-badge { font: 800 9.5px/1 var(--mono); letter-spacing: 0.4px; text-transform: uppercase; background: #1E3A8A; color: #FFFFFF; padding: 3px 6px; border-radius: 2px; display: inline-block; }
+    .onboard-card { margin: 12px 0; padding: 13px 15px; background: var(--paper-2); border: 1px solid var(--rule); border-left: 4px solid var(--yellow); border-radius: 6px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .onboard-copy { flex: 1 1 240px; font: 450 12.5px/1.45 var(--sans); color: var(--ink-2); }
+    .onboard-copy strong { font: 700 13px/1.3 var(--sans); color: var(--ink); display: block; margin-bottom: 2px; }
+    .onboard-actions { display: flex; align-items: center; gap: 8px; }
+    .onboard-btn { min-height: 34px; padding: 0 12px; border: 1px solid var(--ink); border-radius: 4px; background: var(--ink); color: var(--paper); font: 700 11px/1 var(--mono); text-transform: uppercase; letter-spacing: .04em; cursor: pointer; }
+    .onboard-dismiss { width: 30px; height: 30px; border: 1px solid var(--rule); border-radius: 4px; background: transparent; color: var(--muted); cursor: pointer; font-size: 13px; }
+    .waitlist-card { margin: 14px 0; padding: 14px 16px; background: #141519; color: #F5F5F2; border-radius: 6px; border: 1px solid #2A2C34; }
+    .waitlist-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
+    .waitlist-kicker { font: 800 10px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--yellow); }
+    .waitlist-title { font: 700 14.5px/1.3 var(--sans); color: #FFFFFF; margin-top: 3px; }
+    .waitlist-sub { font: 400 12px/1.45 var(--sans); color: #C6C8D0; margin-bottom: 10px; }
+    .waitlist-form { display: flex; gap: 8px; flex-wrap: wrap; }
+    .waitlist-form input { flex: 1 1 200px; min-height: 38px; padding: 0 11px; border-radius: 4px; border: 1px solid #3A3D47; background: #0D0E12; color: #FFFFFF; font: 450 13px/1 var(--sans); }
+    .waitlist-form button { min-height: 38px; padding: 0 14px; border-radius: 4px; border: 0; background: var(--yellow); color: #0B0B0C; font: 800 11.5px/1 var(--mono); text-transform: uppercase; letter-spacing: .04em; cursor: pointer; }
+    .acct-sec { padding-bottom: 14px; border-bottom: 1px solid var(--rule); display: flex; flex-direction: column; gap: 8px; }
+    .acct-sec:last-child { border-bottom: 0; padding-bottom: 0; }
+    .acct-label { font: 700 11px/1.2 var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+    .acct-select, .acct-input { width: 100%; min-height: 38px; padding: 0 10px; border: 1px solid var(--rule); border-radius: 4px; background: var(--paper-2); color: var(--ink); font: 500 13px/1.2 var(--sans); }
+    .acct-tier-box { padding: 10px 12px; border-radius: 5px; background: var(--paper-2); border: 1px solid var(--rule); border-left: 3px solid #16A34A; font: 450 12px/1.45 var(--sans); color: var(--ink-2); }
+    .acct-tier-pill { display: inline-block; padding: 2px 7px; border-radius: 3px; background: #16A34A; color: #FFFFFF; font: 800 9.5px/1.3 var(--mono); letter-spacing: .05em; text-transform: uppercase; margin-bottom: 4px; }
+    .acct-danger-box { padding: 10px 12px; border-radius: 5px; border: 1px solid rgba(220,38,38,.35); background: rgba(220,38,38,.05); display: flex; flex-direction: column; gap: 8px; }
+    .btn-danger { min-height: 36px; padding: 0 12px; border-radius: 4px; border: 1px solid #DC2626; background: transparent; color: #DC2626; font: 700 11.5px/1 var(--mono); cursor: pointer; align-self: flex-start; }
+    .btn-danger.confirming { background: #DC2626; color: #FFFFFF; }
+    .ics-btn { min-height: 28px; padding: 3px 9px; border-radius: 4px; border: 1px solid var(--rule); background: var(--paper-2); color: var(--ink); font: 600 11px/1.2 var(--mono); cursor: pointer; }
+    .ics-btn:hover { border-color: var(--ink); }
+    .ops-disclaimer { margin: 10px 0 14px; padding: 9px 12px; border-radius: 4px; background: var(--paper-2); border: 1px solid var(--rule); font: 450 11.5px/1.45 var(--sans); color: var(--muted); }
+    .legal-footer { margin-top: 24px; padding: 16px 0 8px; border-top: 1px solid var(--rule); font: 400 11.5px/1.5 var(--sans); color: var(--muted); display: flex; flex-direction: column; gap: 8px; }
+    .legal-links { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; font: 600 11px/1.3 var(--mono); }
+    .legal-links a, .legal-links button { color: var(--ink-2); text-decoration: underline; text-underline-offset: 2px; background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
+    .drawer-legal { margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.1); display: flex; gap: 12px; flex-wrap: wrap; font: 500 11px/1.3 var(--mono); }
+    .drawer-legal a { color: rgba(255,255,255,.72); text-decoration: none; }
+    .drawer-legal a:hover { color: #FFFFFF; text-decoration: underline; }
+
     @media (min-width: 1120px) {
       .wrap { max-width: 720px; }
       header.mast { padding-left: max(var(--pad), calc(50vw - 342px)); padding-right: max(var(--pad), calc(50vw - 342px)); }
@@ -676,6 +711,7 @@
       <div class="drawer-workspace-row">
         <button class="drawer-ws-btn" type="button" id="drawer-watchlist-btn"><span>★ Watchlist</span><strong id="drawer-wl-count">0</strong></button>
         <button class="drawer-ws-btn" type="button" id="drawer-saved-btn"><span>🔖 Saved</span><strong id="drawer-saved-count">0</strong></button>
+        <button class="drawer-ws-btn" type="button" id="drawer-account-btn" style="grid-column: 1 / -1"><span>👤 Desk &amp; Pro Access</span><strong id="drawer-account-label">Global Desk</strong></button>
         <button class="drawer-ws-btn" type="button" id="drawer-theme-btn" style="grid-column: 1 / -1"><span>Display Theme</span><strong id="drawer-theme-label">☀ Light</strong></button>
       </div>
       <div class="drawer-section-title" id="drawer-sec-title">Sections</div>
@@ -756,6 +792,10 @@
             <span id="drawer-usdtry-val">—</span>
           </div>
         </div>
+        <div class="drawer-legal">
+          <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>
+          <a href="/terms" target="_blank" rel="noopener">Terms of Use</a>
+        </div>
       </div>
     </div>
   </aside>
@@ -774,6 +814,7 @@
         <div class="mast-actions">
           <button id="btn-theme" type="button" title="Switch Theme (Light / Dark / Auto)" aria-label="Switch theme">☀ Light</button>
           <button id="btn-watchlist" type="button" title="Customize Personal Watchlist">★ Watchlist</button>
+          <button id="btn-account" type="button" title="Desk Profile, Pro Access &amp; Data Settings">👤 Desk</button>
           <button id="btn-share" type="button">Share</button>
         </div>
       </div>
@@ -846,6 +887,14 @@
 
     <details id="source-health" class="fleet-intro source-health" hidden></details>
     <main id="content"><div class="state">Loading the briefing…</div></main>
+    <footer class="legal-footer" aria-label="Legal and operational notices">
+      <div><strong>Editorial &amp; Operational Notice:</strong> The Aviation Briefing provides synthesized executive intelligence with attribution and direct links to original publishers. Airspace, FIR, fleet, and fuel indicators are for commercial situational awareness only — never use for flight dispatch or navigation, and nothing herein constitutes investment advice.</div>
+      <div class="legal-links">
+        <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>
+        <a href="/terms" target="_blank" rel="noopener">Terms of Use</a>
+        <button type="button" id="footer-account-btn">Desk Profile &amp; Account Data</button>
+      </div>
+    </footer>
   </div>
 
   <button id="new-pill" type="button" hidden></button>
@@ -906,6 +955,73 @@
     </div>
   </dialog>
 
+  <dialog id="account-dialog" class="exec-modal" aria-labelledby="account-dialog-title">
+    <div class="exec-modal-inner">
+      <div class="exec-modal-head">
+        <span class="exec-modal-title" id="account-dialog-title">👤 Executive Desk, Lens &amp; Account</span>
+        <button class="exec-modal-close" type="button" id="account-close" aria-label="Close account settings">✕</button>
+      </div>
+      <div class="exec-modal-body">
+        <div class="acct-sec">
+          <div class="acct-label">1. Executive Role &amp; Home Carrier Lens</div>
+          <p class="exec-modal-note">Tailor Competitor &amp; Hub Watch badges and Watchlist presets to your aviation role and primary carrier (or keep Global Neutral).</p>
+          <label class="acct-label" for="acct-role-select" style="font-size:10px">Primary Role</label>
+          <select id="acct-role-select" class="acct-select">
+            <option value="airline_exec">Airline C-Suite &amp; Corporate Strategy</option>
+            <option value="network_fleet">Network, Schedule &amp; Fleet Planning</option>
+            <option value="lessor_finance">Aircraft Leasing &amp; Aviation Finance</option>
+            <option value="mro_oem">OEM, Engine MRO &amp; Engineering</option>
+            <option value="analyst_ops">Flight Operations &amp; Industry Analyst</option>
+          </select>
+          <label class="acct-label" for="acct-carrier-select" style="font-size:10px">Home Airline / Hub Lens</label>
+          <select id="acct-carrier-select" class="acct-select">
+            <option value="Global">Global / Neutral (All Major Carriers)</option>
+            <option value="Lufthansa Group">Lufthansa Group</option>
+            <option value="Emirates">Emirates</option>
+            <option value="Qatar Airways">Qatar Airways</option>
+            <option value="British Airways">British Airways / IAG</option>
+            <option value="Air France-KLM">Air France-KLM</option>
+            <option value="Turkish Airlines">Turkish Airlines</option>
+            <option value="Ryanair">Ryanair</option>
+            <option value="Delta Air Lines">Delta Air Lines</option>
+            <option value="United Airlines">United Airlines</option>
+            <option value="Singapore Airlines">Singapore Airlines</option>
+            <option value="IndiGo">IndiGo</option>
+          </select>
+          <button type="button" class="btn-dark" id="acct-save-lens" style="align-self:flex-start">Apply Desk Lens</button>
+        </div>
+
+        <div class="acct-sec">
+          <div class="acct-label">2. Daily Briefing &amp; Cloud Profile Sync</div>
+          <div class="acct-tier-box">
+            <span class="acct-tier-pill" id="acct-tier-pill">Founder Early Access · Free</span>
+            <div>Full executive intelligence, FIR detour cost matrix, 90-day archive search, and entity dossiers are unlocked free during Early Access. Sync your email to receive the morning dispatch and lock in Founder Pro status.</div>
+          </div>
+          <form id="acct-sync-form" class="wl-form">
+            <input id="acct-email-input" type="email" maxlength="180" placeholder="name@airline-or-firm.com" autocomplete="email">
+            <button type="submit" id="acct-sync-btn">Sync &amp; Subscribe</button>
+          </form>
+          <div class="exec-modal-note" id="acct-sync-status">Not signed in — preferences are stored on this device.</div>
+        </div>
+
+        <div class="acct-sec">
+          <div class="acct-label">3. Privacy, Legal &amp; Data Erasure</div>
+          <div class="legal-links">
+            <a href="/privacy" target="_blank" rel="noopener">Privacy Policy ↗</a>
+            <a href="/terms" target="_blank" rel="noopener">Terms of Use ↗</a>
+          </div>
+          <div class="acct-danger-box">
+            <div class="exec-modal-note">Permanently delete your synced account, newsletter subscription, and all local watchlist/saved data on this device.</div>
+            <button type="button" class="btn-danger" id="acct-delete-btn">Delete Account &amp; Erase All Data</button>
+          </div>
+        </div>
+      </div>
+      <div class="exec-modal-foot">
+        <button type="button" class="btn-dark" id="account-done">Done</button>
+      </div>
+    </div>
+  </dialog>
+
   <div class="audio-bar" id="audio-bar" role="region" aria-label="Audio briefing player" hidden>
     <div class="audio-meta">
       <span class="audio-kicker" id="audio-kicker">🎧 Audio Briefing</span>
@@ -958,7 +1074,8 @@
     // localStorage throws in private windows and when site data is blocked; the page must work without it.
     const safeStorage = {
       get(key) { try { return localStorage.getItem(key); } catch { return null; } },
-      set(key, value) { try { localStorage.setItem(key, value); } catch { /* ignored */ } }
+      set(key, value) { try { localStorage.setItem(key, value); } catch { /* ignored */ } },
+      remove(key) { try { localStorage.removeItem(key); } catch { /* ignored */ } }
     };
 
     const initialLang = "en";
@@ -978,17 +1095,48 @@
     const READ_STORAGE_KEY = "aerobrief_read_v1";
     const CACHED_BRIEFING_KEY = "aerobrief_cached_briefing_v1";
     const THEME_STORAGE_KEY = "aerobrief_theme_v1";
+    const PROFILE_STORAGE_KEY = "aerobrief_profile_v1";
+    const ONBOARD_DISMISSED_KEY = "aerobrief_onboard_dismissed_v1";
+    const WAITLIST_DISMISSED_KEY = "aerobrief_waitlist_dismissed_v1";
     const THEME_MODES = ["light", "dark", "auto"];
     const THEME_LABELS = { light: "☀ Light", dark: "☾ Dark", auto: "◐ Auto" };
-    const DEFAULT_WATCHLIST = ["Turkish Airlines", "Airbus", "Boeing", "A321XLR", "PW1100G"];
+    const DEFAULT_WATCHLIST = ["Airbus", "Boeing", "A321XLR", "PW1100G", "IATA"];
     const WATCHLIST_PRESETS = [
-      "Turkish Airlines", "Pegasus", "Emirates", "Qatar Airways", "Lufthansa",
-      "Air France-KLM", "British Airways", "Ryanair", "IndiGo", "Delta", "United",
+      "Lufthansa", "Emirates", "Qatar Airways", "British Airways", "Air France-KLM",
+      "Turkish Airlines", "Ryanair", "Delta", "United", "Singapore Airlines", "IndiGo", "Pegasus",
       "Airbus", "Boeing", "Embraer", "A321XLR", "A350", "737 MAX", "787", "777X",
       "PW1100G", "CFM LEAP", "EASA", "FAA", "IATA"
     ];
+    const ROLE_SEED_WATCHLIST = {
+      airline_exec: ["Airbus", "Boeing", "IATA", "A321XLR"],
+      network_fleet: ["A321XLR", "A350", "787", "Airbus", "Boeing"],
+      lessor_finance: ["Airbus", "Boeing", "PW1100G", "CFM LEAP", "IATA"],
+      mro_oem: ["PW1100G", "CFM LEAP", "737 MAX", "777X", "EASA", "FAA"],
+      analyst_ops: ["EASA", "FAA", "IATA", "Airbus", "Boeing"]
+    };
     const MAX_SAVED_BRIEFS = 100;
     const MAX_READ_IDS = 400;
+
+    function resolveApiUrl(path) {
+      const customOrigin = window.AEROBRIEF_API_ORIGIN || "";
+      if (customOrigin) return String(customOrigin).replace(/\/$/, "") + path;
+      if (window.Capacitor || location.protocol === "capacitor:") {
+        return ["ht", "tps://aviation-briefing-app.vercel.app"].join("") + path;
+      }
+      return path;
+    }
+
+    function loadProfile() {
+      const def = { role: "airline_exec", homeCarrier: "Global", email: "", accountId: "", accountToken: "", tierLabel: "Founder Early Access · Free", onboarded: false };
+      const stored = readJson(PROFILE_STORAGE_KEY, null);
+      if (!stored || typeof stored !== "object") return def;
+      return Object.assign({}, def, stored);
+    }
+    function saveProfile(nextProfile) {
+      state.profile = Object.assign({}, state.profile, nextProfile);
+      writeJson(PROFILE_STORAGE_KEY, state.profile);
+      syncAccountUi();
+    }
 
     function loadWatchlist() {
       const stored = readJson(WATCHLIST_STORAGE_KEY, null);
@@ -1054,7 +1202,7 @@
       });
     }
 
-    const state = { uiLang: "en", themeMode: loadThemeMode(), page: "briefing", filter: "All", routeFilter: "All", reportFilter: "All", airspaceFilter: "All", fleetFilter: "All", calendarFilter: "All", data: null, stories: [], dailyStories: [], reportStories: [], order: [], articleId: null, lastTrigger: null, lastTriggerIndex: 0, pending: null, polling: false, lastPoll: 0, updatedAt: null, offlineCached: false, watchlist: loadWatchlist(), savedMap: loadSavedMap(), readSet: loadReadSet() };
+    const state = { uiLang: "en", themeMode: loadThemeMode(), page: "briefing", filter: "All", routeFilter: "All", reportFilter: "All", airspaceFilter: "All", fleetFilter: "All", calendarFilter: "All", data: null, stories: [], dailyStories: [], reportStories: [], order: [], articleId: null, lastTrigger: null, lastTriggerIndex: 0, pending: null, polling: false, lastPoll: 0, updatedAt: null, offlineCached: false, watchlist: loadWatchlist(), savedMap: loadSavedMap(), readSet: loadReadSet(), profile: loadProfile() };
     applyTheme(state.themeMode);
     let briefingRequestId = 0;
     let archiveRequestId = 0;
@@ -1166,7 +1314,7 @@
         fleet_filter_deliveries: "Delivery Delays",
         fleet_filter_expansion: "Fleet Expansion",
         fleet_filter_mro: "MRO Bottlenecks",
-        fleet_thy_impact: "THY & Pegasus Operational Impact:",
+        fleet_thy_impact: "Operator & Fleet Exposure:",
         fleet_impacted_carriers: "Key Impacted Carriers:",
         fleet_timeline: "Timeline Horizon:",
         fleet_source: "Source:",
@@ -1174,15 +1322,16 @@
         fleet_end: "End of Fleet Radar",
 
         cal_title: "Aviation Earnings & Traffic Calendar",
-        cal_desc: "Quarterly earnings calendar for Turkish Airlines (THY), Pegasus, Lufthansa Group, Airbus, Boeing, IAG, Ryanair; DHMI & IATA monthly passenger/cargo traffic releases and investor agendas.",
+        cal_desc: "Global airline & OEM quarterly financial calendar (Lufthansa Group, Emirates, IAG, Delta, Singapore Airlines, IndiGo, Ryanair, Turkish Airlines, Airbus, Boeing) and IATA / airport monthly traffic releases.",
         cal_stat_financial: "Quarterly Financials",
         cal_stat_traffic: "Monthly Traffic Reports",
         cal_stat_total: "Tracked Calendar Events",
         cal_filter_all: "All Events",
         cal_filter_fin: "Financial Results",
         cal_filter_trf: "Monthly Traffic",
-        cal_filter_turkey: "THY & Pegasus (TR)",
-        cal_filter_global: "Global & European Carriers",
+        cal_filter_europe: "Europe & Türkiye",
+        cal_filter_me_apac: "Middle East & APAC",
+        cal_filter_americas: "Americas & Global",
         cal_watchpoints_lbl: "Key Watchpoints & Metrics:",
         cal_category_lbl: "Category:",
         cal_ir_link: "Official Investor Relations ↗",
@@ -1230,7 +1379,7 @@
         story_flagship_report: "Flagship Outlook & Benchmark Publication",
 
         archive_title: "Archive date",
-        archive_note: "Previously collected stories, including the lower-score archive. Dates follow Istanbul time.",
+        archive_note: "Previously collected editions, including the extended archive. Edition cutover: 00:00 UTC+3.",
         archive_empty: "No saved briefing for this date."
       }
     };
@@ -1323,7 +1472,11 @@
       const archDateLbl = $("archive-date-lbl");
       if (archDateLbl) archDateLbl.textContent = t("archive_title");
       const archNoteTxt = $("archive-note-txt");
-      if (archNoteTxt) archNoteTxt.textContent = t("archive_note");
+      if (archNoteTxt) {
+        let localTz = "";
+        try { localTz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch { localTz = ""; }
+        archNoteTxt.textContent = t("archive_note") + (localTz ? ` Device timezone: ${localTz}.` : "");
+      }
       const archSearchLbl = $("archive-search-lbl");
       if (archSearchLbl) archSearchLbl.textContent = lang === "tr" ? "Çok günlü konu & havayolu arama (30–90 gün)" : "Multi-day topic & airline search (30–90d)";
       const archSearchInput = $("archive-search-input");
@@ -1448,11 +1601,11 @@
       if (!body) return;
       const q = entityName.toLowerCase();
       const fleetPrograms = ((state.data && state.data.fleet_watch && state.data.fleet_watch.programs) || []).filter(p => {
-        const hay = [p.title_en, p.engine_model, ...(p.aircraft_models || []), ...(p.affected_carriers || [])].filter(Boolean).join(" ").toLowerCase();
+        const hay = [p.title_en, p.engine_model, ...(p.aircraft_models || []), ...(p.affected_carriers_en || p.affected_carriers || [])].filter(Boolean).join(" ").toLowerCase();
         return hay.includes(q);
       });
       const calEvents = ((state.data && state.data.earnings_calendar && state.data.earnings_calendar.events) || []).filter(ev => {
-        const hay = [ev.entity, ev.ticker, ev.title_en].filter(Boolean).join(" ").toLowerCase();
+        const hay = [ev.entity_en || ev.entity, ev.entity, ev.ticker, ev.title_en].filter(Boolean).join(" ").toLowerCase();
         return hay.includes(q);
       });
       let html = "";
@@ -1463,7 +1616,7 @@
       }
       if (calEvents.length) {
         html += `<div class="dossier-sec"><div class="dossier-sec-head">📅 Earnings &amp; Traffic Calendar (${calEvents.length})</div>`
-          + calEvents.slice(0, 3).map(ev => `<div class="dossier-card"><strong>${escapeHtml(ev.title_en || ev.entity)} · ${escapeHtml(ev.date || "")}</strong><span>${escapeHtml(ev.watchpoints_en || ev.period_en || "")}</span></div>`).join("")
+          + calEvents.slice(0, 3).map(ev => `<div class="dossier-card"><strong>${escapeHtml(ev.title_en || ev.entity_en || ev.entity)} · ${escapeHtml(ev.date || "")}</strong><span>${escapeHtml(ev.watchpoints_en || ev.period_en || "")}</span></div>`).join("")
           + `</div>`;
       }
       html += `<div class="dossier-sec"><div class="dossier-sec-head">📰 30-Day Coverage Timeline ${isScanning ? "(Scanning…)" : `(${timelineStories.length})`}</div>`;
@@ -1687,13 +1840,32 @@
       writeJson(CACHED_BRIEFING_KEY, slim);
     }
 
+    function isStoryHomeCarrier(story) {
+      const hc = state.profile && state.profile.homeCarrier ? state.profile.homeCarrier.trim() : "";
+      if (!hc || hc === "Global") return false;
+      const hcShort = hc.replace(/\s+(?:Group|Airlines?|Airways|Air\s+Lines)\b/i, "").trim().toLowerCase();
+      return storyEntitiesList(story).some(ent => {
+        const el = ent.toLowerCase();
+        return el === hc.toLowerCase() || (hcShort.length >= 4 && el.includes(hcShort));
+      });
+    }
+
     function tagsHtml(story, withRegion) {
       const badges = state.page === "archive" ? new Set() : badgeSet(story);
       const level = LEVEL_LABELS[story.level];
       const isFlash = Boolean(story && (story.is_flash_alert || (story.badges && story.badges.includes("flash_alert"))));
-      const overnightBadge = (state.page !== "archive" && story.is_overnight) ? `<span class="yesterday-badge" lang="${state.uiLang}">${state.uiLang === "tr" ? "DÜN GECE" : "YESTERDAY"}</span>` : "";
+      const overnightBadge = (state.page !== "archive" && story.is_overnight) ? `<span class="yesterday-badge" lang="en">YESTERDAY</span>` : "";
       const rm = story && story.rival_move;
-      const rivalBadge = rm && rm.carrier ? `<span class="rival-badge" lang="${state.uiLang}">${escapeHtml(state.uiLang === "tr" ? `RAKİP HAMLESİ · ${rm.carrier}` : `RIVAL MOVE · ${rm.carrier}`)}</span>` : "";
+      const isHome = isStoryHomeCarrier(story);
+      const isNeutralDesk = !state.profile || !state.profile.homeCarrier || state.profile.homeCarrier === "Global";
+      let rivalBadge = "";
+      if (isHome) {
+        rivalBadge = `<span class="home-badge" lang="en">★ HOME CARRIER · ${escapeHtml(state.profile.homeCarrier)}</span>`;
+      } else if (rm && rm.carrier) {
+        rivalBadge = isNeutralDesk
+          ? `<span class="hub-badge" lang="en">HUB MOVE · ${escapeHtml(rm.carrier)}</span>`
+          : `<span class="rival-badge" lang="en">RIVAL MOVE · ${escapeHtml(rm.carrier)}</span>`;
+      }
       const archDate = (state.page === "archive" && story && story.archive_date) ? `<span class="archive-date-badge" lang="en">${escapeHtml(story.archive_date)}</span>` : "";
       const wlMatches = storyMatchesWatchlist(story);
       const wlBadge = wlMatches.length ? `<span lang="en" class="watchlist-badge">★ WATCHLIST · ${escapeHtml(wlMatches[0])}</span>` : "";
@@ -1727,7 +1899,8 @@
       const keepsCurrent = requestLatest && state.data;
       if (!keepsCurrent) $("content").innerHTML = renderSkeletonBriefing();
       try {
-        const cacheBuster = requestLatest ? `?view=${Date.now()}` : `?t=${Date.now()}`;
+        const homeParam = (state.profile && state.profile.homeCarrier) ? `&home_carrier=${encodeURIComponent(state.profile.homeCarrier)}` : "";
+        const cacheBuster = requestLatest ? `?view=${Date.now()}${homeParam}` : `?t=${Date.now()}${homeParam}`;
         const res = await fetch(`${BRIEFING_URL}${cacheBuster}`, {
           cache: "no-store",
           headers: { "Accept": "application/json" }
@@ -2270,7 +2443,8 @@
       const isTr = state.uiLang === "tr";
       let html = `<div class="airspace-intro" lang="${state.uiLang}">
         <strong>${escapeHtml(t("airspace_intro_title"))}</strong> — ${escapeHtml(t("airspace_intro_desc"))}
-      </div>`;
+      </div>
+      <div class="ops-disclaimer" role="note"><strong>Operational Dispatch Notice:</strong> Airspace classifications and FIR detour calculations are synthesized for executive situational awareness only — never use for flight planning, dispatch release, or navigation. Always consult official state AIPs and active NOTAMs.</div>`;
 
       if (radar.is_fallback || radar.feed_status === "offline_fallback") {
         html += `<div class="airspace-fallback-banner" style="background:#2A1F05;border:1px solid #FF9500;padding:10px 14px;margin-bottom:14px;display:flex;align-items:center;gap:10px;font-size:12px;color:#FFD60A" lang="${state.uiLang}">
@@ -2478,13 +2652,17 @@
         const sevClass = p.severity === "CRITICAL" ? "sev-critical" : (p.severity === "HIGH" ? "sev-high" : "sev-watch");
         const pillBg = p.severity === "CRITICAL" ? "#DC2626" : (p.severity === "HIGH" ? "#EA580C" : "#16A34A");
 
-        const affectedBadges = (p.affected_carriers || []).map(c => `<button type="button" class="fleet-tag" data-entity-dossier="${escapeHtml(c)}"><strong>🔎 ${escapeHtml(c)}</strong></button>`).join("");
+        const carrierList = Array.isArray(p.affected_carriers_en) && p.affected_carriers_en.length ? p.affected_carriers_en : (p.affected_carriers || []);
+        const affectedBadges = carrierList.map(c => `<button type="button" class="fleet-tag" data-entity-dossier="${escapeHtml(c)}"><strong>🔎 ${escapeHtml(c)}</strong></button>`).join("");
         const modelBadges = (p.aircraft_models || []).map(m => `<button type="button" class="fleet-tag" data-entity-dossier="${escapeHtml(m)}">${escapeHtml(m)}</button>`).join("");
 
-        const pCategory = isTr ? (p.category_tr || p.category_en) : (p.category_en || p.category_tr);
-        const pTitle = isTr ? (p.title_tr || p.title_en) : (p.title_en || p.title_tr);
-        const pStatus = isTr ? (p.current_status_tr || p.current_status_en) : (p.current_status_en || p.current_status_tr);
-        const pThyImpact = isTr ? (p.thy_pegasus_impact_tr || p.thy_pegasus_impact_en) : (p.thy_pegasus_impact_en || p.thy_pegasus_impact_tr);
+        const pCategory = p.category_en || p.category_tr || "";
+        const pTitle = p.title_en || p.title_tr || "";
+        const pStatus = p.current_status_en || p.current_status_tr || "";
+        const pExposure = p.operator_exposure_en || p.thy_pegasus_impact_en || "";
+        const pBadge = p.severity_badge_en || p.severity_badge || p.severity;
+        const pHorizon = p.timeline_horizon_en || p.timeline_horizon || "";
+        const pSourceRef = p.source_reference_en || p.source_reference || "";
 
         html += `<div class="fleet-card ${sevClass}">
           <div class="fleet-card-head">
@@ -2492,22 +2670,22 @@
               <span class="eyebrow" style="color:var(--muted)">${escapeHtml(pCategory)}</span>
               <h3 class="fleet-card-title">${escapeHtml(pTitle)}</h3>
             </div>
-            <span class="fleet-pill" style="background:${pillBg}">${escapeHtml(p.severity_badge || p.severity)}</span>
+            <span class="fleet-pill" style="background:${pillBg}">${escapeHtml(pBadge)}</span>
           </div>
           <div class="fleet-tags">
             <span class="fleet-tag" style="background:var(--paper-2);font-weight:600">${escapeHtml(p.engine_model)}</span>
             ${modelBadges}
           </div>
           <p class="fleet-desc">${escapeHtml(pStatus)}</p>
-          ${pThyImpact ? `<div class="fleet-thy-box" lang="${state.uiLang}"><strong>${escapeHtml(t("fleet_thy_impact"))}</strong> ${escapeHtml(pThyImpact)}</div>` : ""}
+          ${pExposure ? `<div class="fleet-thy-box" lang="en"><strong>${escapeHtml(t("fleet_thy_impact"))}</strong> ${escapeHtml(pExposure)}</div>` : ""}
           ${Array.isArray(p.live_signals) && p.live_signals.length ? `<div style="margin:8px 0;padding:8px 10px;background:var(--paper-2);border-left:3px solid #C70A0C;font:400 12.5px/1.45 var(--sans)">
-            <strong>${escapeHtml(isTr ? "Son Doğrulanmış Gelişmeler (Brifing Akışı):" : "Latest Verified Developments (Briefing Feed):")}</strong>
+            <strong>Latest Verified Developments (Briefing Feed):</strong>
             ${p.live_signals.map(sig => `<a href="${safeExternalUrl(sig.url)}" target="_blank" rel="noopener noreferrer" style="display:block;margin-top:3px;color:inherit;text-decoration:underline">${escapeHtml(sig.headline)}${sig.source ? ` · ${escapeHtml(sig.source)}` : ""} ↗</a>`).join("")}
           </div>` : ""}
           <div style="font:400 12.5px/1.4 var(--sans);color:var(--muted)"><strong>${escapeHtml(t("fleet_impacted_carriers"))}</strong> <div class="fleet-tags" style="display:inline-flex">${affectedBadges}</div></div>
           <div class="fleet-footer">
-            <span>${escapeHtml(t("fleet_timeline"))} <strong>${escapeHtml(p.timeline_horizon || "")}</strong></span>
-            <span>${escapeHtml(t("fleet_source"))} ${escapeHtml(p.source_reference || "")}</span>
+            <span>${escapeHtml(t("fleet_timeline"))} <strong>${escapeHtml(pHorizon)}</strong></span>
+            <span>${escapeHtml(t("fleet_source"))} ${escapeHtml(pSourceRef)}</span>
           </div>
         </div>`;
       });
@@ -2516,10 +2694,57 @@
       $("content").innerHTML = html;
     }
 
+    function eventRegionGroup(e) {
+      const reg = String(e.region || "").toLowerCase();
+      if (reg === "europe") return "EUROPE";
+      if (reg === "middle_east" || reg === "asia_pacific" || reg.includes("middle east") || reg.includes("asia")) return "ME_APAC";
+      if (reg === "americas" || reg === "global") return "AMERICAS";
+      const country = String(e.country_en || e.country || "").toLowerCase();
+      if (/uae|qatar|india|singapore|china|japan|australia/.test(country)) return "ME_APAC";
+      if (/united states|canada|brazil|global/.test(country)) return "AMERICAS";
+      return "EUROPE";
+    }
+
+    function downloadCalendarIcs(evId) {
+      const cal = state.data && state.data.earnings_calendar;
+      const ev = cal && Array.isArray(cal.events) ? cal.events.find(item => String(item.id || "") === String(evId || "")) : null;
+      if (!ev || !ev.date) return;
+      const dtStart = String(ev.date).replace(/-/g, "");
+      const nextDay = shiftDate(ev.date, 1).replace(/-/g, "");
+      const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+      const summary = (ev.title_en || ev.entity_en || ev.entity || "Aviation Calendar Event").replace(/[,;\\]/g, " ");
+      const desc = [ev.period_en || ev.period || "", ev.watchpoints_en || "", ev.official_url || ""].filter(Boolean).join(" — ").replace(/\r?\n/g, " ");
+      const icsLines = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//The Aviation Briefing//Executive Calendar//EN",
+        "CALSCALE:GREGORIAN",
+        "BEGIN:VEVENT",
+        `UID:${ev.id || dtStart}@aviationbriefing.app`,
+        `DTSTAMP:${stamp}`,
+        `DTSTART;VALUE=DATE:${dtStart}`,
+        `DTEND;VALUE=DATE:${nextDay}`,
+        `SUMMARY:${summary}`,
+        `DESCRIPTION:${desc}`,
+        "END:VEVENT",
+        "END:VCALENDAR"
+      ].join("\r\n");
+      const blob = new Blob([icsLines], { type: "text/calendar;charset=utf-8" });
+      const blobUrl = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = blobUrl;
+      a.download = `${(ev.id || "aviation-event").replace(/[^a-z0-9_-]/gi, "-")}.ics`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
+      showToast("Calendar invite (.ics) downloaded");
+    }
+
     function renderEarningsCalendarPage() {
       const cal = state.data && state.data.earnings_calendar ? state.data.earnings_calendar : null;
       if (!cal || !cal.events || !cal.events.length) {
-        $("content").innerHTML = `<div class="state">Aktif bilanço ve trafik takvimi kaydı bulunamadı.</div><div class="end">— Takvim Sonu —</div>`;
+        $("content").innerHTML = `<div class="state">${escapeHtml(t("cal_empty"))}</div><div class="end">— ${escapeHtml(t("cal_end"))} —</div>`;
         return;
       }
       const filter = state.calendarFilter || "All";
@@ -2530,17 +2755,15 @@
         visible = allEvents.filter(e => e.event_type === "financial_results");
       } else if (filter === "TRAFFIC") {
         visible = allEvents.filter(e => e.event_type === "traffic_report");
-      } else if (filter === "TURKEY") {
-        visible = allEvents.filter(e => e.country === "Türkiye");
-      } else if (filter === "GLOBAL") {
-        visible = allEvents.filter(e => e.country !== "Türkiye");
+      } else if (filter === "EUROPE" || filter === "ME_APAC" || filter === "AMERICAS") {
+        visible = allEvents.filter(e => eventRegionGroup(e) === filter);
       }
 
-      const turkeyCount = allEvents.filter(e => e.country === "Türkiye").length;
-      const globalCount = allEvents.filter(e => e.country !== "Türkiye").length;
+      const europeCount = allEvents.filter(e => eventRegionGroup(e) === "EUROPE").length;
+      const meApacCount = allEvents.filter(e => eventRegionGroup(e) === "ME_APAC").length;
+      const americasCount = allEvents.filter(e => eventRegionGroup(e) === "AMERICAS").length;
 
-      const isTr = state.uiLang === "tr";
-      let html = `<div class="calendar-intro" lang="${state.uiLang}">
+      let html = `<div class="calendar-intro" lang="en">
         <strong>${escapeHtml(t("cal_title"))}</strong> — ${escapeHtml(t("cal_desc"))}
       </div>`;
 
@@ -2563,9 +2786,10 @@
         ["All", t("cal_filter_all"), allEvents.length],
         ["FINANCIAL", t("cal_filter_fin"), cal.financial_count || 0],
         ["TRAFFIC", t("cal_filter_trf"), cal.traffic_count || 0],
-        ["TURKEY", t("cal_filter_turkey"), turkeyCount],
-        ["GLOBAL", t("cal_filter_global"), globalCount]
-      ];
+        ["EUROPE", t("cal_filter_europe"), europeCount],
+        ["ME_APAC", t("cal_filter_me_apac"), meApacCount],
+        ["AMERICAS", t("cal_filter_americas"), americasCount]
+      ].filter(([k, , c]) => k === "All" || c > 0);
 
       html += `<nav class="filters" aria-label="Filter calendar events"><div class="filters-inner">
         ${filterOptions.map(([val, label, cnt]) =>
@@ -2579,21 +2803,20 @@
         const isReported = e.status === "REPORTED";
         const cardBorderCls = isToday ? "card-today" : (isThisWeek ? "card-this-week" : (isReported ? "card-reported" : "card-upcoming"));
         const badgeCls = isToday ? "cal-badge-today" : (isThisWeek ? "cal-badge-urgent" : (isReported ? "cal-badge-reported" : "cal-badge-upcoming"));
-        const typeLabel = isTr
-          ? (e.event_type_tr || (e.event_type === "financial_results" ? "Bilanço & Finansallar" : "Aylık Trafik"))
-          : (e.event_type_en || (e.event_type === "financial_results" ? "Financial Results" : "Monthly Traffic"));
-        const ePeriod = isTr ? (e.period || "") : (e.period_en || e.period || "");
+        const typeLabel = e.event_type_en || (e.event_type === "financial_results" ? "Financial Results" : "Monthly Traffic");
+        const ePeriod = e.period_en || e.period || "";
+        const entityLabel = e.entity_en || e.entity || "";
+        const countryLabel = e.country_en || e.country || "";
+        const eTitle = e.title_en || entityLabel;
+        const eBadge = e.badge_en || e.badge_tr || "";
+        const eWatch = e.watchpoints_en || e.watchpoints_tr || "";
 
-        const eTitle = isTr ? (e.title_tr || e.title_en || e.entity) : (e.title_en || e.title_tr || e.entity);
-        const eBadge = isTr ? (e.badge_tr || e.badge_en) : (e.badge_en || e.badge_tr);
-        const eWatch = isTr ? (e.watchpoints_tr || e.watchpoints_en) : (e.watchpoints_en || e.watchpoints_tr);
-
-        html += `<div class="calendar-card ${cardBorderCls}" lang="${state.uiLang}">
+        html += `<div class="calendar-card ${cardBorderCls}" lang="en">
           <div class="calendar-card-head">
             <div>
               <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px">
                 <span class="eyebrow" style="color:var(--muted)">${escapeHtml(typeLabel)}</span>
-                <span class="cal-country-badge">${escapeHtml(e.country || "")}</span>
+                <span class="cal-country-badge">${escapeHtml(countryLabel)}</span>
               </div>
               <h3 class="calendar-card-title">${escapeHtml(eTitle)}</h3>
             </div>
@@ -2601,14 +2824,14 @@
           </div>
 
           <div class="calendar-meta-row">
-            <button type="button" class="calendar-pill-entity entity-inline-btn" data-entity-dossier="${escapeHtml(e.entity)}">🔎 ${escapeHtml(e.entity)}</button>
+            <button type="button" class="calendar-pill-entity entity-inline-btn" data-entity-dossier="${escapeHtml(entityLabel)}">🔎 ${escapeHtml(entityLabel)}</button>
             <span class="calendar-pill-ticker">${escapeHtml(e.ticker)}</span>
             <span class="calendar-pill-period">${escapeHtml(ePeriod)}</span>
             <span class="calendar-pill-date">📅 ${escapeHtml(e.date)}</span>
           </div>
 
           ${e.matched_headline ? `<div style="margin:6px 0;padding:6px 10px;background:rgba(22,163,74,0.08);border-left:3px solid #16A34A;font:400 12px/1.4 var(--sans)">
-            <strong>✓ ${escapeHtml(isTr ? "Doğrulanan Haber:" : "Verified Release:")}</strong> ${escapeHtml(e.matched_headline)}
+            <strong>✓ Verified Release:</strong> ${escapeHtml(e.matched_headline)}
           </div>` : ""}
 
           ${eWatch ? `<div class="calendar-watch-box">
@@ -2617,7 +2840,10 @@
 
           <div class="calendar-card-footer">
             <span>${escapeHtml(t("cal_category_lbl"))} <strong>${escapeHtml(typeLabel)}</strong></span>
-            ${e.official_url ? `<a class="calendar-ir-btn" href="${safeExternalUrl(e.official_url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t("cal_ir_link"))}</a>` : ""}
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <button type="button" class="ics-btn" data-cal-ics="${escapeHtml(e.id || '')}">📅 Add .ics</button>
+              ${e.official_url ? `<a class="calendar-ir-btn" href="${safeExternalUrl(e.official_url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t("cal_ir_link"))}</a>` : ""}
+            </div>
           </div>
         </div>`;
       });
@@ -2841,8 +3067,14 @@
       let html = stories.length ? "" : `<div class="state">${EMPTY_TEXT}</div>`;
       const radar = state.data && state.data.airspace_radar;
       const traffic = radar && radar.global_traffic;
+      if (state.page === "briefing" && showBlock) {
+        html += renderOnboardingBanner();
+      }
       if (state.page === "briefing" && showBlock && state.data && state.data.executive_digest) {
         html += renderExecutiveDigest(state.data.executive_digest);
+      }
+      if (state.page === "briefing" && showBlock) {
+        html += renderWaitlistBanner();
       }
       if (traffic && state.page === "briefing" && showBlock) {
         html += renderTrafficPanel(traffic);
@@ -3431,7 +3663,8 @@
       state.polling = true;
       state.lastPoll = Date.now();
       try {
-        const res = await fetch(`${BRIEFING_URL}?t=${Date.now()}`, { cache: "no-store", headers: { "Accept": "application/json" } });
+        const homeParam = (state.profile && state.profile.homeCarrier) ? `&home_carrier=${encodeURIComponent(state.profile.homeCarrier)}` : "";
+        const res = await fetch(`${BRIEFING_URL}?t=${Date.now()}${homeParam}`, { cache: "no-store", headers: { "Accept": "application/json" } });
         if (!res.ok || !(res.headers.get("content-type") || "").includes("application/json")) return;
         const data = await res.json();
         state.offlineCached = false;
@@ -3454,6 +3687,187 @@
       state.pending = data;
       $("new-pill").textContent = `↑ ${label}`;
       $("new-pill").hidden = false;
+    }
+
+    function renderOnboardingBanner() {
+      if ((state.profile && state.profile.onboarded) || safeStorage.get(ONBOARD_DISMISSED_KEY) === "1") return "";
+      return `<div class="onboard-card" role="region" aria-label="Personalize your aviation desk">
+        <div class="onboard-copy">
+          <strong>Tailor Your Aviation Executive Desk</strong>
+          Choose your role (Airline Strategy, Network &amp; Fleet, Leasing, OEM/MRO) and primary hub carrier to customize Competitor Watch and Watchlist alerts.
+        </div>
+        <div class="onboard-actions">
+          <button type="button" class="onboard-btn" data-open-account="1">Configure Desk</button>
+          <button type="button" class="onboard-dismiss" data-dismiss-onboard="1" aria-label="Dismiss onboarding card">✕</button>
+        </div>
+      </div>`;
+    }
+
+    function renderWaitlistBanner() {
+      if ((state.profile && state.profile.email) || safeStorage.get(WAITLIST_DISMISSED_KEY) === "1") return "";
+      return `<div class="waitlist-card" role="region" aria-label="Daily Briefing and Founder Early Access">
+        <div class="waitlist-top">
+          <div>
+            <div class="waitlist-kicker">Founder Early Access · Unlocked Free</div>
+            <div class="waitlist-title">Get the 60-Second Morning Aviation Dispatch</div>
+          </div>
+          <button type="button" class="onboard-dismiss" style="color:#C6C8D0;border-color:#3A3D47" data-dismiss-waitlist="1" aria-label="Dismiss newsletter banner">✕</button>
+        </div>
+        <div class="waitlist-sub">Join airline executives, fleet planners, and aviation lessors receiving verified daily route, OEM, and FIR intelligence — plus lock in complimentary Founder Pro access.</div>
+        <form class="waitlist-form" data-waitlist-form="1">
+          <input type="email" name="email" maxlength="180" required placeholder="Work or personal email (e.g. name@carrier.com)" autocomplete="email" aria-label="Email address">
+          <button type="submit">Join Free Access</button>
+        </form>
+      </div>`;
+    }
+
+    let deleteConfirmArmed = false;
+    function syncAccountUi() {
+      const p = state.profile || {};
+      const carrierShort = p.homeCarrier && p.homeCarrier !== "Global" ? p.homeCarrier.split(" ")[0] : "Global";
+      if ($("btn-account")) {
+        $("btn-account").textContent = p.email ? `👤 ${carrierShort}` : (p.onboarded ? `👤 ${carrierShort}` : "👤 Desk");
+      }
+      if ($("drawer-account-label")) {
+        $("drawer-account-label").textContent = p.email ? "Founder Synced" : `${carrierShort} Desk`;
+      }
+      if ($("acct-role-select") && p.role) $("acct-role-select").value = p.role;
+      if ($("acct-carrier-select") && p.homeCarrier) $("acct-carrier-select").value = p.homeCarrier;
+      if ($("acct-email-input") && p.email) $("acct-email-input").value = p.email;
+      if ($("acct-tier-pill")) $("acct-tier-pill").textContent = p.tierLabel || "Founder Early Access · Free";
+      if ($("acct-sync-status")) {
+        $("acct-sync-status").textContent = p.email
+          ? `Synced as ${p.email} (${p.accountId || "active"}). Watchlist & Founder Pro status backed up.`
+          : "Not signed in — preferences are stored locally on this device.";
+      }
+    }
+    function openAccountDialog() {
+      const dlg = $("account-dialog");
+      if (!dlg) return;
+      deleteConfirmArmed = false;
+      if ($("acct-delete-btn")) {
+        $("acct-delete-btn").classList.remove("confirming");
+        $("acct-delete-btn").textContent = "Delete Account & Erase All Data";
+      }
+      syncAccountUi();
+      if (typeof dlg.showModal === "function" && !dlg.open) dlg.showModal();
+      else dlg.setAttribute("open", "");
+    }
+    function closeAccountDialog() {
+      const dlg = $("account-dialog");
+      if (!dlg) return;
+      if (typeof dlg.close === "function" && dlg.open) dlg.close();
+      else dlg.removeAttribute("open");
+    }
+    async function postCommercialAction(bodyObj) {
+      const postEndpoint = resolveApiUrl(BRIEFING_URL);
+      const res = await fetch(postEndpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify(bodyObj)
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(json.error || "Request could not be completed.");
+      return json;
+    }
+    async function subscribeAndSyncEmail(rawEmail) {
+      const email = String(rawEmail || "").trim().toLowerCase();
+      if (!email || !email.includes("@")) {
+        showToast("Please enter a valid email address.");
+        return;
+      }
+      try {
+        const subRes = await postCommercialAction({
+          action: "subscribe",
+          email,
+          role: state.profile.role || "airline_exec",
+          home_carrier: state.profile.homeCarrier || "Global",
+          region: "Global"
+        });
+        const token = subRes.account_token || state.profile.accountToken || "";
+        const syncRes = await postCommercialAction({
+          action: "sync_profile",
+          email,
+          account_token: token,
+          role: state.profile.role || "airline_exec",
+          home_carrier: state.profile.homeCarrier || "Global",
+          watchlist: state.watchlist,
+          saved_ids: [...state.savedMap.keys()]
+        });
+        saveProfile({
+          email,
+          accountId: syncRes.account_id || subRes.account_id || "",
+          accountToken: syncRes.account_token || token,
+          tierLabel: (subRes.entitlement && subRes.entitlement.label) || "Founder Early Access · Free",
+          onboarded: true
+        });
+        if (state.data) renderList();
+        showToast("Subscribed & synced Founder Early Access profile");
+      } catch (err) {
+        showToast(err.message || "Could not sync right now — saved on device.");
+      }
+    }
+    function applyDeskLens() {
+      const role = $("acct-role-select") ? $("acct-role-select").value : "airline_exec";
+      const homeCarrier = $("acct-carrier-select") ? $("acct-carrier-select").value : "Global";
+      const seeded = (ROLE_SEED_WATCHLIST[role] || DEFAULT_WATCHLIST).slice();
+      if (homeCarrier && homeCarrier !== "Global") seeded.unshift(homeCarrier);
+      const combined = seeded.concat(state.watchlist);
+      saveProfile({ role, homeCarrier, onboarded: true });
+      saveWatchlist(combined);
+      if (state.profile.email) {
+        postCommercialAction({
+          action: "sync_profile",
+          email: state.profile.email,
+          account_token: state.profile.accountToken,
+          role,
+          home_carrier: homeCarrier,
+          watchlist: state.watchlist,
+          saved_ids: [...state.savedMap.keys()]
+        }).catch(() => {});
+      }
+      closeAccountDialog();
+      loadBriefing(true);
+      showToast(`Desk configured: ${homeCarrier === "Global" ? "Global Neutral" : homeCarrier}`);
+    }
+    async function eraseAccountAndDeviceData() {
+      const btn = $("acct-delete-btn");
+      if (!deleteConfirmArmed) {
+        deleteConfirmArmed = true;
+        if (btn) {
+          btn.classList.add("confirming");
+          btn.textContent = "Tap Again to Permanently Erase Account & Data";
+        }
+        return;
+      }
+      deleteConfirmArmed = false;
+      if (state.profile && state.profile.email) {
+        try {
+          await postCommercialAction({
+            action: "delete_account",
+            email: state.profile.email,
+            account_token: state.profile.accountToken || ""
+          });
+        } catch { /* proceed with local wipe even if offline */ }
+      }
+      [
+        PROFILE_STORAGE_KEY,
+        WATCHLIST_STORAGE_KEY,
+        SAVED_STORAGE_KEY,
+        READ_STORAGE_KEY,
+        CACHED_BRIEFING_KEY,
+        ONBOARD_DISMISSED_KEY,
+        WAITLIST_DISMISSED_KEY
+      ].forEach(k => safeStorage.remove(k));
+      state.profile = loadProfile();
+      state.watchlist = DEFAULT_WATCHLIST.slice();
+      state.savedMap = new Map();
+      state.readSet = new Set();
+      syncAccountUi();
+      syncWorkspaceCounts();
+      closeAccountDialog();
+      if (state.data) renderList();
+      showToast("Account and all local data permanently erased");
     }
 
     document.addEventListener("DOMContentLoaded", () => {
@@ -3501,7 +3915,30 @@
         }, { passive: true });
       }
       syncWorkspaceCounts();
+      syncAccountUi();
       $("btn-share").addEventListener("click", shareBriefing);
+      if ($("btn-account")) $("btn-account").addEventListener("click", openAccountDialog);
+      if ($("footer-account-btn")) $("footer-account-btn").addEventListener("click", openAccountDialog);
+      if ($("drawer-account-btn")) {
+        $("drawer-account-btn").addEventListener("click", () => { closeDrawer(); openAccountDialog(); });
+      }
+      const acctDialog = $("account-dialog");
+      if (acctDialog) {
+        if ($("account-close")) $("account-close").addEventListener("click", closeAccountDialog);
+        if ($("account-done")) $("account-done").addEventListener("click", closeAccountDialog);
+        if ($("acct-save-lens")) $("acct-save-lens").addEventListener("click", applyDeskLens);
+        if ($("acct-delete-btn")) $("acct-delete-btn").addEventListener("click", eraseAccountAndDeviceData);
+        if ($("acct-sync-form")) {
+          $("acct-sync-form").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const inp = $("acct-email-input");
+            if (inp) subscribeAndSyncEmail(inp.value);
+          });
+        }
+        acctDialog.addEventListener("click", (e) => {
+          if (e.target === acctDialog) closeAccountDialog();
+        });
+      }
       if ($("btn-watchlist")) $("btn-watchlist").addEventListener("click", openWatchlistDialog);
       if ($("drawer-watchlist-btn")) {
         $("drawer-watchlist-btn").addEventListener("click", () => { closeDrawer(); openWatchlistDialog(); });
@@ -3616,7 +4053,37 @@
         $("mkt-toggle").textContent = open ? "Hide" : "All indicators";
         $("mkt-toggle").setAttribute("aria-expanded", String(open));
       });
+      $("content").addEventListener("submit", (e) => {
+        const wlForm = e.target.closest("[data-waitlist-form]");
+        if (wlForm) {
+          e.preventDefault();
+          const emailInput = wlForm.querySelector('input[name="email"]');
+          if (emailInput) subscribeAndSyncEmail(emailInput.value);
+        }
+      });
       $("content").addEventListener("click", (e) => {
+        const openAcctBtn = e.target.closest("[data-open-account]");
+        if (openAcctBtn) {
+          openAccountDialog();
+          return;
+        }
+        const dismissOnboard = e.target.closest("[data-dismiss-onboard]");
+        if (dismissOnboard) {
+          safeStorage.set(ONBOARD_DISMISSED_KEY, "1");
+          renderList();
+          return;
+        }
+        const dismissWaitlist = e.target.closest("[data-dismiss-waitlist]");
+        if (dismissWaitlist) {
+          safeStorage.set(WAITLIST_DISMISSED_KEY, "1");
+          renderList();
+          return;
+        }
+        const icsBtn = e.target.closest("[data-cal-ics]");
+        if (icsBtn) {
+          downloadCalendarIcs(icsBtn.dataset.calIcs);
+          return;
+        }
         const entityBtn = e.target.closest("[data-entity-dossier]");
         if (entityBtn) {
           e.stopPropagation();

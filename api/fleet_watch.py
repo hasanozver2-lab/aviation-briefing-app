@@ -95,12 +95,22 @@ def present_fleet_watch(fleet, now=None, stories=None):
     for p in result.get("programs", []):
         if p.get("title_en"):
             p["title"] = p["title_en"]
+        if p.get("severity_badge_en"):
+            p["severity_badge"] = p["severity_badge_en"]
         if p.get("status_badge_en"):
             p["status_badge"] = p["status_badge_en"]
         if p.get("summary_en"):
             p["summary"] = p["summary_en"]
+        if p.get("operator_exposure_en"):
+            p["operator_exposure"] = p["operator_exposure_en"]
+        elif p.get("thy_pegasus_impact_en"):
+            p["operator_exposure"] = p["thy_pegasus_impact_en"]
         if p.get("thy_impact_en"):
             p["thy_impact"] = p["thy_impact_en"]
+        if p.get("timeline_horizon_en"):
+            p["timeline_horizon"] = p["timeline_horizon_en"]
+        if p.get("source_reference_en"):
+            p["source_reference"] = p["source_reference_en"]
         if p.get("horizon_en"):
             p["horizon"] = p["horizon_en"]
     if stories:

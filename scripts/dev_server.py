@@ -28,6 +28,7 @@ PUBLIC_DIR = BASE_DIR / "public"
 API_DIR = BASE_DIR / "api"
 sys.path.insert(0, str(API_DIR))
 import _engine as engine
+import _commercial as commercial
 import briefing_store
 import github_store
 
@@ -122,11 +123,19 @@ class BriefingRequestHandler(SimpleHTTPRequestHandler):
         path = parsed.path
         query = urllib.parse.parse_qs(parsed.query)
 
-        # Kök dizin isteği -> index.html
-        if path in ("/", "/index.html"):
-            index_path = PUBLIC_DIR / "index.html"
-            if index_path.exists():
-                content = index_path.read_bytes()
+        # Kök dizin ve yasal sayfalar (/privacy, /terms)
+        html_routes = {
+            "/": "index.html",
+            "/index.html": "index.html",
+            "/privacy": "privacy.html",
+            "/privacy.html": "privacy.html",
+            "/terms": "terms.html",
+            "/terms.html": "terms.html",
+        }
+        if path in html_routes:
+            page_path = PUBLIC_DIR / html_routes[path]
+            if page_path.exists():
+                content = page_path.read_bytes()
                 self.send_response(200)
                 self.send_header("Content-Type", "text/html; charset=utf-8")
                 self.send_header("Content-Length", str(len(content)))
@@ -154,6 +163,7 @@ class BriefingRequestHandler(SimpleHTTPRequestHandler):
         # API: Brifing verisini al
         if path == "/api/briefing":
             mode = query.get("mode", ["daily"])[0]
+            home_carrier = (query.get("home_carrier") or [None])[0]
             try:
                 search_q = (query.get("search") or [""])[0].strip()
                 if search_q:
@@ -162,7 +172,12 @@ class BriefingRequestHandler(SimpleHTTPRequestHandler):
                     self.send_json(data)
                     return
                 try:
-                    data = engine.get_ready_briefing(mode=mode, date=query.get("date", [None])[0], include_low=engine.wants_low(query))
+                    data = engine.get_ready_briefing(
+                        mode=mode,
+                        date=query.get("date", [None])[0],
+                        include_low=engine.wants_low(query),
+                        home_carrier=home_carrier,
+                    )
                 except engine.BriefingNotFound:
                     data = engine.get_briefing(mode=mode, force_refresh=False, date=query.get("date", [None])[0], include_low=engine.wants_low(query))
                 self.send_json(data)
@@ -189,6 +204,25 @@ class BriefingRequestHandler(SimpleHTTPRequestHandler):
         parsed = urllib.parse.urlparse(self.path)
         path = parsed.path
         query = urllib.parse.parse_qs(parsed.query)
+
+        if path in ("/api", "/api/briefing"):
+            try:
+                length = int(self.headers.get("Content-Length") or "0")
+            except ValueError:
+                length = 0
+            if length > 32768:
+                self.send_json({"error": "Payload too large."}, status=413)
+                return
+            try:
+                raw_body = self.rfile.read(length).decode("utf-8") if length > 0 else "{}"
+                payload = json.loads(raw_body)
+                result = commercial.handle_commercial_action(payload)
+                self.send_json(result, status=200)
+            except (json.JSONDecodeError, ValueError) as e:
+                self.send_json({"error": str(e)}, status=400)
+            except Exception as e:
+                self.send_json({"error": str(e)}, status=500)
+            return
 
         if path == "/api/refresh":
             mode = query.get("mode", ["daily"])[0]

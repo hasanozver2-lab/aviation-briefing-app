@@ -17,11 +17,22 @@ API_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(API_DIR))
 try:
     import _engine as engine
+    import _commercial as commercial
 except ImportError:
     from . import _engine as engine
+    from . import _commercial as commercial
+
+MAX_POST_BYTES = 32768
 
 
 class handler(BaseHTTPRequestHandler):
+    def do_OPTIONS(self):
+        self.send_response(204)
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization")
+        self.end_headers()
+
     def do_GET(self):
         parsed = urllib.parse.urlparse(self.path)
         path = parsed.path
@@ -35,12 +46,19 @@ class handler(BaseHTTPRequestHandler):
                 return
             try:
                 search_q = (query.get("search") or [""])[0].strip()
+                home_carrier = (query.get("home_carrier") or [None])[0]
                 if search_q:
                     days_val = (query.get("days") or ["30"])[0]
                     data = engine.search_briefing_archive(search_q, days=days_val)
                 else:
-                    data = engine.get_ready_briefing(mode=mode, date=query.get("date", [None])[0], include_low=engine.wants_low(query))
-                self.send_json(data, cache_control="public, s-maxage=60, stale-while-revalidate=300")
+                    data = engine.get_ready_briefing(
+                        mode=mode,
+                        date=query.get("date", [None])[0],
+                        include_low=engine.wants_low(query),
+                        home_carrier=home_carrier,
+                    )
+                cache_hdr = "no-store" if home_carrier else "public, s-maxage=60, stale-while-revalidate=300"
+                self.send_json(data, cache_control=cache_hdr)
             except engine.BriefingNotFound as e:
                 self.send_json({"error": str(e)}, status=404)
             except ValueError as e:
@@ -48,6 +66,24 @@ class handler(BaseHTTPRequestHandler):
             except Exception as e:
                 self.send_json({"error": "Briefing generation failed"}, status=500)
             return
+
+        # 1b. Legal Pages (/privacy, /terms) for App Store & Google Play Compliance
+        legal_pages = {
+            "/privacy": "privacy.html",
+            "/privacy.html": "privacy.html",
+            "/terms": "terms.html",
+            "/terms.html": "terms.html",
+        }
+        if path in legal_pages:
+            legal_file = PUBLIC_DIR / legal_pages[path]
+            if legal_file.exists():
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Cache-Control", "public, max-age=3600")
+                self.send_header("X-Content-Type-Options", "nosniff")
+                self.end_headers()
+                self.wfile.write(legal_file.read_bytes())
+                return
 
         # 2. Statik Dosyalar (Manifest, Icon, PNG PWA Assets)
         static_assets = {
@@ -89,6 +125,29 @@ class handler(BaseHTTPRequestHandler):
         self.wfile.write(b"Not Found")
 
     def do_POST(self):
+        parsed = urllib.parse.urlparse(self.path)
+        if "refresh" in parsed.path:
+            self.send_json({"error": "Briefing refreshes run in GitHub Actions."}, status=405)
+            return
+        if parsed.path in {"/api", "/api/briefing"}:
+            try:
+                length = int(self.headers.get("Content-Length") or "0")
+            except ValueError:
+                length = 0
+            if length > MAX_POST_BYTES:
+                self.send_json({"error": "Payload too large."}, status=413)
+                return
+            if length > 0:
+                try:
+                    raw_body = self.rfile.read(length).decode("utf-8")
+                    payload = json.loads(raw_body)
+                    result = commercial.handle_commercial_action(payload)
+                    self.send_json(result, status=200)
+                except (json.JSONDecodeError, ValueError) as exc:
+                    self.send_json({"error": str(exc)}, status=400)
+                except Exception:
+                    self.send_json({"error": "Account action failed."}, status=500)
+                return
         self.do_GET()
 
     def send_json(self, data, status=200, cache_control="no-store"):

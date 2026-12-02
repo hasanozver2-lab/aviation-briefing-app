@@ -1,0 +1,21 @@
+{
+  "appId": "com.aviationbriefing.executive",
+  "appName": "Aviation Briefing",
+  "webDir": "public",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https",
+    "iosScheme": "capacitor"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 900,
+      "backgroundColor": "#0B0B0C",
+      "showSpinner": false
+    },
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#0B0B0C"
+    }
+  }
+}

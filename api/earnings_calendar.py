@@ -22,6 +22,40 @@ MONTHS_EN = {
 WINDOW_PAST_DAYS = 21
 WINDOW_FUTURE_DAYS = 95
 
+ENTITY_EN_MAP = {
+    "Türk Hava Yolları": "Turkish Airlines",
+    "Pegasus Hava Yolları": "Pegasus Airlines",
+    "DHMİ Genel Müdürlüğü": "DHMI Airports Authority",
+}
+
+COUNTRY_EN_MAP = {
+    "İrlanda": "Ireland",
+    "Küresel": "Global",
+    "Türkiye": "Türkiye",
+    "ABD": "United States",
+    "Fransa / Avrupa": "France / Europe",
+    "Fransa / Hollanda": "France / Netherlands",
+    "İngiltere / İspanya": "UK / Spain",
+    "Almanya": "Germany",
+    "Birleşik Arap Emirlikleri": "UAE",
+    "Singapur": "Singapore",
+    "Hindistan": "India",
+}
+
+COUNTRY_REGION_MAP = {
+    "Ireland": "Europe",
+    "Türkiye": "Europe",
+    "France / Europe": "Europe",
+    "France / Netherlands": "Europe",
+    "UK / Spain": "Europe",
+    "Germany": "Europe",
+    "United States": "Americas",
+    "UAE": "Middle East & Gulf",
+    "Singapore": "Asia-Pacific",
+    "India": "Asia-Pacific",
+    "Global": "Global",
+}
+
 MONTHLY_TRAFFIC_TEMPLATES = (
     {
         "slug": "ryanair-traffic",
@@ -327,11 +361,38 @@ QUARTERLY_FINANCIAL_TEMPLATES = (
     {
         "slug": "lha-cmd-dec", "month": 12, "day": 15, "fy_offset": 1, "q_tr": "{fy} Kapasite & Filo Rehberliği", "q_en": "{fy} Winter/Summer Investor Update",
         "entity": "Lufthansa Group", "match_terms": ("lufthansa",), "ticker": "LHA.DE", "country": "Almanya",
-        "official_url": "https://investor-relations.lufthansansagroup.com" if False else "https://investor-relations.lufthansagroup.com",
+        "official_url": "https://investor-relations.lufthansagroup.com",
         "title_tr": "Lufthansa Group Yatırımcı & {period_tr} Güncellemesi",
         "title_en": "Lufthansa Group {period_en} & Fleet Briefing",
         "watchpoints_tr": "Yeni yıl ASK kapasite büyüme planı, Allegris kabin dönüşüm hızı ve birim maliyet (CASK) hedefleri.",
         "watchpoints_en": "Next-year ASK capacity deployment, Allegris cabin retrofit pace, and unit cost targets.",
+    },
+    {
+        "slug": "emirates-h1", "month": 11, "day": 11, "fy_offset": 0, "q_tr": "1Y {fy} Finansal Sonuçları", "q_en": "H1 FY{fy}",
+        "entity": "Emirates Group", "match_terms": ("emirates",), "ticker": "EMIRATES", "country": "Birleşik Arap Emirlikleri",
+        "official_url": "https://www.emirates.com/media-centre",
+        "title_tr": "Emirates Group {period_tr} Sonuçları",
+        "title_en": "Emirates Group {period_en} Half-Year Financial Results",
+        "watchpoints_tr": "DXB transit talebi, kargo gelirleri ve geniş gövde kabin yenileme programı.",
+        "watchpoints_en": "DXB hub transfer yields, SkyCargo tonnage, and A380/777 cabin retrofit capex.",
+    },
+    {
+        "slug": "sia-h1", "month": 11, "day": 12, "fy_offset": 0, "q_tr": "1Y {fy} Finansal Sonuçları", "q_en": "H1 FY{fy}",
+        "entity": "Singapore Airlines Group", "match_terms": ("singapore airlines",), "ticker": "C6L.SI", "country": "Singapur",
+        "official_url": "https://www.singaporeair.com/en_UK/sg/about-us/information-for-investors/",
+        "title_tr": "Singapore Airlines {period_tr} Sonuçları",
+        "title_en": "Singapore Airlines Group {period_en} Financial Results",
+        "watchpoints_tr": "Asya-Pasifik yolcu birim gelirleri, Scoot doluluk oranı ve yakıt maliyeti yönetimi.",
+        "watchpoints_en": "Asia-Pacific passenger RASK moderation, Scoot LCC load factors, and Air India JV equity contribution.",
+    },
+    {
+        "slug": "indigo-q3", "month": 1, "day": 24, "fy_offset": 0, "q_tr": "3Ç {fy}", "q_en": "Q3 FY{fy}",
+        "entity": "IndiGo (InterGlobe Aviation)", "match_terms": ("indigo", "interglobe"), "ticker": "INDIGO.NS", "country": "Hindistan",
+        "official_url": "https://www.goindigo.in/information/investor-relations.html",
+        "title_tr": "IndiGo {period_tr} Finansal Sonuçları",
+        "title_en": "IndiGo {period_en} Financial Results",
+        "watchpoints_tr": " İç ve dış hat kapasite büyümesi, AOG telafisi ve A321XLR hazırlığı.",
+        "watchpoints_en": "Domestic & international ASK growth, PW1100G AOG mitigation costs, and A321XLR long-haul rollout.",
     },
 )
 
@@ -475,11 +536,17 @@ def load_calendar(now=None, stories=None):
         pub_status = "CONFIRMED_REPORTED" if (days_diff < 0 and has_doc) else ("PENDING_CONFIRMATION" if days_diff < 0 else "SCHEDULED")
         pub_status_tr = "Yayımlandı & Doğrulandı" if (days_diff < 0 and has_doc) else ("Yatırımcı İlişkileri Takvimi" if days_diff < 0 else "Planlandı")
         pub_status_en = "Published & Verified" if (days_diff < 0 and has_doc) else ("IR Schedule Window" if days_diff < 0 else "Scheduled")
+        entity_en = ENTITY_EN_MAP.get(ev["entity"], ev["entity"])
+        country_en = COUNTRY_EN_MAP.get(ev["country"], ev["country"])
+        region = COUNTRY_REGION_MAP.get(country_en, "Europe")
         items.append({
             "id": ev["id"],
             "entity": ev["entity"],
+            "entity_en": entity_en,
             "ticker": ev["ticker"],
             "country": ev["country"],
+            "country_en": country_en,
+            "region": region,
             "event_type": ev["event_type"],
             "event_type_label": "Financial Results" if ev["event_type"] == "financial_results" else "Monthly Traffic Report",
             "event_type_tr": "Financial Results" if ev["event_type"] == "financial_results" else "Monthly Traffic Report",
@@ -517,8 +584,9 @@ def load_calendar(now=None, stories=None):
     this_week_count = sum(1 for it in upcoming if it["days_diff"] <= 7)
 
     next_event = upcoming[0] if upcoming else None
-    highlight_en = f"Next release: {next_event['entity']} {next_event.get('period_en', next_event['period'])} ({next_event['badge_en']})" if next_event else "Active schedule"
-    highlight_tr = highlight_en
+    next_entity_en = (next_event.get("entity_en") or next_event["entity"]) if next_event else ""
+    highlight_en = f"Next release: {next_entity_en} {next_event.get('period_en', next_event['period'])} ({next_event['badge_en']})" if next_event else "Active schedule"
+    highlight_tr = f"En yakın açıklama: {next_event['entity']} ({next_event['badge_en']})" if next_event else highlight_en
 
     return {
         "status": "ok",

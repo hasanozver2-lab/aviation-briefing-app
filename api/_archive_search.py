@@ -9,8 +9,9 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
 
 try:
-    from . import briefing_store, feed_sources, language, narrative, story_lifecycle
+    from . import _commercial, briefing_store, feed_sources, language, narrative, story_lifecycle
 except ImportError:
+    import _commercial
     import briefing_store
     import feed_sources
     import language
@@ -153,6 +154,7 @@ def search_archives(query_text, days=DEFAULT_DAYS, now=None, reader=None):
     )[:MAX_RESULTS]
     for r in results:
         r.pop("_search_tier", None)
+    _commercial.enforce_commercial_copyright(results)
 
     return {
         "status": "ok",

@@ -45,6 +45,7 @@ try:
     from . import _sec_edgar
     from . import _archive_search
     from . import _route_intel
+    from . import _commercial
     from .urls import canonicalize_url
 except ImportError:
     import source_registry
@@ -70,6 +71,7 @@ except ImportError:
     import _sec_edgar
     import _archive_search
     import _route_intel
+    import _commercial
     from urls import canonicalize_url
 
 # Windows cp1254 encoding fix
@@ -1387,7 +1389,7 @@ class BriefingNotFound(LookupError):
     """No archive file exists for the requested day."""
 
 
-def get_ready_briefing(mode="daily", date=None, include_low=False, *, reader=None):
+def get_ready_briefing(mode="daily", date=None, include_low=False, *, home_carrier=None, reader=None):
     """Read a completed briefing; this function never collects feeds or calls an LLM.
 
     date=None serves today's archive (latest.json); date="YYYY-MM-DD" serves that day and raises
@@ -1448,6 +1450,10 @@ def get_ready_briefing(mode="daily", date=None, include_low=False, *, reader=Non
     snapshot["market"] = market_data.apply_display_settings(raw_market)
     snapshot["source_health"] = source_health.present_source_health(pipeline_status)
     live_stories = snapshot.get("stories") or []
+    _commercial.enforce_commercial_copyright(live_stories)
+    if home_carrier:
+        _commercial.apply_home_carrier_lens(live_stories, home_carrier)
+        snapshot["home_carrier"] = str(home_carrier).strip()[:60]
     route_pool = list(everything) if is_archive else list(live_stories)
     if date is None and is_archive and len(route_pool) < 40:
         prev_key = story_lifecycle.previous_day_key(snapshot.get("date") or today)
