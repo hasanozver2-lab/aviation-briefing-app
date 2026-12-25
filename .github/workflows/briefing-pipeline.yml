@@ -62,3 +62,17 @@ jobs:
             FORCE_ARG="--force"
           fi
           python scripts/run_pipeline.py $FORCE_ARG
+      - name: Dispatch Morning Digest and Flash FIR Alerts if configured
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          SMTP_FROM: ${{ secrets.SMTP_FROM }}
+          ALERT_EMAIL_RECIPIENTS: ${{ secrets.ALERT_EMAIL_RECIPIENTS }}
+          PUBLIC_APP_URL: ${{ secrets.PUBLIC_APP_URL }}
+          BRIEFING_STORE: github
+        run: |
+          python scripts/dispatch_alerts.py || echo "Alert dispatch skipped or non-fatal warning"

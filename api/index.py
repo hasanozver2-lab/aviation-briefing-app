@@ -85,9 +85,26 @@ class handler(BaseHTTPRequestHandler):
                 self.wfile.write(legal_file.read_bytes())
                 return
 
-        # 2. Statik Dosyalar (Manifest, Icon, PNG PWA Assets)
+        # 1c. Mobile Universal Links / App Links (/.well-known/*)
+        well_known_files = {
+            "/.well-known/apple-app-site-association": "apple-app-site-association",
+            "/.well-known/assetlinks.json": "assetlinks.json",
+        }
+        if path in well_known_files:
+            wk_file = PUBLIC_DIR / ".well-known" / well_known_files[path]
+            if wk_file.exists():
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Cache-Control", "public, max-age=3600")
+                self.send_header("X-Content-Type-Options", "nosniff")
+                self.end_headers()
+                self.wfile.write(wk_file.read_bytes())
+                return
+
+        # 2. Statik Dosyalar (Manifest, Service Worker, Icon, PNG PWA Assets)
         static_assets = {
             "manifest.json": "application/manifest+json; charset=utf-8",
+            "sw.js": "application/javascript; charset=utf-8",
             "icon.svg": "image/svg+xml",
             "apple-touch-icon.png": "image/png",
             "favicon-32.png": "image/png",
@@ -102,7 +119,8 @@ class handler(BaseHTTPRequestHandler):
             if asset_file.exists():
                 self.send_response(200)
                 self.send_header("Content-Type", static_assets[asset_name])
-                self.send_header("Cache-Control", "public, max-age=86400")
+                cache_policy = "no-cache" if asset_name == "sw.js" else "public, max-age=86400"
+                self.send_header("Cache-Control", cache_policy)
                 self.end_headers()
                 self.wfile.write(asset_file.read_bytes())
                 return

@@ -55,7 +55,7 @@ def day_payload(collected, now):
     radar = collected.get("airspace_radar") or airspace_radar.load_radar(now=now)
     calendar = collected.get("earnings_calendar") or earnings_calendar.load_calendar(now=now)
     fleet = collected.get("fleet_watch") or fleet_watch.load_fleet_watch()
-    payload = {**head, "market": collected["market"], "airspace_radar": radar, "earnings_calendar": calendar, "fleet_watch": fleet, "last_pipeline_run_at": timestamp(now), "stories": collected["stories"]}
+    payload = {**head, "market": collected["market"], "equities_watch": collected.get("equities_watch") or {}, "airspace_radar": radar, "earnings_calendar": calendar, "fleet_watch": fleet, "last_pipeline_run_at": timestamp(now), "stories": collected["stories"]}
     if collected.get("morning_deep_scan") or story_lifecycle.is_morning_deep_window(now):
         payload["morning_deep_scan"] = True
     if collected.get("force_morning_reset"):

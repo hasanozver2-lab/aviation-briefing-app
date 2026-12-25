@@ -33,22 +33,36 @@ import briefing_store
 import github_store
 
 _last_git_fetch = 0
+_last_git_fetch_ok = False
+_http_json_cache = {}
+HTTP_CACHE_TTL_SECONDS = 60
 
 def fast_read_branch_json(pathname, repo_dir=None, remote="origin", branch="briefing-data"):
-    """Read directly from local tracking ref with at most 1 fetch per 60 seconds (no CDN lag)."""
-    global _last_git_fetch
+    """Read from local tracking ref when git fetch succeeds; seamlessly fall back to HTTPS raw JSON when git SSL is blocked."""
+    global _last_git_fetch, _last_git_fetch_ok
     now = time.time()
     tracking_ref = f"refs/remotes/{remote}/{branch}"
-    if now - _last_git_fetch > 60:
-        github_store._git(["fetch", "--quiet", remote, f"+refs/heads/{branch}:{tracking_ref}"], str(BASE_DIR), check=False)
+    if now - _last_git_fetch > HTTP_CACHE_TTL_SECONDS:
+        fetched = github_store._git(["fetch", "--quiet", remote, f"+refs/heads/{branch}:{tracking_ref}"], str(BASE_DIR), check=False)
+        _last_git_fetch_ok = (fetched.returncode == 0)
         _last_git_fetch = now
+
+    if not _last_git_fetch_ok:
+        cached = _http_json_cache.get(pathname)
+        if cached and (now - cached[0]) < HTTP_CACHE_TTL_SECONDS:
+            return cached[1]
+        remote_data = github_store.get_public_json(pathname, timeout=6)
+        if isinstance(remote_data, dict):
+            _http_json_cache[pathname] = (now, remote_data)
+            return remote_data
+
     shown = github_store._git(["show", f"{tracking_ref}:{github_store._safe_path(pathname)}"], str(BASE_DIR), check=False)
     if shown.returncode != 0:
-        return None
+        return github_store.get_public_json(pathname, timeout=6)
     try:
         return json.loads(shown.stdout.decode("utf-8"))
     except Exception:
-        return None
+        return github_store.get_public_json(pathname, timeout=6)
 
 briefing_store.read_json = fast_read_branch_json
 

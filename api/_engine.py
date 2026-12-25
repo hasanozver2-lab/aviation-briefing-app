@@ -46,6 +46,7 @@ try:
     from . import _archive_search
     from . import _route_intel
     from . import _commercial
+    from . import _equities
     from .urls import canonicalize_url
 except ImportError:
     import source_registry
@@ -72,6 +73,7 @@ except ImportError:
     import _archive_search
     import _route_intel
     import _commercial
+    import _equities
     from urls import canonicalize_url
 
 # Windows cp1254 encoding fix
@@ -1317,10 +1319,12 @@ def collect_run(market_database=None, recovered=None, deep_scan=None):
     radar_data = airspace_radar.present_radar(airspace_radar.load_radar(), stories=selected)
     calendar_data = earnings_calendar.load_calendar(stories=selected)
     fleet_data = fleet_watch.load_fleet_watch(stories=selected)
+    equities_raw = _equities.fetch_equities_snapshot()
     digest_data = _executive_intel.build_executive_digest(selected, market=market_panel, radar=radar_data, calendar=calendar_data)
     return {
         "stories": selected,
         "market": market_panel,
+        "equities_watch": equities_raw,
         "airspace_radar": radar_data,
         "earnings_calendar": calendar_data,
         "fleet_watch": fleet_data,
@@ -1462,6 +1466,11 @@ def get_ready_briefing(mode="daily", date=None, include_low=False, *, home_carri
             route_pool.extend(prev_snap["stories"])
     snapshot["route_radar"] = _route_intel.build_route_radar(route_pool)
     snapshot["fleet_watch"] = fleet_watch.present_fleet_watch(snapshot.get("fleet_watch"), now=now, stories=live_stories)
+    snapshot["equities_watch"] = _equities.present_equities_watch(
+        snapshot.get("equities_watch"),
+        market=raw_market or snapshot.get("market"),
+        stories=live_stories,
+    )
     if date is None:
         snapshot["earnings_calendar"] = earnings_calendar.load_calendar(now=now, stories=live_stories)
     radar = snapshot.get("airspace_radar")

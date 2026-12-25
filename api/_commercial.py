@@ -219,6 +219,11 @@ def handle_commercial_action(payload):
 
         store = _read_local_accounts()
         existing = store["profiles"].get(uid) or store["subscribers"].get(uid) or {}
+        raw_prefs = payload.get("alert_prefs") if isinstance(payload.get("alert_prefs"), dict) else (existing.get("alert_prefs") or {})
+        alert_prefs = {
+            "morning_digest": bool(raw_prefs.get("morning_digest", True)),
+            "fir_crisis_alerts": bool(raw_prefs.get("fir_crisis_alerts", True)),
+        }
         merged = {
             "account_id": uid,
             "email": email,
@@ -227,6 +232,7 @@ def handle_commercial_action(payload):
             "region": str(payload.get("region") or existing.get("region") or "Global")[:40],
             "watchlist": _clean_list(payload.get("watchlist")) if "watchlist" in payload else existing.get("watchlist", []),
             "saved_ids": _clean_list(payload.get("saved_ids"), max_items=100, max_len=160) if "saved_ids" in payload else existing.get("saved_ids", []),
+            "alert_prefs": alert_prefs,
             "updated_at": now_iso,
             "entitlement": {
                 "plan": "early_access_pro",

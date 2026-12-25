@@ -1,0 +1,18 @@
+{
+  "applinks": {
+    "apps": [],
+    "details": [
+      {
+        "appIDs": [
+          "TEAMID.com.aviationbriefing.executive"
+        ],
+        "components": [
+          {
+            "/": "/*",
+            "comment": "Open executive briefing and deep-linked story cards directly in the native iOS app"
+          }
+        ]
+      }
+    ]
+  }
+}
