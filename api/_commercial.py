@@ -20,8 +20,10 @@ from pathlib import Path
 
 try:
     from . import _executive_intel
+    from . import _telemetry
 except ImportError:
     import _executive_intel
+    import _telemetry
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 TERMS_REVIEW_PATH = BASE_DIR / "config" / "source_terms_review.json"
@@ -164,12 +166,32 @@ def _clean_list(values, max_items=50, max_len=80):
     return out
 
 
-def handle_commercial_action(payload):
-    """Process POST actions: subscribe, sync_profile, delete_account."""
+def handle_commercial_action(payload, headers=None):
+    """Process POST actions: subscribe, sync_profile, delete_account, track_event, admin_stats, admin_test_telegram."""
     if not isinstance(payload, dict):
         raise ValueError("Invalid JSON request body.")
     action = str(payload.get("action") or "").strip().lower()
     now_iso = datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+    if action == "track_event":
+        return _telemetry.record_client_event(payload.get("event"), headers=headers)
+
+    if action == "admin_stats":
+        _telemetry.verify_admin_access(payload.get("admin_key"))
+        return _telemetry.get_admin_dashboard_data()
+
+    if action == "admin_test_telegram":
+        _telemetry.verify_admin_access(payload.get("admin_key"))
+        dash = _telemetry.get_admin_dashboard_data()
+        k = dash.get("kpis") or {}
+        ping = _telemetry.notify_owner_telegram(
+            f"✈️ <b>Aviation Briefing — Owner Analytics Ping</b>\n"
+            f"• Unique Visitors Today: <b>{k.get('unique_today', 0)}</b> (All-Time: {k.get('unique_all_time', 0)})\n"
+            f"• PWA Installs / Opens: <b>{k.get('pwa_installs', 0)} / {k.get('standalone_opens', 0)}</b>\n"
+            f"• Offline Editions Downloaded: <b>{k.get('offline_downloads', 0)}</b>\n"
+            f"• Email Subscribers: <b>{k.get('subscribers_total', 0)}</b>"
+        )
+        return {"ok": True, "sent": bool(ping.get("sent")), "reason": ping.get("reason", "")}
 
     if action == "subscribe":
         email = str(payload.get("email") or "").strip().lower()
@@ -182,8 +204,7 @@ def handle_commercial_action(payload):
         uid = _account_id(email)
         token = issue_account_token(email)
 
-        store = _read_local_accounts()
-        store["subscribers"][uid] = {
+        record = {
             "account_id": uid,
             "email": email,
             "role": role_key,
@@ -193,7 +214,11 @@ def handle_commercial_action(payload):
             "tier": "early_access_pro",
             "subscribed_at": now_iso,
         }
+        store = _read_local_accounts()
+        is_new_sub = uid not in store["subscribers"]
+        store["subscribers"][uid] = record
         _write_local_accounts(store)
+        _telemetry.persist_subscriber(uid, record, notify=is_new_sub)
         return {
             "ok": True,
             "action": "subscribe",
@@ -218,7 +243,7 @@ def handle_commercial_action(payload):
         token = provided_token if verify_account_token(email, provided_token) else issue_account_token(email)
 
         store = _read_local_accounts()
-        existing = store["profiles"].get(uid) or store["subscribers"].get(uid) or {}
+        existing = store["profiles"].get(uid) or store["subscribers"].get(uid) or _telemetry.read_persisted_profile(uid) or {}
         raw_prefs = payload.get("alert_prefs") if isinstance(payload.get("alert_prefs"), dict) else (existing.get("alert_prefs") or {})
         alert_prefs = {
             "morning_digest": bool(raw_prefs.get("morning_digest", True)),
@@ -243,6 +268,7 @@ def handle_commercial_action(payload):
         }
         store["profiles"][uid] = merged
         _write_local_accounts(store)
+        _telemetry.persist_profile(uid, merged)
         return {
             "ok": True,
             "action": "sync_profile",
@@ -261,8 +287,9 @@ def handle_commercial_action(payload):
                 store = _read_local_accounts()
                 removed_sub = store["subscribers"].pop(uid, None) is not None
                 removed_prof = store["profiles"].pop(uid, None) is not None
-                removed_server = removed_sub or removed_prof
                 _write_local_accounts(store)
+                removed_kv = _telemetry.erase_persisted_account(uid)
+                removed_server = removed_sub or removed_prof or removed_kv
         return {
             "ok": True,
             "action": "delete_account",

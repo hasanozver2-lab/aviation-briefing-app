@@ -29,6 +29,7 @@ API_DIR = BASE_DIR / "api"
 sys.path.insert(0, str(API_DIR))
 import _engine as engine
 import _commercial as commercial
+import _telemetry as telemetry
 import briefing_store
 import github_store
 
@@ -137,7 +138,7 @@ class BriefingRequestHandler(SimpleHTTPRequestHandler):
         path = parsed.path
         query = urllib.parse.parse_qs(parsed.query)
 
-        # Kök dizin ve yasal sayfalar (/privacy, /terms)
+        # Kök dizin, yasal sayfalar ve yönetici ekranı (/privacy, /terms, /admin)
         html_routes = {
             "/": "index.html",
             "/index.html": "index.html",
@@ -145,6 +146,8 @@ class BriefingRequestHandler(SimpleHTTPRequestHandler):
             "/privacy.html": "privacy.html",
             "/terms": "terms.html",
             "/terms.html": "terms.html",
+            "/admin": "admin.html",
+            "/admin.html": "admin.html",
         }
         if path in html_routes:
             page_path = PUBLIC_DIR / html_routes[path]
@@ -185,6 +188,11 @@ class BriefingRequestHandler(SimpleHTTPRequestHandler):
                     data = engine.search_briefing_archive(search_q, days=days_val)
                     self.send_json(data)
                     return
+                if "view" in query and query.get("date", [None])[0] is None:
+                    try:
+                        telemetry.record_visit(self.headers)
+                    except Exception:
+                        pass
                 try:
                     data = engine.get_ready_briefing(
                         mode=mode,
@@ -230,8 +238,10 @@ class BriefingRequestHandler(SimpleHTTPRequestHandler):
             try:
                 raw_body = self.rfile.read(length).decode("utf-8") if length > 0 else "{}"
                 payload = json.loads(raw_body)
-                result = commercial.handle_commercial_action(payload)
+                result = commercial.handle_commercial_action(payload, headers=self.headers)
                 self.send_json(result, status=200)
+            except PermissionError as e:
+                self.send_json({"error": str(e)}, status=403)
             except (json.JSONDecodeError, ValueError) as e:
                 self.send_json({"error": str(e)}, status=400)
             except Exception as e:

@@ -22,9 +22,10 @@ import urllib.error
 import urllib.request
 
 try:
-    from . import _engine, briefing_store, story_lifecycle
+    from . import _engine, _telemetry, briefing_store, story_lifecycle
 except ImportError:
     import _engine
+    import _telemetry
     import briefing_store
     import story_lifecycle
 
@@ -100,6 +101,19 @@ def format_telegram_morning_digest(briefing, app_url=DEFAULT_PUBLIC_APP_URL):
                 lines.append(f"• <a href=\"{escape(url)}\">{head}</a> <i>({src})</i>")
             else:
                 lines.append(f"• {head} <i>({src})</i>")
+
+    if _telemetry.is_kv_configured():
+        try:
+            dash = _telemetry.get_admin_dashboard_data()
+            k = dash.get("kpis") or {}
+            lines.append(
+                f"\n📊 <i>Audience: {k.get('unique_all_time', 0)} readers · "
+                f"{k.get('pwa_installs', 0) + k.get('standalone_opens', 0)} PWA · "
+                f"{k.get('offline_downloads', 0)} offline · "
+                f"{k.get('subscribers_total', 0)} subscribers</i>"
+            )
+        except Exception:
+            pass
 
     clean_url = escape(app_url.rstrip("/"))
     lines.append(f"\n🔗 <a href=\"{clean_url}\">Open Executive Cockpit →</a>")

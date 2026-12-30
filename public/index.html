@@ -1210,6 +1210,19 @@
     const state = { uiLang: "en", themeMode: loadThemeMode(), page: "briefing", filter: "All", routeFilter: "All", newsSort: "latest", reportFilter: "All", airspaceFilter: "All", fleetFilter: "All", calendarFilter: "All", data: null, stories: [], dailyStories: [], reportStories: [], order: [], articleId: null, lastTrigger: null, lastTriggerIndex: 0, pending: null, polling: false, lastPoll: 0, updatedAt: null, offlineCached: false, watchlist: loadWatchlist(), savedMap: loadSavedMap(), readSet: loadReadSet(), profile: loadProfile() };
     applyTheme(state.themeMode);
     let briefingRequestId = 0;
+    let standaloneSessionLogged = false;
+    function trackTelemetry(eventName) {
+      try {
+        const postEndpoint = resolveApiUrl(BRIEFING_URL);
+        fetch(postEndpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Accept": "application/json" },
+          body: JSON.stringify({ action: "track_event", event: eventName }),
+          keepalive: true
+        }).catch(() => {});
+      } catch { /* ignored */ }
+    }
+    window.addEventListener("appinstalled", () => { trackTelemetry("pwa_install"); });
     let archiveRequestId = 0;
     state.archiveDate = "";
     state.archiveData = null;
@@ -3283,6 +3296,7 @@
       if (!state.articleId) rememberTrigger(key);
       state.articleId = key;
       markStoryRead(key);
+      trackTelemetry("story_open");
       renderArticle();
       $("article").classList.add("open");
       $("article").setAttribute("aria-hidden", "false");
@@ -3730,6 +3744,7 @@
       document.body.append(a);
       a.click();
       a.remove();
+      trackTelemetry("offline_download");
       setTimeout(() => URL.revokeObjectURL(a.href), 60000);
     }
 
@@ -3768,7 +3783,10 @@
         if (!request) return;
         installEvent = null;
         updateInstall();
-        try { await request.prompt(); }
+        try {
+          await request.prompt();
+          trackTelemetry("pwa_install");
+        }
         catch {
           const message = label("Installation unavailable.", "Kurulum kullanılamıyor.");
           if (sheet.open) status.textContent = message;
@@ -3799,7 +3817,10 @@
         }
       }).catch(() => {});
       share.onclick = async () => {
-        try { await navigator.share(qrFile ? {files:[qrFile]} : {title:"Aviation Briefing",url:APP_LINK}); }
+        try {
+          await navigator.share(qrFile ? {files:[qrFile]} : {title:"Aviation Briefing",url:APP_LINK});
+          trackTelemetry("qr_share");
+        }
         catch (e) {
           if (e.name !== "AbortError") status.textContent = label("Save the QR or copy the link.", "QR kodu indir veya bağlantıyı kopyala.");
         }
@@ -4529,6 +4550,10 @@
 
       if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
         navigator.serviceWorker.register("./sw.js").catch(() => {});
+      }
+      if (!standaloneSessionLogged && (window.navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches)) {
+        standaloneSessionLogged = true;
+        trackTelemetry("standalone_open");
       }
     });
   </script>

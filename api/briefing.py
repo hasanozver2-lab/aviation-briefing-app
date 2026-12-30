@@ -10,6 +10,7 @@ API_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(API_DIR))
 import _engine as engine
 import _commercial as commercial
+import _telemetry as telemetry
 
 MAX_POST_BYTES = 32768
 
@@ -37,6 +38,11 @@ class handler(BaseHTTPRequestHandler):
                 days_val = (query.get("days") or ["30"])[0]
                 data = engine.search_briefing_archive(search_q, days=days_val)
             else:
+                if "view" in query and query.get("date", [None])[0] is None:
+                    try:
+                        telemetry.record_visit(getattr(self, "headers", None))
+                    except Exception:
+                        pass
                 data = engine.get_ready_briefing(
                     mode=mode,
                     date=query.get("date", [None])[0],
@@ -65,8 +71,10 @@ class handler(BaseHTTPRequestHandler):
         try:
             raw_body = self.rfile.read(length).decode("utf-8")
             payload = json.loads(raw_body)
-            result = commercial.handle_commercial_action(payload)
+            result = commercial.handle_commercial_action(payload, headers=getattr(self, "headers", None))
             self.send_json(result, 200)
+        except PermissionError as exc:
+            self.send_json({"error": str(exc)}, 403)
         except (json.JSONDecodeError, ValueError) as exc:
             self.send_json({"error": str(exc)}, 400)
         except Exception:

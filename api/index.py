@@ -18,9 +18,11 @@ sys.path.insert(0, str(API_DIR))
 try:
     import _engine as engine
     import _commercial as commercial
+    import _telemetry as telemetry
 except ImportError:
     from . import _engine as engine
     from . import _commercial as commercial
+    from . import _telemetry as telemetry
 
 MAX_POST_BYTES = 32768
 
@@ -51,6 +53,11 @@ class handler(BaseHTTPRequestHandler):
                     days_val = (query.get("days") or ["30"])[0]
                     data = engine.search_briefing_archive(search_q, days=days_val)
                 else:
+                    if "view" in query and query.get("date", [None])[0] is None:
+                        try:
+                            telemetry.record_visit(getattr(self, "headers", None))
+                        except Exception:
+                            pass
                     data = engine.get_ready_briefing(
                         mode=mode,
                         date=query.get("date", [None])[0],
@@ -67,19 +74,24 @@ class handler(BaseHTTPRequestHandler):
                 self.send_json({"error": "Briefing generation failed"}, status=500)
             return
 
-        # 1b. Legal Pages (/privacy, /terms) for App Store & Google Play Compliance
+        # 1b. Legal & Owner Admin Pages (/privacy, /terms, /admin)
         legal_pages = {
             "/privacy": "privacy.html",
             "/privacy.html": "privacy.html",
             "/terms": "terms.html",
             "/terms.html": "terms.html",
+            "/admin": "admin.html",
+            "/admin.html": "admin.html",
         }
         if path in legal_pages:
             legal_file = PUBLIC_DIR / legal_pages[path]
             if legal_file.exists():
+                is_admin = legal_pages[path] == "admin.html"
                 self.send_response(200)
                 self.send_header("Content-Type", "text/html; charset=utf-8")
-                self.send_header("Cache-Control", "public, max-age=3600")
+                self.send_header("Cache-Control", "no-store" if is_admin else "public, max-age=3600")
+                if is_admin:
+                    self.send_header("X-Robots-Tag", "noindex, nofollow")
                 self.send_header("X-Content-Type-Options", "nosniff")
                 self.end_headers()
                 self.wfile.write(legal_file.read_bytes())
@@ -163,8 +175,10 @@ class handler(BaseHTTPRequestHandler):
                 try:
                     raw_body = self.rfile.read(length).decode("utf-8")
                     payload = json.loads(raw_body)
-                    result = commercial.handle_commercial_action(payload)
+                    result = commercial.handle_commercial_action(payload, headers=getattr(self, "headers", None))
                     self.send_json(result, status=200)
+                except PermissionError as exc:
+                    self.send_json({"error": str(exc)}, status=403)
                 except (json.JSONDecodeError, ValueError) as exc:
                     self.send_json({"error": str(exc)}, status=400)
                 except Exception:
