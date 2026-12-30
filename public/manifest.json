@@ -4,8 +4,8 @@
   "description": "Global Airline, Fleet, Fuel & Airspace Executive Intelligence",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0B0B0C",
-  "theme_color": "#0B0B0C",
+  "background_color": "#F5F6FA",
+  "theme_color": "#F5F6FA",
   "orientation": "any",
   "icons": [
     {

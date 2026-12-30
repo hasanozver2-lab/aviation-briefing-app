@@ -111,15 +111,18 @@ class handler(BaseHTTPRequestHandler):
             "icon-192.png": "image/png",
             "icon-512.png": "image/png",
         }
-        asset_name = path.rsplit("/", 1)[-1]
-        if asset_name in static_assets and path in {f"/{asset_name}", f"/static/{asset_name}"}:
+        for name in ("wing", "gate", "runway", "sky", "sunset", "engine"):
+            static_assets[f"aviation/{name}.jpg"] = "image/jpeg"
+        static_assets["aviation/reader.css"] = "text/css; charset=utf-8"
+        asset_name = path.removeprefix("/static/") if path.startswith("/static/") else path.removeprefix("/")
+        if asset_name in static_assets:
             asset_file = PUBLIC_DIR / asset_name
             if not asset_file.exists():
                 asset_file = BASE_DIR / asset_name
             if asset_file.exists():
                 self.send_response(200)
                 self.send_header("Content-Type", static_assets[asset_name])
-                cache_policy = "no-cache" if asset_name == "sw.js" else "public, max-age=86400"
+                cache_policy = "no-cache" if asset_name in {"sw.js", "aviation/reader.css"} else "public, max-age=86400"
                 self.send_header("Cache-Control", cache_policy)
                 self.end_headers()
                 self.wfile.write(asset_file.read_bytes())

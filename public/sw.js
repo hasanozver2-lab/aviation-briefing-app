@@ -1,5 +1,5 @@
 /* The Aviation Briefing — Offline-First PWA Service Worker (In-Flight & Poor-Signal Ready) */
-const SHELL_CACHE = "aerobrief-shell-v1";
+const SHELL_CACHE = "aerobrief-shell-v1-reader";
 const DATA_CACHE = "aerobrief-data-v1";
 const SHELL_ASSETS = [
   "./",
@@ -8,12 +8,24 @@ const SHELL_ASSETS = [
   "./favicon-32.png",
   "./apple-touch-icon.png",
   "./icon-192.png",
-  "./icon-512.png"
+  "./icon-512.png",
+  "./aviation/reader.css",
+  "./aviation/wing.jpg",
+  "./aviation/engine.jpg",
+  "./aviation/sky.jpg",
+  "./aviation/gate.jpg",
+  "./aviation/runway.jpg",
+  "./aviation/sunset.jpg"
 ];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(SHELL_CACHE).then((cache) => cache.addAll(SHELL_ASSETS).catch(() => {}))
+    caches.open(SHELL_CACHE).then(async (cache) => {
+      // Pages mirrors put application icons under static/. A missing icon must not discard the reader.
+      const assets = SHELL_ASSETS.map(path => self.location.pathname !== "/sw.js" && /[.](png|svg)$/.test(path)
+        ? path.replace("./", "./static/") : path);
+      await Promise.all(assets.map(path => cache.add(path).catch(() => {})));
+    })
   );
   self.skipWaiting();
 });
@@ -51,7 +63,13 @@ self.addEventListener("fetch", (event) => {
           }
           return res;
         })
-        .catch(() => caches.open(DATA_CACHE).then((cache) => cache.match(cacheKey)))
+        .catch(async () => {
+          const hit = await (await caches.open(DATA_CACHE)).match(cacheKey);
+          if (!hit) return Response.error();
+          const headers = new Headers(hit.headers);
+          headers.set("X-Briefing-Cache", "offline");
+          return new Response(hit.body, { headers, status: hit.status });
+        })
     );
     return;
   }

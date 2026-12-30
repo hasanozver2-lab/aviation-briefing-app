@@ -107,6 +107,7 @@ def build(output=DEFAULT_OUTPUT, snapshots=None):
         (output / "data" / name).write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     for name in ASSET_NAMES:
         shutil.copyfile(PUBLIC_DIR / name, output / "static" / name)
+    shutil.copytree(PUBLIC_DIR / "aviation", output / "aviation", dirs_exist_ok=True)
     for legal_name in ("privacy.html", "terms.html", "sw.js"):
         if (PUBLIC_DIR / legal_name).is_file():
             shutil.copyfile(PUBLIC_DIR / legal_name, output / legal_name)

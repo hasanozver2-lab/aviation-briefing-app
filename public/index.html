@@ -4,18 +4,15 @@
   <meta charset="UTF-8">
   <title>The Aviation Briefing</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#0B0B0C">
+  <meta name="theme-color" content="#F5F6FA">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Aviation Briefing">
   <meta name="aerobrief-api-origin" content="">
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="manifest" href="/manifest.json">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg: #F2F2EE; --card: #FFFFFF; --ink: #0B0B0C; --ink-2: #2A2A2E; --body: #3A3A3F; --muted: #55555B; --faint: #66666B;
@@ -41,52 +38,17 @@
     .wrap { max-width: 640px; margin: 0 auto; padding-bottom: calc(var(--tabbar) + env(safe-area-inset-bottom) + 24px); }
     .eyebrow { font: 800 11px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; }
 
-    /* Header — black signage block */
-    header.mast { background: var(--black); color: #FFF; width: 100vw; margin-left: calc(50% - 50vw); padding: calc(env(safe-area-inset-top) + 10px) max(var(--pad), calc(50vw - 302px)) 18px; display: flex; flex-direction: column; gap: 14px; }
-    .mast-top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; }
-    .mast-top > * { min-width: 0; }
-    @media (max-width: 600px) {
-      .mast-top { grid-template-columns: auto minmax(0, 1fr); gap: 6px; }
-      .mast-top-left { grid-column: 1; grid-row: 1; }
-      .mast-actions { grid-column: 2; grid-row: 1; justify-content: flex-end; gap: 4px; flex-wrap: nowrap; }
-      header.mast .menu-toggle-btn { gap: 0; padding-right: 0; }
-      header.mast #menu-btn-label { display: none; }
-      header.mast .mast-actions button { min-height: 40px; padding: 0 7px; font-size: 10.5px; letter-spacing: .04em; white-space: nowrap; }
-      header.mast #dateline { grid-column: 1 / -1; grid-row: 2; text-align: left; }
-    }
-    .mast-top-left { display: flex; align-items: center; }
-    .menu-toggle-btn { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px 0 0; color: #FFF; font: 800 12px/1 var(--sans); letter-spacing: .1em; text-transform: uppercase; }
-    .menu-toggle-icon { width: 44px; height: 44px; background: var(--yellow); font-size: 0; position: relative; }
-    .menu-toggle-icon::before { content: ""; position: absolute; inset: 11px; background: var(--black); -webkit-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.9'%20stroke-linecap%3D'square'%20stroke-linejoin%3D'miter'%3E%3Cpath%20d%3D'M4%207h16M4%2012h16M4%2017h10'%2F%3E%3C%2Fsvg%3E") center/contain no-repeat; mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.9'%20stroke-linecap%3D'square'%20stroke-linejoin%3D'miter'%3E%3Cpath%20d%3D'M4%207h16M4%2012h16M4%2017h10'%2F%3E%3C%2Fsvg%3E") center/contain no-repeat; }
-    .menu-active-pill { display: none; }
-    #dateline { font: 600 11px/1.2 var(--mono); letter-spacing: .06em; color: var(--yellow); text-align: center; }
-    .mast-actions { display: flex; align-items: center; gap: 8px; }
-    .mast-actions button { min-height: 44px; padding: 0 12px; border: 1.5px solid #3A3A3F; color: #FFF; font: 800 12px/1 var(--sans); letter-spacing: .1em; text-transform: uppercase; }
-    .title { font: 800 34px/1 var(--sans); letter-spacing: -.03em; color: #FFF; }
-    .mast-row { display: flex; }
-    .mast-meta { display: flex; flex-wrap: wrap; gap: 6px 14px; font: 600 11px/1.3 var(--mono); letter-spacing: .04em; color: #A0A0A6; text-transform: uppercase; }
-    .mast-meta #updated::before { content: "● "; color: #3DDC97; }
-
-    /* Bottom tab bar (was the top page nav) */
-    .page-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); background: #FFF; border-top: 1.5px solid var(--black); padding: 0 max(env(safe-area-inset-left), 4px) env(safe-area-inset-bottom); }
-    .page-nav::-webkit-scrollbar { display: none; }
-    .page-nav-menu-btn { display: none; }
-    .page-btn { position: relative; min-width: 0; min-height: var(--tabbar); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; padding: 6px 2px; color: #8A8A90; font: 700 10px/1.1 var(--sans); text-align: center; }
-    .page-btn::before { content: ""; width: 24px; height: 24px; background: currentColor; -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
-    .page-btn .btn-icon { display: none; }
-    .page-btn span[lang] { padding: 2px 4px; max-width: 100%; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; white-space: normal; line-height: 1.15; }
-    .page-btn[aria-pressed="true"] { color: var(--black); }
-    .page-btn[aria-pressed="true"] span[lang] { background: var(--yellow); }
-    .page-btn .page-cnt { position: absolute; top: 6px; left: calc(50% + 6px); min-width: 18px; height: 18px; padding: 0 4px; background: var(--black); color: var(--yellow); font: 700 10px/18px var(--mono); }
-    .page-btn[data-page="airspace"] .page-cnt { background: var(--red); color: #FFF; }
-    .page-btn:hover { color: var(--black); }
-    .page-btn[data-page="briefing"]::before, .drawer-item[data-drawer-page="briefing"] .drawer-item-icon::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.9'%20stroke-linecap%3D'square'%20stroke-linejoin%3D'miter'%3E%3Cpath%20d%3D'M4%205h12v14H6.5A2.5%202.5%200%200%201%204%2016.5zM16%209h4v7.5a2.5%202.5%200%200%201-2.5%202.5M7%209h6M7%2012h6M7%2015h3'%2F%3E%3C%2Fsvg%3E"); mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.9'%20stroke-linecap%3D'square'%20stroke-linejoin%3D'miter'%3E%3Cpath%20d%3D'M4%205h12v14H6.5A2.5%202.5%200%200%201%204%2016.5zM16%209h4v7.5a2.5%202.5%200%200%201-2.5%202.5M7%209h6M7%2012h6M7%2015h3'%2F%3E%3C%2Fsvg%3E"); }
-    .page-btn[data-page="routes"]::before, .drawer-item[data-drawer-page="routes"] .drawer-item-icon::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.9'%20stroke-linecap%3D'square'%20stroke-linejoin%3D'miter'%3E%3Ccircle%20cx%3D'5.5'%20cy%3D'17.5'%20r%3D'2.5'%2F%3E%3Ccircle%20cx%3D'18.5'%20cy%3D'6.5'%20r%3D'2.5'%2F%3E%3Cpath%20d%3D'M7.5%2016C11%2013%2013%2011%2016.5%208M14%206.5h4.5V11'%2F%3E%3C%2Fsvg%3E"); mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.9'%20stroke-linecap%3D'square'%20stroke-linejoin%3D'miter'%3E%3Ccircle%20cx%3D'5.5'%20cy%3D'17.5'%20r%3D'2.5'%2F%3E%3Ccircle%20cx%3D'18.5'%20cy%3D'6.5'%20r%3D'2.5'%2F%3E%3Cpath%20d%3D'M7.5%2016C11%2013%2013%2011%2016.5%208M14%206.5h4.5V11'%2F%3E%3C%2Fsvg%3E"); }
-    .page-btn[data-page="reports"]::before, .drawer-item[data-drawer-page="reports"] .drawer-item-icon::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.9'%20stroke-linecap%3D'square'%20stroke-linejoin%3D'miter'%3E%3Cpath%20d%3D'M7%203.5h7.5L19%208v12.5H7zM14%203.5V8h5M10%2012.5h6M10%2016h6'%2F%3E%3C%2Fsvg%3E"); mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.9'%20stroke-linecap%3D'square'%20stroke-linejoin%3D'miter'%3E%3Cpath%20d%3D'M7%203.5h7.5L19%208v12.5H7zM14%203.5V8h5M10%2012.5h6M10%2016h6'%2F%3E%3C%2Fsvg%3E"); }
-    .page-btn[data-page="airspace"]::before, .drawer-item[data-drawer-page="airspace"] .drawer-item-icon::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.9'%20stroke-linecap%3D'square'%20stroke-linejoin%3D'miter'%3E%3Cpath%20d%3D'M12%203.5L2.5%2020h19zM12%2010v4.5M12%2017.4v.2'%2F%3E%3C%2Fsvg%3E"); mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.9'%20stroke-linecap%3D'square'%20stroke-linejoin%3D'miter'%3E%3Cpath%20d%3D'M12%203.5L2.5%2020h19zM12%2010v4.5M12%2017.4v.2'%2F%3E%3C%2Fsvg%3E"); }
-    .page-btn[data-page="fleet"]::before, .drawer-item[data-drawer-page="fleet"] .drawer-item-icon::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.9'%20stroke-linecap%3D'square'%20stroke-linejoin%3D'miter'%3E%3Cpath%20d%3D'M12%202.8c.8%200%201.3.7%201.3%201.5v5.1l7.4%204.4v1.9l-7.4-2.2v4.4l2%201.6v1.7L12%2020.4l-3.3.8v-1.7l2-1.6v-4.4l-7.4%202.2v-1.9l7.4-4.4V4.3c0-.8.5-1.5%201.3-1.5z'%2F%3E%3C%2Fsvg%3E"); mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.9'%20stroke-linecap%3D'square'%20stroke-linejoin%3D'miter'%3E%3Cpath%20d%3D'M12%202.8c.8%200%201.3.7%201.3%201.5v5.1l7.4%204.4v1.9l-7.4-2.2v4.4l2%201.6v1.7L12%2020.4l-3.3.8v-1.7l2-1.6v-4.4l-7.4%202.2v-1.9l7.4-4.4V4.3c0-.8.5-1.5%201.3-1.5z'%2F%3E%3C%2Fsvg%3E"); }
-    .page-btn[data-page="calendar"]::before, .drawer-item[data-drawer-page="calendar"] .drawer-item-icon::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.9'%20stroke-linecap%3D'square'%20stroke-linejoin%3D'miter'%3E%3Crect%20x%3D'3'%20y%3D'4'%20width%3D'18'%20height%3D'17'%20rx%3D'0'%2F%3E%3Cpath%20d%3D'M16%202v4M8%202v4M3%209h18M8%2014h.01M12%2014h.01M16%2014h.01M8%2017h.01M12%2017h.01M16%2017h.01'%2F%3E%3C%2Fsvg%3E"); mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.9'%20stroke-linecap%3D'square'%20stroke-linejoin%3D'miter'%3E%3Crect%20x%3D'3'%20y%3D'4'%20width%3D'18'%20height%3D'17'%20rx%3D'0'%2F%3E%3Cpath%20d%3D'M16%202v4M8%202v4M3%209h18M8%2014h.01M12%2014h.01M16%2014h.01M8%2017h.01M12%2017h.01M16%2017h.01'%2F%3E%3C%2Fsvg%3E"); }
-    .page-btn[data-page="archive"]::before, .drawer-item[data-drawer-page="archive"] .drawer-item-icon::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.9'%20stroke-linecap%3D'square'%20stroke-linejoin%3D'miter'%3E%3Cpath%20d%3D'M3.5%205h17v4h-17zM5.5%209v10h13V9M10%2013h4'%2F%3E%3C%2Fsvg%3E"); mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.9'%20stroke-linecap%3D'square'%20stroke-linejoin%3D'miter'%3E%3Cpath%20d%3D'M3.5%205h17v4h-17zM5.5%209v10h13V9M10%2013h4'%2F%3E%3C%2Fsvg%3E"); }
+    /* Primary navigation and menu. */
+    .page-nav { display:grid; }
+    .page-btn { display:flex; flex-direction:column; align-items:center; justify-content:center; min-width:0; }
+    header.mast #menu-btn-label { display: none; }
+    .drawer-item[data-drawer-page="briefing"] .drawer-item-icon::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.9'%20stroke-linecap%3D'square'%20stroke-linejoin%3D'miter'%3E%3Cpath%20d%3D'M4%205h12v14H6.5A2.5%202.5%200%200%201%204%2016.5zM16%209h4v7.5a2.5%202.5%200%200%201-2.5%202.5M7%209h6M7%2012h6M7%2015h3'%2F%3E%3C%2Fsvg%3E"); mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.9'%20stroke-linecap%3D'square'%20stroke-linejoin%3D'miter'%3E%3Cpath%20d%3D'M4%205h12v14H6.5A2.5%202.5%200%200%201%204%2016.5zM16%209h4v7.5a2.5%202.5%200%200%201-2.5%202.5M7%209h6M7%2012h6M7%2015h3'%2F%3E%3C%2Fsvg%3E"); }
+    .drawer-item[data-drawer-page="routes"] .drawer-item-icon::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.9'%20stroke-linecap%3D'square'%20stroke-linejoin%3D'miter'%3E%3Ccircle%20cx%3D'5.5'%20cy%3D'17.5'%20r%3D'2.5'%2F%3E%3Ccircle%20cx%3D'18.5'%20cy%3D'6.5'%20r%3D'2.5'%2F%3E%3Cpath%20d%3D'M7.5%2016C11%2013%2013%2011%2016.5%208M14%206.5h4.5V11'%2F%3E%3C%2Fsvg%3E"); mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.9'%20stroke-linecap%3D'square'%20stroke-linejoin%3D'miter'%3E%3Ccircle%20cx%3D'5.5'%20cy%3D'17.5'%20r%3D'2.5'%2F%3E%3Ccircle%20cx%3D'18.5'%20cy%3D'6.5'%20r%3D'2.5'%2F%3E%3Cpath%20d%3D'M7.5%2016C11%2013%2013%2011%2016.5%208M14%206.5h4.5V11'%2F%3E%3C%2Fsvg%3E"); }
+    .drawer-item[data-drawer-page="reports"] .drawer-item-icon::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.9'%20stroke-linecap%3D'square'%20stroke-linejoin%3D'miter'%3E%3Cpath%20d%3D'M7%203.5h7.5L19%208v12.5H7zM14%203.5V8h5M10%2012.5h6M10%2016h6'%2F%3E%3C%2Fsvg%3E"); mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.9'%20stroke-linecap%3D'square'%20stroke-linejoin%3D'miter'%3E%3Cpath%20d%3D'M7%203.5h7.5L19%208v12.5H7zM14%203.5V8h5M10%2012.5h6M10%2016h6'%2F%3E%3C%2Fsvg%3E"); }
+    .drawer-item[data-drawer-page="airspace"] .drawer-item-icon::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.9'%20stroke-linecap%3D'square'%20stroke-linejoin%3D'miter'%3E%3Cpath%20d%3D'M12%203.5L2.5%2020h19zM12%2010v4.5M12%2017.4v.2'%2F%3E%3C%2Fsvg%3E"); mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.9'%20stroke-linecap%3D'square'%20stroke-linejoin%3D'miter'%3E%3Cpath%20d%3D'M12%203.5L2.5%2020h19zM12%2010v4.5M12%2017.4v.2'%2F%3E%3C%2Fsvg%3E"); }
+    .drawer-item[data-drawer-page="fleet"] .drawer-item-icon::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.9'%20stroke-linecap%3D'square'%20stroke-linejoin%3D'miter'%3E%3Cpath%20d%3D'M12%202.8c.8%200%201.3.7%201.3%201.5v5.1l7.4%204.4v1.9l-7.4-2.2v4.4l2%201.6v1.7L12%2020.4l-3.3.8v-1.7l2-1.6v-4.4l-7.4%202.2v-1.9l7.4-4.4V4.3c0-.8.5-1.5%201.3-1.5z'%2F%3E%3C%2Fsvg%3E"); mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.9'%20stroke-linecap%3D'square'%20stroke-linejoin%3D'miter'%3E%3Cpath%20d%3D'M12%202.8c.8%200%201.3.7%201.3%201.5v5.1l7.4%204.4v1.9l-7.4-2.2v4.4l2%201.6v1.7L12%2020.4l-3.3.8v-1.7l2-1.6v-4.4l-7.4%202.2v-1.9l7.4-4.4V4.3c0-.8.5-1.5%201.3-1.5z'%2F%3E%3C%2Fsvg%3E"); }
+    .drawer-item[data-drawer-page="calendar"] .drawer-item-icon::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.9'%20stroke-linecap%3D'square'%20stroke-linejoin%3D'miter'%3E%3Crect%20x%3D'3'%20y%3D'4'%20width%3D'18'%20height%3D'17'%20rx%3D'0'%2F%3E%3Cpath%20d%3D'M16%202v4M8%202v4M3%209h18M8%2014h.01M12%2014h.01M16%2014h.01M8%2017h.01M12%2017h.01M16%2017h.01'%2F%3E%3C%2Fsvg%3E"); mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.9'%20stroke-linecap%3D'square'%20stroke-linejoin%3D'miter'%3E%3Crect%20x%3D'3'%20y%3D'4'%20width%3D'18'%20height%3D'17'%20rx%3D'0'%2F%3E%3Cpath%20d%3D'M16%202v4M8%202v4M3%209h18M8%2014h.01M12%2014h.01M16%2014h.01M8%2017h.01M12%2017h.01M16%2017h.01'%2F%3E%3C%2Fsvg%3E"); }
+    .drawer-item[data-drawer-page="archive"] .drawer-item-icon::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.9'%20stroke-linecap%3D'square'%20stroke-linejoin%3D'miter'%3E%3Cpath%20d%3D'M3.5%205h17v4h-17zM5.5%209v10h13V9M10%2013h4'%2F%3E%3C%2Fsvg%3E"); mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.9'%20stroke-linecap%3D'square'%20stroke-linejoin%3D'miter'%3E%3Cpath%20d%3D'M3.5%205h17v4h-17zM5.5%209v10h13V9M10%2013h4'%2F%3E%3C%2Fsvg%3E"); }
 
     /* Drawer */
     .drawer-backdrop { position: fixed; inset: 0; background: rgba(11,11,12,.55); z-index: 80; opacity: 0; transition: opacity .25s ease; pointer-events: none; }
@@ -234,19 +196,7 @@
     .exec-digest-text { font: 600 13.5px/1.4 var(--sans); color: var(--ink); text-wrap: pretty; }
     .exec-digest-pulse { padding: 8px 14px; background: var(--paper-2); border-top: 1px solid var(--rule-2); font: 600 10.5px/1.4 var(--mono); color: var(--ink-2); }
 
-    /* Lead story */
-    .lead-story { margin: 16px var(--pad) 0; padding: 16px; background: var(--card); border: 1px solid var(--rule); display: flex; flex-direction: column; gap: 10px; cursor: pointer; }
-    .lead-media { width: calc(100% + 32px); margin: -16px -16px 14px; aspect-ratio: 16 / 9; max-height: 260px; overflow: hidden; background: var(--black); border-bottom: 1.5px solid var(--black); }
-    .lead-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .lead-story:hover { border-color: var(--black); }
-    .lead-story h2 { font: 800 25px/1.12 var(--sans); letter-spacing: -.02em; text-wrap: pretty; }
-    .lead-story .why { font: 400 15px/1.5 var(--sans); color: var(--body); text-wrap: pretty; }
-    .meta { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding-top: 10px; border-top: 1px solid var(--rule); font: 600 10.5px/1.35 var(--mono); color: var(--faint); text-transform: uppercase; }
-    .meta strong { font: 800 13px/1 var(--sans); color: var(--ink); text-transform: none; white-space: nowrap; }
-    #new-pill { position: fixed; top: calc(env(safe-area-inset-top) + 12px); left: 50%; transform: translateX(-50%); z-index: 70; min-height: 44px; padding: 0 18px; background: var(--yellow); color: var(--black); font: 800 14px/1 var(--sans); box-shadow: 0 8px 24px rgba(0,0,0,.25); }
-    #new-pill[hidden] { display: none; }
-
-    /* Filters */
+    /* Section filters */
     .filters { position: sticky; top: 0; z-index: 20; background: var(--bg); border-bottom: 1px solid var(--rule); margin-top: 16px; }
     .filters-inner { display: flex; gap: 6px; overflow-x: auto; padding: 10px var(--pad); scrollbar-width: none; }
     .filters-inner::-webkit-scrollbar { display: none; }
@@ -408,7 +358,7 @@
     .airspace-stat-card:first-child, .fleet-stat-card:first-child, .calendar-stat-card:first-child { border-left: 0; }
     .airspace-stat-val, .fleet-stat-val, .calendar-stat-val { font: 800 34px/1 var(--sans); letter-spacing: -.03em; color: #FFF; }
     .airspace-stat-card.stat-danger .airspace-stat-val { color: #FF5A4F; }
-    .airspace-stat-card.stat-warning .airspace-stat-val { color: var(--yellow); }
+    .airspace-stat-card.stat-warning .airspace-stat-val { color: #ffb24a; }
     .airspace-stat-card.stat-caution .airspace-stat-val { color: #FFF; }
     .airspace-stat-label, .fleet-stat-label, .calendar-stat-label { font: 500 11.5px/1.25 var(--sans); color: #A0A0A6; }
     .fleet-stat-val[style] { filter: brightness(1.35); }
@@ -521,7 +471,7 @@
     .btn-ghost { border: 1px solid var(--rule-2); background: var(--card); color: var(--muted); }
 
     /* Cockpit Dark Mode surface overrides */
-    html[data-theme="dark"] header.mast { border-bottom: 1px solid #252833; }
+
     html[data-theme="dark"] .page-nav { background: #111217; border-top-color: #2A2D3A; }
     html[data-theme="dark"] .page-btn { color: #9294A0; }
     html[data-theme="dark"] .page-btn:hover, html[data-theme="dark"] .page-btn[aria-pressed="true"] { color: #FFF; }
@@ -712,14 +662,30 @@
     @media (min-width: 700px) { .title { font-size: 46px; } .lead-story h2 { font-size: 32px; } }
     @media (prefers-reduced-motion: reduce) { .article, .drawer, .drawer-backdrop, #toast, .art-progress-bar, .skel-bar { transition: none; animation: none; } }
   </style>
+  <link rel="stylesheet" href="./aviation/reader.css">
 </head>
 <body>
+  <svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs>
+    <symbol id="icon-brand" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M20.6 2.5c1.7-.7 2.2.3 1.5 2-.4 1-1.1 1.9-2.1 2.9l-4.4 4.1 1.1 8.6-1.9 1.6-3.6-7.1-4.7 3.8.1 3-1.2.9-1.6-3.2-3.2-1.6.9-1.3 3 .1 3.9-4.6L1.2 8l1.7-1.9 8.6 1.1L15.9 3c1.2-1 2.8-1.2 4.7-.5Z"/></symbol>
+    <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.4"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="icon-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+    <symbol id="icon-share" viewBox="0 0 24 24"><path d="M8 9H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2h-3M12 15V2M8 6l4-4 4 4"/></symbol>
+    <symbol id="icon-briefing" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 8h10M7 12h4m-4 4h4m3-4h3v4h-3z"/></symbol>
+    <symbol id="icon-reports" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 16v-3m4 3V8m4 8v-6"/></symbol>
+    <symbol id="icon-airspace" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M17 12a5 5 0 1 1-5-5m0 5 7-7"/><circle cx="12" cy="12" r="1"/></symbol>
+    <symbol id="icon-archive" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M7 14h2m4 0h2m-8 3h2"/></symbol>
+    <symbol id="icon-saved" viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-4.4L5 21Z"/></symbol>
+    <symbol id="icon-sound" viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4"/></symbol>
+    <symbol id="icon-pulse" viewBox="0 0 24 24"><path d="M2 13h5l3-9 4 16 3-10 2 3h3"/></symbol>
+    <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="icon-filter" viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></symbol>
+  </defs></svg>
   <!-- Offcanvas Drawer Menu -->
   <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
   <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Menu" aria-hidden="true">
     <div class="drawer-header">
       <div class="drawer-brand">
-        <span class="drawer-logo">THE AVIATION BRIEFING</span>
+        <span class="drawer-logo">Aviation Briefing</span>
         <span class="drawer-sub" id="drawer-sub">Navigation &amp; Radars</span>
       </div>
       <button class="drawer-close" id="drawer-close" type="button" aria-label="Close Menu">✕</button>
@@ -728,8 +694,8 @@
       <div class="drawer-section-title">Personal Desk</div>
       <div class="drawer-workspace-row">
         <button class="drawer-ws-btn" type="button" id="drawer-watchlist-btn"><span>★ Watchlist</span><strong id="drawer-wl-count">0</strong></button>
-        <button class="drawer-ws-btn" type="button" id="drawer-saved-btn"><span>🔖 Saved</span><strong id="drawer-saved-count">0</strong></button>
-        <button class="drawer-ws-btn" type="button" id="drawer-account-btn" style="grid-column: 1 / -1"><span>👤 Desk &amp; Pro Access</span><strong id="drawer-account-label">Global Desk</strong></button>
+        <button class="drawer-ws-btn" type="button" id="drawer-saved-btn"><span>Saved</span><strong id="drawer-saved-count">0</strong></button>
+        <button class="drawer-ws-btn" type="button" id="drawer-account-btn" style="grid-column: 1 / -1"><span>Desk &amp; Pro Access</span><strong id="drawer-account-label">Global Desk</strong></button>
         <button class="drawer-ws-btn" type="button" id="drawer-theme-btn" style="grid-column: 1 / -1"><span>Display Theme</span><strong id="drawer-theme-label">☀ Light</strong></button>
       </div>
       <div class="drawer-section-title" id="drawer-sec-title">Sections</div>
@@ -742,13 +708,13 @@
           </div>
           <span class="drawer-cnt" id="drawer-briefing-count">0</span>
         </button>
-        <button class="drawer-item" type="button" data-drawer-page="routes" aria-pressed="false">
+        <button class="drawer-item" type="button" data-drawer-page="routes" data-page="routes" aria-pressed="false">
           <span class="drawer-item-icon">🛫</span>
           <div class="drawer-item-text">
             <span class="drawer-item-title">Routes &amp; Capacity</span>
             <span class="drawer-item-desc">New routes, frequency &amp; gauge moves</span>
           </div>
-          <span class="drawer-cnt" id="drawer-routes-count">0</span>
+          <span class="drawer-cnt" id="nav-routes-count">0</span>
         </button>
         <button class="drawer-item" type="button" data-drawer-page="reports" aria-pressed="false">
           <span class="drawer-item-icon">📊</span>
@@ -766,21 +732,21 @@
           </div>
           <span class="drawer-cnt" id="drawer-airspace-count">0</span>
         </button>
-        <button class="drawer-item" type="button" data-drawer-page="fleet" aria-pressed="false">
+        <button class="drawer-item" type="button" data-drawer-page="fleet" data-page="fleet" aria-pressed="false">
           <span class="drawer-item-icon">✈️</span>
           <div class="drawer-item-text">
             <span class="drawer-item-title">Fleet &amp; Engines</span>
             <span class="drawer-item-desc">Engine checks &amp; delivery delays</span>
           </div>
-          <span class="drawer-cnt" id="drawer-fleet-count">0</span>
+          <span class="drawer-cnt" id="nav-fleet-count">0</span>
         </button>
-        <button class="drawer-item" type="button" data-drawer-page="calendar" aria-pressed="false">
+        <button class="drawer-item" type="button" data-drawer-page="calendar" data-page="calendar" aria-pressed="false">
           <span class="drawer-item-icon">📅</span>
           <div class="drawer-item-text">
             <span class="drawer-item-title">Earnings &amp; Traffic</span>
             <span class="drawer-item-desc">Quarterly financials &amp; traffic reports</span>
           </div>
-          <span class="drawer-cnt" id="drawer-calendar-count">0</span>
+          <span class="drawer-cnt" id="nav-calendar-count">0</span>
         </button>
         <button class="drawer-item" type="button" data-drawer-page="archive" aria-pressed="false">
           <span class="drawer-item-icon">🏛️</span>
@@ -820,40 +786,29 @@
 
   <div class="wrap" id="wrap">
     <header class="mast">
-      <div class="mast-top">
-        <div class="mast-top-left">
-          <button class="menu-toggle-btn" id="menu-btn" type="button" aria-label="Menu" aria-haspopup="dialog" aria-expanded="false" aria-controls="drawer">
-            <span class="menu-toggle-icon" aria-hidden="true">☰</span>
-            <span id="menu-btn-label">Menu</span>
-            <span class="menu-active-pill" id="menu-active-pill">Daily Briefing</span>
-          </button>
-        </div>
-        <span id="dateline">—</span>
-        <div class="mast-actions">
-          <button id="btn-theme" type="button" title="Switch Theme (Light / Dark / Auto)" aria-label="Switch theme">☀ Light</button>
-          <button id="btn-watchlist" type="button" title="Customize Personal Watchlist">★ Watchlist</button>
-          <button id="btn-account" type="button" title="Desk Profile, Pro Access &amp; Data Settings">👤 Desk</button>
-          <button id="btn-share" type="button">Share</button>
-        </div>
-      </div>
-      <div class="title">The Aviation Briefing</div>
-      <div class="mast-row">
-        <div class="mast-meta"><span id="counts"></span><span id="updated"></span></div>
+      <div class="brand">
+        <span class="app-mark"><svg class="glyph" aria-hidden="true"><use href="#icon-brand"/></svg></span>
+        <div><h1 class="title">Aviation Briefing</h1><div class="edition"><span id="dateline">—</span><span id="updated"></span></div></div>
       </div>
       <nav class="page-nav" aria-label="Briefing sections">
-        <button class="page-nav-menu-btn" id="page-nav-menu-btn" type="button" aria-label="Menu">
-          <span aria-hidden="true">☰</span> <span id="page-nav-menu-btn-label">Menu</span>
-        </button>
-        <button class="page-btn" type="button" data-page="briefing" aria-pressed="true"><span class="btn-icon">📰</span> <span lang="en">Daily Briefing</span> <span class="page-cnt" id="nav-briefing-count">0</span></button>
-        <button class="page-btn" type="button" data-page="routes" aria-pressed="false"><span class="btn-icon">🛫</span> <span lang="en">Routes</span> <span class="page-cnt" id="nav-routes-count">0</span></button>
-        <button class="page-btn" type="button" data-page="reports" aria-pressed="false"><span class="btn-icon">📊</span> <span lang="en">Strategic Reports</span> <span class="page-cnt" id="nav-reports-count">0</span></button>
-        <button class="page-btn" type="button" data-page="airspace" aria-pressed="false"><span class="btn-icon">🚨</span> <span lang="en">Airspace Radar</span> <span class="page-cnt" id="nav-airspace-count">0</span></button>
-        <button class="page-btn" type="button" data-page="fleet" aria-pressed="false"><span class="btn-icon">✈️</span> <span lang="en">Fleet &amp; Engines</span> <span class="page-cnt" id="nav-fleet-count">0</span></button>
-        <button class="page-btn" type="button" data-page="calendar" aria-pressed="false"><span class="btn-icon">📅</span> <span lang="en">Earnings &amp; Traffic</span> <span class="page-cnt" id="nav-calendar-count">0</span></button>
-        <button class="page-btn" type="button" data-page="archive" aria-pressed="false"><span class="btn-icon">🏛️</span> <span lang="en">Archive</span></button>
+        <button class="page-btn" type="button" data-page="briefing" aria-pressed="true"><svg class="glyph" aria-hidden="true"><use href="#icon-briefing"/></svg><span>Briefing</span><span class="page-cnt" id="nav-briefing-count">0</span></button>
+        <button class="page-btn" type="button" data-page="reports" aria-pressed="false"><svg class="glyph" aria-hidden="true"><use href="#icon-reports"/></svg><span>Reports</span><span class="page-cnt" id="nav-reports-count">0</span></button>
+        <button class="page-btn" type="button" data-page="airspace" aria-pressed="false"><svg class="glyph" aria-hidden="true"><use href="#icon-airspace"/></svg><span>Radar</span><span class="page-cnt" id="nav-airspace-count">0</span></button>
+        <button class="page-btn" type="button" data-page="archive" aria-pressed="false"><svg class="glyph" aria-hidden="true"><use href="#icon-archive"/></svg><span>Archive</span></button>
+        <button class="page-btn" type="button" id="quick-saved" aria-pressed="false"><svg class="glyph" aria-hidden="true"><use href="#icon-saved"/></svg><span>Saved</span></button>
       </nav>
+      <div class="mast-actions">
+        <button id="quick-find" aria-label="Search this edition" aria-expanded="false" aria-controls="find-panel"><svg class="glyph" aria-hidden="true"><use href="#icon-search"/></svg></button>
+        <button id="btn-share" aria-label="Share briefing"><svg class="glyph" aria-hidden="true"><use href="#icon-share"/></svg></button>
+        <button id="menu-btn" aria-label="Menu" aria-haspopup="dialog" aria-expanded="false" aria-controls="drawer"><span id="menu-btn-label">Menu</span><svg class="glyph" aria-hidden="true"><use href="#icon-menu"/></svg></button>
+      </div>
     </header>
 
+    <div id="find-panel" hidden>
+      <input type="search" id="find-input" placeholder="Search headlines, airlines and sources" aria-label="Search this edition">
+      <button id="find-cancel">Cancel</button>
+    </div>
+    <div id="section-meta" hidden><span id="menu-active-pill"></span><span id="counts"></span></div>
     <div class="ios-prompt" id="ios-prompt" hidden>
       <span>Install on iPhone: tap <strong>Share</strong> in Safari, then <strong>Add to Home Screen</strong>.</span>
       <button type="button" id="ios-close" aria-label="Dismiss">✕</button>
@@ -888,23 +843,35 @@
       <span id="archive-status" role="status" aria-live="polite"></span>
     </section>
 
-    <section class="market" id="market" hidden aria-label="Markets and fuel">
-      <div class="ticker-row">
-        <div class="ticker" id="ticker"></div>
-        <button class="mkt-toggle" id="mkt-toggle" type="button" aria-expanded="false">All indicators</button>
-      </div>
-      <div class="mkt-table" id="mkt-table" hidden></div>
-    </section>
+    <main id="content">
+      <div id="focus" hidden>
+        <div id="features"></div>
+        <div class="reader-actions">
+          <button type="button" id="airspace-banner-btn"><svg class="glyph" aria-hidden="true"><use href="#icon-airspace"/></svg><span id="advisory-count">Airspace radar</span></button>
+          <button type="button" id="indicators-btn" aria-controls="indicators" aria-expanded="false"><svg class="glyph" aria-hidden="true"><use href="#icon-pulse"/></svg>Markets</button>
+        </div>
+        <div id="indicators" hidden>
+          <section class="market" id="market" hidden aria-label="Markets and fuel">
+            <div class="ticker-row">
+              <div class="ticker" id="ticker"></div>
+              <button class="mkt-toggle" id="mkt-toggle" type="button" aria-expanded="false">All indicators</button>
+            </div>
+            <div class="mkt-table" id="mkt-table" hidden></div>
+          </section>
 
-    <div class="airspace-alert-banner" id="airspace-alert-banner" hidden>
-      <div class="airspace-banner-text">
-        <span id="airspace-banner-msg"><strong>Airspace Crisis Advisory:</strong> Active military conflict and security bulletins in effect across international FIRs.</span>
-      </div>
-      <button type="button" class="airspace-banner-btn" id="airspace-banner-btn">Inspect Radar ›</button>
-    </div>
+          <div class="airspace-alert-banner" id="airspace-alert-banner" hidden>
+            <div class="airspace-banner-text">
+              <span id="airspace-banner-msg"><strong>Airspace Crisis Advisory:</strong> Active military conflict and security bulletins in effect across international FIRs.</span>
+            </div>
 
-    <details id="source-health" class="fleet-intro source-health" hidden></details>
-    <main id="content"><div class="state">Loading the briefing…</div></main>
+          </div>
+
+          <details id="source-health" class="fleet-intro source-health" hidden></details>
+        </div>
+        <div id="insights"></div>
+      </div>
+      <div id="stream"><div class="state">Loading the briefing…</div></div>
+    </main>
     <footer class="legal-footer" aria-label="Legal and operational notices">
       <div><strong>Editorial &amp; Operational Notice:</strong> The Aviation Briefing provides synthesized executive intelligence with attribution and direct links to original publishers. Airspace, FIR, fleet, and fuel indicators are for commercial situational awareness only — never use for flight dispatch or navigation, and nothing herein constitutes investment advice.</div>
       <div class="legal-links">
@@ -1197,9 +1164,9 @@
       const effective = resolveEffectiveTheme(cleanMode);
       document.documentElement.dataset.theme = effective;
       const metaTheme = document.querySelector('meta[name="theme-color"]');
-      if (metaTheme) metaTheme.setAttribute("content", effective === "dark" ? "#0D0E12" : "#0B0B0C");
+      if (metaTheme) metaTheme.setAttribute("content", effective === "dark" ? "#0D0E12" : "#F5F6FA");
       const label = THEME_LABELS[cleanMode] || THEME_LABELS.light;
-      if ($("btn-theme")) $("btn-theme").textContent = label;
+
       if ($("drawer-theme-label")) $("drawer-theme-label").textContent = label;
     }
     function cycleTheme() {
@@ -1416,27 +1383,7 @@
       const lang = state.uiLang;
       document.documentElement.lang = lang;
 
-      const menuLabel = $("menu-btn-label");
-      if (menuLabel) menuLabel.textContent = t("nav_menu");
-
-      const pageNavMenuLabel = $("page-nav-menu-btn-label");
-      if (pageNavMenuLabel) pageNavMenuLabel.textContent = t("nav_menu");
-
-      const shareBtn = $("btn-share");
-      if (shareBtn) shareBtn.textContent = t("btn_share");
-
-      const navBriefing = document.querySelector('.page-btn[data-page="briefing"] span[lang]');
-      if (navBriefing) { navBriefing.textContent = t("nav_briefing"); navBriefing.setAttribute("lang", lang); }
-      const navReports = document.querySelector('.page-btn[data-page="reports"] span[lang]');
-      if (navReports) { navReports.textContent = t("nav_reports"); navReports.setAttribute("lang", lang); }
-      const navAirspace = document.querySelector('.page-btn[data-page="airspace"] span[lang]');
-      if (navAirspace) { navAirspace.textContent = t("nav_airspace"); navAirspace.setAttribute("lang", lang); }
-      const navFleet = document.querySelector('.page-btn[data-page="fleet"] span[lang]');
-      if (navFleet) { navFleet.textContent = t("nav_fleet"); navFleet.setAttribute("lang", lang); }
-      const navCalendar = document.querySelector('.page-btn[data-page="calendar"] span[lang]');
-      if (navCalendar) { navCalendar.textContent = t("nav_calendar"); navCalendar.setAttribute("lang", lang); }
-      const navArchive = document.querySelector('.page-btn[data-page="archive"] span[lang]');
-      if (navArchive) { navArchive.textContent = t("nav_archive"); navArchive.setAttribute("lang", lang); }
+      $("btn-share").setAttribute("aria-label", t("btn_share"));
 
       const drawerBriefingTitle = document.querySelector('.drawer-item[data-drawer-page="briefing"] .drawer-item-title');
       if (drawerBriefingTitle) drawerBriefingTitle.textContent = t("nav_briefing");
@@ -1517,18 +1464,6 @@
         btn.classList.toggle("active", btn.dataset.drawerLang === lang);
       });
 
-      const banner = $("airspace-alert-banner");
-      if (banner && !banner.hidden) {
-        const radar = state.data && state.data.airspace_radar;
-        const dangerCount = radar ? (radar.do_not_operate_count || (radar.zones || []).filter(z => z.risk_level === "DO_NOT_OPERATE").length) : 0;
-        if (dangerCount > 0) {
-          $("airspace-banner-msg").innerHTML = lang === "tr"
-            ? `<strong>Hava Sahası Kriz Uyarısı:</strong> ${dangerCount} kritik hava sahası sivil uçuşlara kapalı (EASA CZIB / Do Not Fly). Bölgesel çatışma ve GPS karıştırma riski mevcut.`
-            : `<strong>Airspace Crisis Advisory:</strong> ${dangerCount} critical airspaces closed to civil aviation (EASA CZIB / Do Not Fly). Regional conflict and GPS spoofing risks active.`;
-        }
-      }
-      const bannerBtn = $("airspace-banner-btn");
-      if (bannerBtn) bannerBtn.textContent = t("airspace_alert_btn");
     }
 
     function setLanguage(lang) {
@@ -1696,7 +1631,7 @@
       const list = storyEntitiesList(story);
       if (!list.length) return "";
       return `<div class="art-entities" lang="en"><span class="art-entities-lbl">Entity Dossier:</span>`
-        + list.map(name => `<button type="button" class="entity-chip${isWatchlistedEntity(name) ? ' followed' : ''}" data-entity-dossier="${escapeHtml(name)}">${isWatchlistedEntity(name) ? "★" : "🔎"} ${escapeHtml(name)}</button>`).join("")
+        + list.map(name => `<button type="button" class="entity-chip${isWatchlistedEntity(name) ? ' followed' : ''}" data-entity-dossier="${escapeHtml(name)}">${isWatchlistedEntity(name) ? "★" : ""} ${escapeHtml(name)}</button>`).join("")
         + `</div>`;
     }
     function storyMatchesWatchlist(story) {
@@ -1793,21 +1728,25 @@
         showToast("Saved for offline reading");
       }
       updateSaveUi(key);
-      if (state.filter === "__saved__") renderList();
+      if (state.filter === "__saved__" && !state.articleId) renderList();
     }
     function updateSaveUi(key) {
       const saved = isSavedStory(key);
       document.querySelectorAll("[data-toggle-save]").forEach(el => {
         if (el.dataset.toggleSave === key) {
           el.classList.toggle("is-saved", saved);
-          el.textContent = saved ? "★ Saved" : "☆ Save";
+          if (el.matches(".bookmark")) {
+            el.setAttribute("aria-pressed", String(saved));
+            el.setAttribute("aria-label", saved ? "Remove from saved" : "Save story");
+          } else el.textContent = saved ? "★ Saved" : "☆ Save";
         }
       });
       const artSave = $("art-save");
       if (artSave && state.articleId === key) {
         artSave.classList.toggle("is-saved", saved);
         artSave.setAttribute("aria-pressed", String(saved));
-        artSave.textContent = saved ? "★ Saved" : "☆ Save";
+        artSave.innerHTML = glyph("saved");
+        artSave.setAttribute("aria-label", saved ? "Remove from saved" : "Save story");
       }
       document.querySelectorAll("[data-story-save]").forEach(btn => {
         if (state.articleId === key) {
@@ -1815,17 +1754,11 @@
           btn.textContent = saved ? "★ Saved Brief" : "☆ Save Brief";
         }
       });
-      const chipCnt = document.querySelector('[data-filter="__saved__"] span');
-      if (chipCnt) chipCnt.textContent = String(state.savedMap.size);
+
     }
     function syncWorkspaceCounts() {
       if ($("drawer-wl-count")) $("drawer-wl-count").textContent = String(state.watchlist.length);
       if ($("drawer-saved-count")) $("drawer-saved-count").textContent = String(state.savedMap.size);
-      const wlBtn = $("btn-watchlist");
-      if (wlBtn) {
-        const matched = (state.dailyStories || []).filter(s => storyMatchesWatchlist(s).length > 0).length;
-        wlBtn.textContent = matched > 0 ? `★ Watchlist (${matched})` : "★ Watchlist";
-      }
     }
     function renderWatchlistDialog() {
       const activeBox = $("watchlist-active-chips");
@@ -1921,7 +1854,7 @@
     async function loadBriefing(requestLatest = true) {
       const requestId = ++briefingRequestId;
       const keepsCurrent = requestLatest && state.data;
-      if (!keepsCurrent) $("content").innerHTML = renderSkeletonBriefing();
+      if (!keepsCurrent) $("stream").innerHTML = renderSkeletonBriefing();
       try {
         const homeParam = (state.profile && state.profile.homeCarrier) ? `&home_carrier=${encodeURIComponent(state.profile.homeCarrier)}` : "";
         const cacheBuster = requestLatest ? `?view=${Date.now()}${homeParam}` : `?t=${Date.now()}${homeParam}`;
@@ -1933,7 +1866,7 @@
         if (!(res.headers.get("content-type") || "").includes("application/json")) throw new Error("Invalid API response");
         const data = await res.json();
         if (requestId !== briefingRequestId) return;
-        state.offlineCached = false;
+        state.offlineCached = res.headers.get("X-Briefing-Cache") === "offline";
         cacheBriefingSnapshot(data);
         render(data);
       } catch (err) {
@@ -1947,7 +1880,7 @@
           showToast("Offline mode — showing cached briefing.");
           return;
         }
-        $("content").innerHTML = `<div class="state"><strong>The briefing couldn't be loaded.</strong>Please try again shortly.</div>`;
+        $("stream").innerHTML = `<div class="state"><strong>The briefing couldn't be loaded.</strong>Please try again shortly.</div>`;
       }
     }
 
@@ -2005,12 +1938,18 @@
       backdrop.classList.add("open");
       const btn = $("menu-btn");
       if (btn) btn.setAttribute("aria-expanded", "true");
+      $("wrap").inert = true;
+      document.body.classList.add("menu-open");
       $("drawer-close").focus();
     }
 
     function closeDrawer() {
       const drawer = $("drawer"), backdrop = $("drawer-backdrop");
       if (!drawer || !backdrop) return;
+      if (!drawer.classList.contains("open")) return;
+      $("wrap").inert = false;
+      document.body.classList.remove("menu-open");
+      $("menu-btn").focus({preventScroll:true});
       drawer.classList.remove("open");
       drawer.setAttribute("aria-hidden", "true");
       backdrop.classList.remove("open");
@@ -2023,7 +1962,12 @@
 
     function setPage(pageName) {
       if (!["briefing", "routes", "reports", "airspace", "fleet", "calendar", "archive"].includes(pageName)) return;
+      if (state.articleId) closeArticle();
       state.page = pageName;
+      state.filter = "All";
+      hideFind();
+      updateReaderLayout();
+      window.scrollTo(0, 0);
       renderSourceHealth(state.data && state.data.source_health);
       archiveRequestId++;
       $("archive-controls").hidden = pageName !== "archive";
@@ -2105,7 +2049,7 @@
       $("market").hidden = true;
       $("new-pill").hidden = true;
       $("archive-status").textContent = isTr ? `"${q}" için son ${daysVal} gün taranıyor…` : `Searching past ${daysVal} days for "${q}"…`;
-      $("content").innerHTML = `<div class="state">${escapeHtml(isTr ? "Arşiv bültenleri taranıyor…" : "Scanning archived briefings…")}</div>`;
+      $("stream").innerHTML = `<div class="state">${escapeHtml(isTr ? "Arşiv bültenleri taranıyor…" : "Scanning archived briefings…")}</div>`;
       try {
         const params = new URLSearchParams({ search: q, days: String(daysVal) });
         const searchEndpoint = BRIEFING_URL + "?" + params.toString();
@@ -2125,7 +2069,7 @@
       } catch (err) {
         if (requestId !== archiveRequestId || state.page !== "archive") return;
         $("archive-status").textContent = isTr ? "Arşiv araması tamamlanamadı. Tekrar deneyin." : "Archive search couldn't be completed. Please try again.";
-        $("content").innerHTML = `<div class="state">${escapeHtml(isTr ? "Arama sırasında bağlantı hatası oluştu." : "Search failed. Please try again.")}</div>`;
+        $("stream").innerHTML = `<div class="state">${escapeHtml(isTr ? "Arama sırasında bağlantı hatası oluştu." : "Search failed. Please try again.")}</div>`;
         console.error("Archive search failed:", err);
       }
     }
@@ -2151,8 +2095,8 @@
       $("market").hidden = true;
       $("new-pill").hidden = true;
       $("archive-status").textContent = "Loading archive…";
-      $("counts").textContent = "Archive";
-      $("content").innerHTML = `<div class="state">Loading the selected day's stories…</div>`;
+      $("counts").textContent = "";
+      $("stream").innerHTML = `<div class="state">Loading the selected day's stories…</div>`;
       const url = new URL(location.href);
       url.searchParams.set("archive", dateText);
       history.replaceState(null, "", url.pathname + url.search + url.hash);
@@ -2162,7 +2106,7 @@
         if (requestId !== archiveRequestId || state.page !== "archive") return;
         if (response.status === 404) {
           $("archive-status").textContent = "No archive was saved for this date.";
-          $("content").innerHTML = `<div class="state">No saved briefing for ${escapeHtml(dateText)}. Choose another day.</div>`;
+          $("stream").innerHTML = `<div class="state">No saved briefing for ${escapeHtml(dateText)}. Choose another day.</div>`;
           updateMastCount();
           return;
         }
@@ -2174,7 +2118,7 @@
       } catch (error) {
         if (requestId !== archiveRequestId || state.page !== "archive") return;
         $("archive-status").textContent = "Archive couldn't be loaded. Choose the date again to retry.";
-        $("content").innerHTML = `<div class="state">The archive couldn't be loaded. Please try again.</div>`;
+        $("stream").innerHTML = `<div class="state">The archive couldn't be loaded. Please try again.</div>`;
         console.error("Archive load failed:", error);
       }
     }
@@ -2207,14 +2151,12 @@
       if ($("nav-calendar-count")) $("nav-calendar-count").textContent = String(calCount);
 
       if ($("drawer-briefing-count")) $("drawer-briefing-count").textContent = String(dailyStories.length);
-      if ($("drawer-routes-count")) $("drawer-routes-count").textContent = String(routeCount);
       if ($("drawer-reports-count")) $("drawer-reports-count").textContent = String(reportStories.length);
       if ($("drawer-airspace-count")) $("drawer-airspace-count").textContent = String(airspaceCount);
-      if ($("drawer-fleet-count")) $("drawer-fleet-count").textContent = String(fleetCount);
-      if ($("drawer-calendar-count")) $("drawer-calendar-count").textContent = String(calCount);
 
       if ($("menu-active-pill")) $("menu-active-pill").textContent = t("nav_" + state.page) || t("nav_briefing");
 
+      $("advisory-count").textContent = "Airspace radar";
       const banner = $("airspace-alert-banner");
       if (banner) {
         const hasDanger = radar && (radar.do_not_operate_count > 0 || (radar.zones || []).some(z => z.risk_level === "DO_NOT_OPERATE"));
@@ -2223,13 +2165,14 @@
           $("airspace-banner-msg").innerHTML = state.uiLang === "tr"
             ? `<strong>Hava Sahası Kriz Uyarısı:</strong> ${dangerCount} kritik hava sahası sivil uçuşlara kapalı (EASA CZIB / Do Not Fly). Bölgesel çatışma ve GPS karıştırma riski mevcut.`
             : `<strong>Airspace Crisis Advisory:</strong> ${dangerCount} critical airspaces closed to civil aviation (EASA CZIB / Do Not Fly). Regional conflict and GPS spoofing risks active.`;
-          if ($("airspace-banner-btn")) $("airspace-banner-btn").textContent = t("airspace_alert_btn");
+          $("advisory-count").textContent = dangerCount + (dangerCount === 1 ? " airspace closure" : " airspace closures");
           banner.hidden = false;
         } else {
           banner.hidden = true;
         }
       }
 
+      $("airspace-banner-btn").classList.toggle("warning", !banner.hidden);
       if (state.page === "archive") return;
 
       syncWorkspaceCounts();
@@ -2244,6 +2187,9 @@
       renderFreshness();
 
       renderMarket(data.market);
+      $("indicators-btn").hidden = $("market").hidden && $("source-health").hidden && banner.hidden;
+      $("indicators-btn").textContent = $("market").hidden ? "Details" : "Markets";
+      $("indicators-btn").insertAdjacentHTML("afterbegin", glyph("pulse"));
       renderList();
       if (state.articleId) renderArticle();
       openLinkedStory();
@@ -2285,7 +2231,7 @@
       });
       if (!reports.length) {
         state.order = [];
-        $("content").innerHTML = `<div class="state">${escapeHtml(t("reports_empty"))}</div><div class="end">— ${escapeHtml(t("reports_end"))} —</div>`;
+        $("stream").innerHTML = `<div class="state">${escapeHtml(t("reports_empty"))}</div><div class="end">— ${escapeHtml(t("reports_end"))} —</div>`;
         return;
       }
       const counts = {};
@@ -2325,7 +2271,7 @@
       </div></nav>`;
       html += `<section class="group"><div lang="en" class="group-head eyebrow">Strategic Outlooks &amp; Benchmark Reports · ${visible.length}</div>${visible.map(reportRow).join("")}</section>`;
       html += `<div class="end">— End of strategic reports —</div>`;
-      $("content").innerHTML = html;
+      $("stream").innerHTML = html;
     }
 
     function renderSourceHealth(health) {
@@ -2379,11 +2325,11 @@
             <div class="exec-digest-sub" lang="${state.uiLang}" style="margin-top:3px">${escapeHtml(sub)}</div>
           </div>
           <div class="exec-share-row">
-            ${canSpeak() ? `<button type="button" class="exec-share-btn" data-exec-listen="1">🎧 Listen</button>` : ""}
-            <button type="button" class="exec-share-btn" data-exec-print="1">🖨️ Print / PDF</button>
-            <button type="button" class="exec-share-btn" data-exec-share="whatsapp">💬 WhatsApp</button>
-            <button type="button" class="exec-share-btn" data-exec-share="email">✉️ ${escapeHtml(isTr ? "E-posta" : "Email")}</button>
-            <button type="button" class="exec-share-btn" data-exec-share="copy">📋 ${escapeHtml(isTr ? "Özeti Kopyala" : "Copy Digest")}</button>
+            ${canSpeak() ? `<button type="button" class="exec-share-btn" data-exec-listen="1">Listen</button>` : ""}
+            <button type="button" class="exec-share-btn" data-exec-print="1">Print / PDF</button>
+            <button type="button" class="exec-share-btn" data-exec-share="whatsapp">WhatsApp</button>
+            <button type="button" class="exec-share-btn" data-exec-share="email">${escapeHtml(isTr ? "E-posta" : "Email")}</button>
+            <button type="button" class="exec-share-btn" data-exec-share="copy">${escapeHtml(isTr ? "Özeti Kopyala" : "Copy Digest")}</button>
           </div>
         </div>
         <div class="exec-digest-list">${rows}</div>
@@ -2457,7 +2403,7 @@
     function renderAirspaceRadar() {
       const radar = state.data && state.data.airspace_radar ? state.data.airspace_radar : null;
       if (!radar || !radar.zones || !radar.zones.length) {
-        $("content").innerHTML = `<div class="state">Aktif hava sahası kriz bülteni bulunamadı.</div><div class="end">— Hava Sahası Radarı Sonu —</div>`;
+        $("stream").innerHTML = `<div class="state">Aktif hava sahası kriz bülteni bulunamadı.</div><div class="end">— Hava Sahası Radarı Sonu —</div>`;
         return;
       }
       const filter = state.airspaceFilter || "All";
@@ -2623,13 +2569,13 @@
       });
       html += `</div>`;
       html += `<div class="end">— ${escapeHtml(t("airspace_end"))} —</div>`;
-      $("content").innerHTML = html;
+      $("stream").innerHTML = html;
     }
 
     function renderFleetWatch() {
       const fleet = state.data && state.data.fleet_watch ? state.data.fleet_watch : null;
       if (!fleet || !fleet.programs || !fleet.programs.length) {
-        $("content").innerHTML = `<div class="state">Aktif filo ve motor takip kaydı bulunamadı.</div><div class="end">— Filo Radarı Sonu —</div>`;
+        $("stream").innerHTML = `<div class="state">Aktif filo ve motor takip kaydı bulunamadı.</div><div class="end">— Filo Radarı Sonu —</div>`;
         return;
       }
       const filter = state.fleetFilter || "All";
@@ -2715,7 +2661,7 @@
       });
       html += `</div>`;
       html += `<div class="end">— ${escapeHtml(t("fleet_end"))} —</div>`;
-      $("content").innerHTML = html;
+      $("stream").innerHTML = html;
     }
 
     function eventRegionGroup(e) {
@@ -2768,7 +2714,7 @@
     function renderEarningsCalendarPage() {
       const cal = state.data && state.data.earnings_calendar ? state.data.earnings_calendar : null;
       if (!cal || !cal.events || !cal.events.length) {
-        $("content").innerHTML = `<div class="state">${escapeHtml(t("cal_empty"))}</div><div class="end">— ${escapeHtml(t("cal_end"))} —</div>`;
+        $("stream").innerHTML = `<div class="state">${escapeHtml(t("cal_empty"))}</div><div class="end">— ${escapeHtml(t("cal_end"))} —</div>`;
         return;
       }
       const filter = state.calendarFilter || "All";
@@ -2793,7 +2739,7 @@
 
       html += `<div class="calendar-stats-grid">
         <div class="calendar-stat-card">
-          <span class="calendar-stat-val" style="color:var(--yellow)">${cal.financial_count || 0}</span>
+          <span class="calendar-stat-val" style="color:#a3cbff">${cal.financial_count || 0}</span>
           <span class="calendar-stat-label">${escapeHtml(t("cal_stat_financial"))}</span>
         </div>
         <div class="calendar-stat-card">
@@ -2873,7 +2819,7 @@
       });
       html += `</div>`;
       html += `<div class="end">— ${escapeHtml(t("cal_end"))} —</div>`;
-      $("content").innerHTML = html;
+      $("stream").innerHTML = html;
     }
 
     function renderCorridorImpacts(impacts) {
@@ -2923,7 +2869,7 @@
       const allMoves = rr && Array.isArray(rr.moves) ? rr.moves : [];
       if (!allMoves.length) {
         state.order = [];
-        $("content").innerHTML = `<div class="state">No structured route or capacity moves extracted yet today.</div><div class="end">— End of Routes &amp; Capacity —</div>`;
+        $("stream").innerHTML = `<div class="state">No structured route or capacity moves extracted yet today.</div><div class="end">— End of Routes &amp; Capacity —</div>`;
         return;
       }
       const counts = rr.counts || {};
@@ -2948,7 +2894,7 @@
           <span class="fleet-stat-label">New Routes &amp; Resumptions</span>
         </div>
         <div class="fleet-stat-card">
-          <span class="fleet-stat-val" style="color:var(--yellow)">${counts.capacity_boosts || 0}</span>
+          <span class="fleet-stat-val" style="color:#a3cbff">${counts.capacity_boosts || 0}</span>
           <span class="fleet-stat-label">Frequency &amp; Gauge Upgrades</span>
         </div>
         <div class="fleet-stat-card">
@@ -2999,153 +2945,154 @@
         </div>`;
       });
       html += `</div><div class="end">— End of Routes &amp; Capacity —</div>`;
-      $("content").innerHTML = html;
+      $("stream").innerHTML = html;
     }
 
     function renderList() {
+      updateReaderLayout();
       if (state.page === "routes") { renderRoutesPage(); return; }
       if (state.page === "reports") { renderReportsList(); return; }
       if (state.page === "airspace") { renderAirspaceRadar(); return; }
       if (state.page === "fleet") { renderFleetWatch(); return; }
       if (state.page === "calendar") { renderEarningsCalendarPage(); return; }
-      const { filter } = state;
-      const stories = state.stories;
-      if (!stories.length) {
-        state.order = [];
-        const radar = state.data && state.data.airspace_radar;
-        const traffic = radar && radar.global_traffic;
-        let emptyHtml = (traffic && state.page === "briefing") ? renderTrafficPanel(traffic) : "";
-        emptyHtml += `<div class="state">${state.page === "archive" ? "No eligible stories in this saved briefing." : EMPTY_TEXT}</div><div class="end">— End of briefing —</div>`;
-        $("content").innerHTML = emptyHtml;
-        return;
+      const {filter, stories} = state;
+      const saved = filter === "__saved__";
+      const watching = filter === "__watchlist__";
+      const archive = state.page === "archive";
+      const query = $("find-input").value.trim().toLowerCase();
+      const sections = [...new Set(stories.map(sectionOf))].sort((a,b) => sectionRank(a) - sectionRank(b));
+      let items = stories;
+      if (saved) items = [...state.savedMap.values()].sort((a,b) => b._savedAt - a._savedAt);
+      else if (watching) items = stories.filter(s => storyMatchesWatchlist(s).length);
+      else if (filter !== "All") items = stories.filter(s => sectionOf(s) === filter);
+      if (query) items = items.filter(s => [s.headline, sourceName(s), sectionOf(s), s.lead, s.why_it_matters]
+        .some(v => String(v || "").toLowerCase().includes(query)));
+      state.order = items.slice();
+      if (!$("focus").hidden) {
+        const lead = renderFocus(stories);
+        // Keep all stories in the reading order, but avoid repeating the cover at the head of the feed.
+        if (filter === "All" && lead && lead === items[0] && items.length > 1) {
+          items = [...items.slice(1), lead];
+        }
       }
-      const counts = {};
-      stories.forEach(s => { const k = sectionOf(s); counts[k] = (counts[k] || 0) + 1; });
-      const sectionNames = Object.keys(counts).sort((a, b) => sectionRank(a) - sectionRank(b));
-      const watchlistItems = stories.filter(s => storyMatchesWatchlist(s).length > 0);
-      const savedItems = [...state.savedMap.values()].sort((a, b) => (b._savedAt || 0) - (a._savedAt || 0));
 
-      // "All" opens with a region-independent Critical & Important block (a short list of the top stories), then every story
-      // grouped by region. A region filter shows only that region's group, at every level. The reading order (prev/next)
-      // is the region order, so each story appears once in it even though the block repeats the top ones.
-      const showBlock = filter === "All";
-      const block = showBlock ? stories.filter(isTopLevel) : [];
-      const lead = block.find(s => s.image_url) || block[0] || null;
-      const blockRest = lead ? block.filter(s => storyKey(s) !== storyKey(lead)) : block.slice(1);
-      let groups = [];
-      if (filter === "__watchlist__") {
-        groups = watchlistItems.length ? [{ name: `My Watchlist · ${watchlistItems.length}`, items: watchlistItems }] : [];
-      } else if (filter === "__saved__") {
-        groups = savedItems.length ? [{ name: `Saved Briefs · ${savedItems.length}`, items: savedItems }] : [];
-      } else {
-        groups = (showBlock ? sectionNames : [filter]).map(name => ({ name, items: stories.filter(s => sectionOf(s) === name) })).filter(g => g.items.length);
-      }
-      state.order = [].concat(...groups.map(g => g.items));
-
-      let n = 0;
-      const compactRow = (s) => {
-        const sKey = storyKey(s);
-        const saved = isSavedStory(sKey);
-        const readCls = isReadStory(sKey) ? " is-read" : "";
-        const count = sourceCount(s);
-        const meta = [sourceName(s), count > 1 ? `${count} sources` : ""].filter(Boolean).map(escapeHtml).join(" · ");
-        const img = s.image_url ? `<span class="row-thumb"><img src="${escapeHtml(s.image_url)}" alt="" loading="lazy" onerror="this.closest('.row-thumb').style.display='none'"></span>` : "";
-        return `<button class="row compact${s.image_url ? ' has-thumb' : ''}${readCls}" type="button" data-open="${escapeHtml(sKey)}">
-          <span class="row-num" aria-hidden="true">•</span>
-          <span class="row-body">
-            <span class="kicker">${tagsHtml(s, true)}<span class="save-inline${saved ? ' is-saved' : ''}" data-toggle-save="${escapeHtml(sKey)}">${saved ? "★ Saved" : "☆ Save"}</span></span>
-            <h3 lang="${langOf(s)}">${escapeHtml(s.headline)}</h3>
-            <span class="src" lang="en">${meta}</span>
-          </span>
-          ${img}
-        </button>`;
-      };
-      const row = (s, withRegion) => {
-        n++;
-        const sKey = storyKey(s);
-        const saved = isSavedStory(sKey);
-        const readCls = isReadStory(sKey) ? " is-read" : "";
-        const tags = tagsHtml(s, withRegion);
-        const count = sourceCount(s);
-        const meta = [sourceName(s), count > 1 ? `${count} sources` : "", s.published_at || ""].filter(Boolean).map(escapeHtml).join(" · ");
-        const summaryText = s.why_it_matters || s.lead || "";
-        const body = isPending(s)
-          ? `<p class="pending" lang="en">Analysis pending</p>`
-          : (summaryText ? `<p lang="${langOf(s)}">${escapeHtml(summaryText)}</p>` : "");
-        const rowKpis = (Array.isArray(s.data_points) ? s.data_points : []).slice(0, 3)
-          .map(d => `<span>${escapeHtml(d)}</span>`).join("");
-        const img = s.image_url ? `<span class="row-thumb"><img src="${escapeHtml(s.image_url)}" alt="" loading="lazy" onerror="this.closest('.row-thumb').style.display='none'"></span>` : "";
-        return `<button class="row${s.image_url ? ' has-thumb' : ''}${readCls}" type="button" data-open="${escapeHtml(sKey)}">
-          <span class="row-num">${String(n).padStart(2, "0")}</span>
-          <span class="row-body">
-            <span class="kicker">${tags}<span class="save-inline${saved ? ' is-saved' : ''}" data-toggle-save="${escapeHtml(sKey)}">${saved ? "★ Saved" : "☆ Save"}</span></span>
-            <h3 lang="${langOf(s)}">${escapeHtml(s.headline)}</h3>
-            ${body}
-            ${rowKpis ? `<span class="row-dps" lang="en">${rowKpis}</span>` : ""}
-            <span class="src" lang="en">${meta}</span>
-          </span>
-          ${img}
-        </button>`;
-      };
-
-      let html = stories.length ? "" : `<div class="state">${EMPTY_TEXT}</div>`;
-      const radar = state.data && state.data.airspace_radar;
-      const traffic = radar && radar.global_traffic;
-      if (state.page === "briefing" && showBlock) {
-        html += renderOnboardingBanner();
-      }
-      if (state.page === "briefing" && showBlock && state.data && state.data.executive_digest) {
-        html += renderExecutiveDigest(state.data.executive_digest);
-      }
-      if (state.page === "briefing" && showBlock) {
-        html += renderWaitlistBanner();
-      }
-      if (traffic && state.page === "briefing" && showBlock) {
-        html += renderTrafficPanel(traffic);
-      }
-      if (block.length) html += `<section class="group"><div lang="en" class="group-head eyebrow">Critical &amp; Important · ${block.length}</div></section>`;
-      if (lead) {
-        const lKey = storyKey(lead);
-        const lSaved = isSavedStory(lKey);
-        const lRead = isReadStory(lKey) ? " is-read" : "";
-        const count = sourceCount(lead);
-        const leadImg = lead.image_url ? `<div class="lead-media"><img src="${escapeHtml(lead.image_url)}" alt="" loading="lazy" onerror="this.closest('.lead-media').style.display='none'"></div>` : "";
-        const leadSummary = lead.why_it_matters || lead.lead || "";
-        const leadKpis = (Array.isArray(lead.data_points) ? lead.data_points : []).slice(0, 3)
-          .map(d => `<span>${escapeHtml(d)}</span>`).join("");
-        html += `<article class="lead-story${lRead}" role="button" tabindex="0" data-open="${escapeHtml(lKey)}">
-          ${leadImg}
-          <div class="kicker">${tagsHtml(lead, true)}<span class="save-inline${lSaved ? ' is-saved' : ''}" data-toggle-save="${escapeHtml(lKey)}">${lSaved ? "★ Saved" : "☆ Save"}</span></div>
-          <h2 lang="${langOf(lead)}">${escapeHtml(lead.headline)}</h2>
-          ${isPending(lead) ? `<p class="why" lang="en">Analysis pending</p>` : (leadSummary ? `<p class="why" lang="${langOf(lead)}">${escapeHtml(leadSummary)}</p>` : "")}
-          ${leadKpis ? `<div class="row-dps" lang="en">${leadKpis}</div>` : ""}
-          <div class="meta" lang="en"><span>${escapeHtml([sourceName(lead), count > 1 ? `${count} sources` : ""].filter(Boolean).join(" · "))}</span><strong>Read the analysis →</strong></div>
-        </article>`;
-      }
-      if (blockRest.length) html += `<section class="group">${blockRest.map(compactRow).join("")}</section>`;
-      if (stories.length) {
-        const deskChips = state.page === "briefing"
-          ? `<button class="chip chip-accent" type="button" data-filter="__watchlist__" aria-pressed="${filter === '__watchlist__'}">★ Watchlist<span>${watchlistItems.length}</span></button>`
-            + `<button class="chip chip-accent" type="button" data-filter="__saved__" aria-pressed="${filter === '__saved__'}">🔖 Saved<span>${savedItems.length}</span></button>`
-            + `<button class="chip chip-manage" type="button" data-open-watchlist="1">⚙ Edit Watchlist</button>`
-          : "";
-        html += `<nav class="filters" aria-label="Filter by region"><div class="filters-inner">
-          <button class="chip" type="button" data-filter="All" aria-pressed="${filter === 'All'}">All<span>${stories.length}</span></button>
-          ${deskChips}
-          ${sectionNames.map(name => `<button class="chip" type="button" data-filter="${escapeHtml(name)}" aria-pressed="${name === filter}">${escapeHtml(name)}<span>${counts[name]}</span></button>`).join("")}
+      const title = saved ? "Saved" : archive ? "Stories" : query ? "Search results" : "News feed";
+      const chip = (key, label) => `<button type="button" class="chip" data-filter="${escapeHtml(key)}" aria-pressed="${filter === key}">${escapeHtml(label)}</button>`;
+      const controls = saved ? "" : `<nav class="filters" aria-label="Filter by region"><div class="filters-inner">
+          ${chip("All","All")}${archive ? "" : chip("__watchlist__", "Watchlist")}
+          ${sections.map(name => chip(name,name)).join("")}
         </div></nav>`;
+      const empty = query ? "No matching stories. Try a different airline or topic."
+        : saved ? "Tap the bookmark on any story to save it here for offline reading."
+        : watching ? "No matches today. Edit your watchlist to follow other airlines."
+        : archive ? "No eligible stories in this saved briefing." : EMPTY_TEXT;
+      $("stream").innerHTML = `<div class="feed-head"><h2>${title}</h2>
+          ${!saved && !archive ? `<button type="button" data-open-watchlist="1" aria-label="Edit watchlist" title="Edit watchlist">${glyph("filter")}</button>` : ""}
+        </div>
+        ${controls}
+        ${items.length ? `<section class="news-list">${items.map(newsRow).join("")}</section>` : `<div class="state" role="status">${empty}</div>`}
+        ${!saved && !archive && !query ? renderOnboardingBanner() + renderWaitlistBanner() : ""}
+        <div class="end">— End of briefing —</div>`;
+    }
+
+    function glyph(name) {
+      return `<svg class="glyph" aria-hidden="true"><use href="#icon-${name}"/></svg>`;
+    }
+
+    function bookmark(s) {
+      const key = storyKey(s), saved = isSavedStory(key);
+      return `<button type="button" class="bookmark" data-toggle-save="${escapeHtml(key)}" aria-pressed="${saved}"
+        aria-label="${saved ? "Remove from saved" : "Save story"}">${glyph("saved")}</button>`;
+    }
+
+    function newsRow(s, index) {
+      const key = storyKey(s);
+      const where = state.page === "archive" && s.archive_date ? s.archive_date : sectionOf(s);
+      const source = isUnverified(s) ? "Source not checked" : sourceName(s);
+      const meta = [source, s.published_at].filter(Boolean).join(" · ");
+      const label = state.page !== "archive" && isBreaking(s) ? "Breaking" : where;
+      const match = !isUnverified(s) && storyMatchesWatchlist(s).length > 0;
+      const artwork = ["runway","sky","engine","sunset","gate","wing"][index % 6];
+      const photo = /^https:\/\//i.test(s.image_url || "")
+        ? `<img loading="lazy" alt="" src="${safeExternalUrl(s.image_url)}" onerror="this.remove()">` : "";
+      return `<article class="news-item">
+        <button class="news-row${isReadStory(key) ? " is-read" : ""}" type="button" data-open="${escapeHtml(key)}">
+          <span class="thumb" style="background-image:url('./aviation/${artwork}.jpg')">${photo}</span>
+          <span class="news-text">
+            <span class="news-tag">${match ? '<span title="On your watchlist" aria-label="On your watchlist">★ </span>' : ""}${escapeHtml(label)}</span>
+            <span class="headline" lang="${langOf(s)}">${escapeHtml(s.headline)}</span>
+            <span class="byline">${escapeHtml(meta)}</span>
+          </span>
+        </button>${bookmark(s)}</article>`;
+    }
+
+    function renderFocus(stories) {
+      const verified = stories.filter(s => !isUnverified(s));
+      const top = verified.filter(isTopLevel);
+      const featured = (top.length ? top : verified).slice(0, 4);
+      const covers = ["gate","wing","sky","sunset"];
+      const root = $("features");
+      const prior = root.querySelector('[aria-current="true"]');
+      const selected = Math.min(Number(prior?.dataset.slide || 0), featured.length - 1);
+      root.hidden = !featured.length;
+      root.innerHTML = featured.length ? `
+        <div class="covers" id="cover-track" role="region" aria-label="${top.length ? 'Critical &amp; Important' : 'Top stories'}">
+          ${featured.map((s,i) => `<article class="cover">
+            <button type="button" class="cover-open" data-open="${escapeHtml(storyKey(s))}">
+              <img src="./aviation/${covers[i]}.jpg" alt="">
+              <span class="feature-label">${isBreaking(s) ? "Breaking" : "Top story"}</span>
+              <span class="cover-headline" lang="${langOf(s)}">${escapeHtml(s.headline)}</span>
+              <span class="cover-source">${escapeHtml([sourceName(s), s.published_at].filter(Boolean).join("  ·  "))}</span>
+            </button>${bookmark(s)}
+          </article>`).join("")}
+        </div>
+        ${featured.length > 1 ? `<div class="dots">${featured.map((s,i) => `<button type="button" data-slide="${i}" aria-label="Show story ${i+1}" aria-current="${selected===i}"></button>`).join("")}</div>` : ""}` : "";
+      const track = $("cover-track");
+      if (track) {
+        track.scrollLeft = selected * track.clientWidth;
+        const dots = root.querySelectorAll("[data-slide]");
+        track.addEventListener("scroll", () => {
+          const index = Math.round(track.scrollLeft / track.clientWidth);
+          dots.forEach((dot, i) => dot.setAttribute("aria-current", String(i === index)));
+        }, {passive:true});
       }
-      if (filter === "__watchlist__" && !groups.length) {
-        html += `<div class="state"><strong>No Watchlist matches in today's briefing yet.</strong>Following: ${escapeHtml(state.watchlist.join(", ") || "None")}. <button type="button" class="chip chip-manage" style="margin-top:10px" data-open-watchlist="1">⚙ Edit Watchlist</button></div>`;
-      } else if (filter === "__saved__" && !groups.length) {
-        html += `<div class="state"><strong>No saved briefs yet.</strong>Tap <strong>☆ Save</strong> on any story or strategic report to bookmark it for offline reading.</div>`;
-      }
-      groups.forEach(g => {
-        const showRegionInRow = filter === "__watchlist__" || filter === "__saved__";
-        html += `<section class="group"><div lang="en" class="group-head eyebrow">${escapeHtml(g.name)}</div>${g.items.map(s => row(s, showRegionInRow)).join("")}</section>`;
-      });
-      html += `<div class="end">— End of briefing —</div>`;
-      $("content").innerHTML = html;
+      const data = state.data || {};
+      const digest = renderExecutiveDigest(data.executive_digest);
+      const traffic = data.airspace_radar?.global_traffic;
+      const panel = $("insights"), expanded = panel.querySelector("details")?.open ?? isSplitViewport();
+      panel.innerHTML = digest || traffic ? `<details ${expanded ? "open" : ""}>
+          <summary>${glyph("sound")}${digest ? "30-second briefing" : "Global traffic"}${glyph("arrow")}</summary>
+          ${digest}${traffic ? renderTrafficPanel(traffic) : ""}
+        </details>` : "";
+      return featured[0];
+    }
+
+    function updateReaderLayout() {
+      const saved = state.page === "briefing" && state.filter === "__saved__";
+      const home = !!state.data && state.page === "briefing" && !saved && !$("find-input").value.trim();
+      $("focus").hidden = !home;
+      $("content").classList.toggle("front", home);
+      $("section-meta").hidden = state.page === "briefing";
+      $("quick-saved").setAttribute("aria-pressed", String(saved));
+      $("drawer-saved-btn").setAttribute("aria-pressed", String(saved));
+      document.querySelector('[data-drawer-page="briefing"]').setAttribute("aria-pressed",String(!saved && state.page === "briefing"));
+      document.querySelector('.page-btn[data-page="briefing"]').setAttribute("aria-pressed", String(!saved && state.page === "briefing"));
+      $("updated").hidden = state.page === "archive";
+    }
+
+    function hideFind() {
+      $("find-panel").hidden = true;
+      $("find-input").value = "";
+      $("quick-find").setAttribute("aria-expanded", "false");
+    }
+
+    function showSaved() {
+      if (state.page !== "briefing") setPage("briefing");
+      if (state.articleId) closeArticle();
+      hideFind();
+      state.filter = "__saved__";
+      renderList();
+      window.scrollTo(0,0);
     }
 
     function sourceName(s) { const o = s.original_source || {}; return o.source_name || o.title || "Verified source"; }
@@ -3300,6 +3247,11 @@
       bar.style.width = `${pct.toFixed(1)}%`;
     }
     function openArticle(key, push = true) {
+      if (!state.order.some(s => storyKey(s) === key)) {
+        // The cover and digest always refer to the full edition, even after a region is selected.
+        if (state.page !== "briefing" || !state.dailyStories.some(s => storyKey(s) === key)) return;
+        state.order = state.dailyStories;
+      }
       if (!state.articleId) rememberTrigger(key);
       state.articleId = key;
       markStoryRead(key);
@@ -3316,7 +3268,7 @@
       if (push) history.pushState({ article: key }, "", "#" + encodeURIComponent(key));
       focusArticleHeading();
     }
-    // The same story can appear twice (top block and its region), so remember which copy opened it.
+    // A story can appear in the carousel, digest and feed. Remember the exact trigger.
     function rowsFor(key) { return [...document.querySelectorAll("[data-open]")].filter(el => el.dataset.open === key && !$("article").contains(el)); }
     function rememberTrigger(key) {
       state.lastTrigger = document.activeElement;
@@ -3329,6 +3281,7 @@
       $("article").setAttribute("aria-hidden", "true");
       $("wrap").inert = false;
       document.body.classList.remove("article-open");
+      if (state.page === "briefing" && state.filter !== "All") renderList();
       syncActiveStoryHighlight();
       returnFocus(key);
       if (!fromPop && history.state && history.state.article) history.back();
@@ -3369,7 +3322,8 @@
         const saved = isSavedStory(state.articleId);
         artSave.classList.toggle("is-saved", saved);
         artSave.setAttribute("aria-pressed", String(saved));
-        artSave.textContent = saved ? "★ Saved" : "☆ Save";
+        artSave.innerHTML = glyph("saved");
+        artSave.setAttribute("aria-label", saved ? "Remove from saved" : "Save story");
       }
 
       if (isStrategicReport(s)) {
@@ -3498,11 +3452,11 @@
         <span class="art-share-lbl">${escapeHtml(isTr ? "Yönetici Özeti Paylaş:" : "Executive Actions:")}</span>
         <button type="button" class="art-share-btn secondary${saved ? ' is-saved' : ''}" data-story-save="1">${saved ? "★ Saved Brief" : "☆ Save Brief"}</button>
         ${canSpeak() ? `<button type="button" class="art-share-btn secondary" data-story-listen="1">🎧 Listen</button>` : ""}
-        <button type="button" class="art-share-btn secondary" data-story-print="1">🖨️ Print / PDF</button>
+        <button type="button" class="art-share-btn secondary" data-story-print="1">Print / PDF</button>
         <button type="button" class="art-share-btn" data-story-share="native">📤 ${escapeHtml(isTr ? "Paylaş" : "Share")}</button>
-        <button type="button" class="art-share-btn secondary" data-story-share="whatsapp">💬 WhatsApp</button>
-        <button type="button" class="art-share-btn secondary" data-story-share="email">✉️ ${escapeHtml(isTr ? "E-posta" : "Email")}</button>
-        <button type="button" class="art-share-btn secondary" data-story-share="copy">📋 ${escapeHtml(isTr ? "Kopyala" : "Copy")}</button>
+        <button type="button" class="art-share-btn secondary" data-story-share="whatsapp">WhatsApp</button>
+        <button type="button" class="art-share-btn secondary" data-story-share="email">${escapeHtml(isTr ? "E-posta" : "Email")}</button>
+        <button type="button" class="art-share-btn secondary" data-story-share="copy">${escapeHtml(isTr ? "Kopyala" : "Copy")}</button>
       </div>`;
     }
 
@@ -3736,7 +3690,7 @@
         const res = await fetch(`${BRIEFING_URL}?t=${Date.now()}${homeParam}`, { cache: "no-store", headers: { "Accept": "application/json" } });
         if (!res.ok || !(res.headers.get("content-type") || "").includes("application/json")) return;
         const data = await res.json();
-        state.offlineCached = false;
+        state.offlineCached = res.headers.get("X-Briefing-Cache") === "offline";
         cacheBriefingSnapshot(data);
         applyPolled(data);
       } catch (err) {
@@ -3794,9 +3748,6 @@
     function syncAccountUi() {
       const p = state.profile || {};
       const carrierShort = p.homeCarrier && p.homeCarrier !== "Global" ? p.homeCarrier.split(" ")[0] : "Global";
-      if ($("btn-account")) {
-        $("btn-account").textContent = p.email ? `👤 ${carrierShort}` : (p.onboarded ? `👤 ${carrierShort}` : "👤 Desk");
-      }
       if ($("drawer-account-label")) {
         $("drawer-account-label").textContent = p.email ? "Founder Synced" : `${carrierShort} Desk`;
       }
@@ -3970,14 +3921,14 @@
         const onSplit = () => { if (state.articleId) $("wrap").inert = !mqSplit.matches; };
         if (mqSplit.addEventListener) mqSplit.addEventListener("change", onSplit);
       }
-      if ($("btn-theme")) $("btn-theme").addEventListener("click", cycleTheme);
+
       if ($("drawer-theme-btn")) $("drawer-theme-btn").addEventListener("click", cycleTheme);
       let touchStartX = 0, touchStartY = 0, touchValid = false;
       if ($("article")) {
         $("article").addEventListener("touchstart", (e) => {
           if (!state.articleId || e.touches.length !== 1) { touchValid = false; return; }
           const t0 = e.touches[0];
-          const inScroller = e.target.closest(".art-share-bar, .datapoints-chips, pre, table");
+          const inScroller = e.target.closest(".art-share-bar, .art-entities, .datapoints-chips, pre, table");
           touchStartX = t0.clientX;
           touchStartY = t0.clientY;
           touchValid = !inScroller || touchStartX <= 40;
@@ -3993,7 +3944,34 @@
       syncWorkspaceCounts();
       syncAccountUi();
       $("btn-share").addEventListener("click", shareBriefing);
-      if ($("btn-account")) $("btn-account").addEventListener("click", openAccountDialog);
+      $("quick-saved").addEventListener("click", showSaved);
+      $("indicators-btn").addEventListener("click", () => {
+        const panel = $("indicators");
+        panel.hidden = !panel.hidden;
+        $("indicators-btn").setAttribute("aria-expanded", String(!panel.hidden));
+      });
+      function closeFind() {
+        hideFind();
+        renderList();
+        $("quick-find").focus();
+      }
+      $("quick-find").addEventListener("click", () => {
+        if (!$("find-panel").hidden) return closeFind();
+        if (state.page === "archive") {
+          $("archive-search-input").focus();
+          return;
+        }
+        if (state.page !== "briefing") setPage("briefing");
+        if (state.articleId) closeArticle();
+        window.scrollTo(0,0);
+        $("find-panel").hidden = false;
+        $("quick-find").setAttribute("aria-expanded", "true");
+        $("find-input").focus();
+      });
+      $("find-input").addEventListener("input", renderList);
+      $("find-input").addEventListener("keydown", e => { if (e.key === "Escape") closeFind(); });
+      $("find-cancel").addEventListener("click", closeFind);
+
       if ($("footer-account-btn")) $("footer-account-btn").addEventListener("click", openAccountDialog);
       if ($("drawer-account-btn")) {
         $("drawer-account-btn").addEventListener("click", () => { closeDrawer(); openAccountDialog(); });
@@ -4015,16 +3993,14 @@
           if (e.target === acctDialog) closeAccountDialog();
         });
       }
-      if ($("btn-watchlist")) $("btn-watchlist").addEventListener("click", openWatchlistDialog);
+
       if ($("drawer-watchlist-btn")) {
         $("drawer-watchlist-btn").addEventListener("click", () => { closeDrawer(); openWatchlistDialog(); });
       }
       if ($("drawer-saved-btn")) {
         $("drawer-saved-btn").addEventListener("click", () => {
           closeDrawer();
-          state.filter = "__saved__";
-          if (state.page !== "briefing") setPage("briefing");
-          else renderList();
+          showSaved();
         });
       }
       const wlDialog = $("watchlist-dialog");
@@ -4081,8 +4057,7 @@
       }
       const menuBtn = $("menu-btn");
       if (menuBtn) menuBtn.addEventListener("click", openDrawer);
-      const pageNavMenuBtn = $("page-nav-menu-btn");
-      if (pageNavMenuBtn) pageNavMenuBtn.addEventListener("click", openDrawer);
+
       const drawerClose = $("drawer-close");
       if (drawerClose) drawerClose.addEventListener("click", closeDrawer);
       const drawerBackdrop = $("drawer-backdrop");
@@ -4129,12 +4104,7 @@
         $("mkt-toggle").textContent = open ? "Hide" : "All indicators";
         $("mkt-toggle").setAttribute("aria-expanded", String(open));
       });
-      if ($("mkt-table")) {
-        $("mkt-table").addEventListener("click", (e) => {
-          const entBtn = e.target.closest("[data-entity-dossier]");
-          if (entBtn) openEntityDossier(entBtn.dataset.entityDossier);
-        });
-      }
+
       $("content").addEventListener("submit", (e) => {
         const wlForm = e.target.closest("[data-waitlist-form]");
         if (wlForm) {
@@ -4144,6 +4114,13 @@
         }
       });
       $("content").addEventListener("click", (e) => {
+        const dot = e.target.closest("[data-slide]");
+        if (dot) {
+          const track = $("cover-track");
+          track.scrollTo({ left: Number(dot.dataset.slide) * track.clientWidth,
+            behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+          return;
+        }
         const openAcctBtn = e.target.closest("[data-open-account]");
         if (openAcctBtn) {
           openAccountDialog();
@@ -4303,20 +4280,21 @@
         const chip = e.target.closest("[data-filter]");
         if (chip) {
           state.filter = chip.dataset.filter;
-          const top = document.querySelector(".filters").getBoundingClientRect().top + window.scrollY;
+          const top = document.querySelector(".filters").getBoundingClientRect().top;
           renderList();
-          if (window.scrollY > top) window.scrollTo(0, top);
           const pressed = [...document.querySelectorAll("[data-filter]")].find(el => el.dataset.filter === state.filter);
-          if (pressed) pressed.focus({ preventScroll: true });
+          if (pressed) {
+            pressed.focus({ preventScroll: true });
+            const scroller = pressed.parentElement;
+            scroller.scrollLeft = pressed.offsetLeft - scroller.clientWidth / 2 + pressed.offsetWidth / 2;
+            if (top <= 1 || isSplitViewport()) document.querySelector(".filters").scrollIntoView();
+          }
           return;
         }
         const item = e.target.closest("[data-open]");
         if (item) openArticle(item.dataset.open);
       });
-      $("content").addEventListener("keydown", (e) => {
-        const lead = e.target.closest(".lead-story");
-        if (lead && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openArticle(lead.dataset.open); }
-      });
+
       $("art-body").addEventListener("click", (e) => {
         const entityBtn = e.target.closest("[data-entity-dossier]");
         if (entityBtn) {
