@@ -82,9 +82,6 @@
     .drawer-market-chip span:last-child { font: 700 14px/1 var(--mono); color: #FFF; }
 
     /* Banners */
-    .ios-prompt { margin: 12px var(--pad) 0; padding: 14px; background: var(--yellow); color: var(--black); display: flex; gap: 12px; align-items: flex-start; font: 500 13.5px/1.45 var(--sans); }
-    .ios-prompt[hidden] { display: none; }
-    .ios-prompt button { min-width: 44px; min-height: 44px; margin: -10px -10px -10px auto; font-size: 16px; }
     .stale { margin: 12px var(--pad) 0; padding: 12px 14px; background: var(--card); border: 1.5px solid var(--black); border-left-width: 10px; font: 500 13px/1.45 var(--sans); color: var(--ink-2); display: flex; flex-direction: column; gap: 4px; }
     .stale[hidden] { display: none; }
     .airspace-alert-banner { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px; background: var(--yellow); color: var(--black); padding: 13px var(--pad); box-shadow: 0 0 0 100vmax var(--yellow); clip-path: inset(0 -100vmax); }
@@ -698,6 +695,7 @@
         <button class="drawer-ws-btn" type="button" id="drawer-account-btn" style="grid-column: 1 / -1"><span>Desk &amp; Pro Access</span><strong id="drawer-account-label">Global Desk</strong></button>
         <button class="drawer-ws-btn" type="button" id="drawer-theme-btn" style="grid-column: 1 / -1"><span>Display Theme</span><strong id="drawer-theme-label">☀ Light</strong></button>
       </div>
+      <button type="button" id="drawer-share"><svg class="glyph" aria-hidden="true"><use href="#icon-share"/></svg><span>Share QR &amp; downloads</span></button>
       <div class="drawer-section-title" id="drawer-sec-title">Sections</div>
       <nav class="drawer-nav" aria-label="Main Menu">
         <button class="drawer-item" type="button" data-drawer-page="briefing" aria-pressed="true">
@@ -799,20 +797,17 @@
       </nav>
       <div class="mast-actions">
         <button id="quick-find" aria-label="Search this edition" aria-expanded="false" aria-controls="find-panel"><svg class="glyph" aria-hidden="true"><use href="#icon-search"/></svg></button>
-        <button id="btn-share" aria-label="Share briefing"><svg class="glyph" aria-hidden="true"><use href="#icon-share"/></svg></button>
+        <button id="btn-share" aria-haspopup="dialog" aria-controls="share-sheet" aria-label="Share briefing"><svg class="glyph" aria-hidden="true"><use href="#icon-share"/></svg></button>
         <button id="menu-btn" aria-label="Menu" aria-haspopup="dialog" aria-expanded="false" aria-controls="drawer"><span id="menu-btn-label">Menu</span><svg class="glyph" aria-hidden="true"><use href="#icon-menu"/></svg></button>
       </div>
     </header>
 
+    <button type="button" id="install-now" hidden></button>
     <div id="find-panel" hidden>
       <input type="search" id="find-input" placeholder="Search headlines, airlines and sources" aria-label="Search this edition">
       <button id="find-cancel">Cancel</button>
     </div>
     <div id="section-meta" hidden><span id="menu-active-pill"></span><span id="counts"></span></div>
-    <div class="ios-prompt" id="ios-prompt" hidden>
-      <span>Install on iPhone: tap <strong>Share</strong> in Safari, then <strong>Add to Home Screen</strong>.</span>
-      <button type="button" id="ios-close" aria-label="Dismiss">✕</button>
-    </div>
     <div class="stale" id="stale" role="status" hidden></div>
     <section id="archive-controls" class="archive-controls" aria-label="Briefing archive" hidden>
       <label for="archive-date" id="archive-date-lbl">Archive date</label>
@@ -1025,6 +1020,25 @@
     </div>
   </div>
 
+  <dialog id="share-sheet" aria-labelledby="share-heading">
+    <form method="dialog"><button class="dismiss" aria-label="Close">×</button></form>
+    <h2 id="share-heading">Share Aviation Briefing</h2>
+    <p id="scan-hint">Scan with a phone camera to open the app.</p>
+    <img id="share-qr" width="205" height="205" src="./aviation/share.png" alt="Aviation Briefing QR">
+    <div class="share-grid">
+      <button type="button" id="share-app"></button>
+      <a id="save-qr" href="./aviation/share.png" download="AviationBriefing-QR.png">Save QR</a>
+      <button type="button" id="copy-app">Copy link</button>
+      <button type="button" id="share-digest">Share digest</button>
+    </div>
+    <input id="manual-link" aria-label="App URL" readonly hidden>
+    <div id="share-status" role="status"></div>
+    <div class="download-area">
+      <button type="button" id="install-app" hidden>Install app</button>
+      <button type="button" id="download-issue">Download offline edition</button>
+      <p id="download-hint"></p>
+    </div>
+  </dialog>
   <div id="toast" role="status" aria-live="polite"></div>
 
   <script>
@@ -1193,7 +1207,7 @@
       });
     }
 
-    const state = { uiLang: "en", themeMode: loadThemeMode(), page: "briefing", filter: "All", routeFilter: "All", reportFilter: "All", airspaceFilter: "All", fleetFilter: "All", calendarFilter: "All", data: null, stories: [], dailyStories: [], reportStories: [], order: [], articleId: null, lastTrigger: null, lastTriggerIndex: 0, pending: null, polling: false, lastPoll: 0, updatedAt: null, offlineCached: false, watchlist: loadWatchlist(), savedMap: loadSavedMap(), readSet: loadReadSet(), profile: loadProfile() };
+    const state = { uiLang: "en", themeMode: loadThemeMode(), page: "briefing", filter: "All", routeFilter: "All", newsSort: "latest", reportFilter: "All", airspaceFilter: "All", fleetFilter: "All", calendarFilter: "All", data: null, stories: [], dailyStories: [], reportStories: [], order: [], articleId: null, lastTrigger: null, lastTriggerIndex: 0, pending: null, polling: false, lastPoll: 0, updatedAt: null, offlineCached: false, watchlist: loadWatchlist(), savedMap: loadSavedMap(), readSet: loadReadSet(), profile: loadProfile() };
     applyTheme(state.themeMode);
     let briefingRequestId = 0;
     let archiveRequestId = 0;
@@ -1383,7 +1397,7 @@
       const lang = state.uiLang;
       document.documentElement.lang = lang;
 
-      $("btn-share").setAttribute("aria-label", t("btn_share"));
+      $("btn-share").setAttribute("aria-label", shareLabel("Share QR and downloads", "QR ile paylaş ve indir"));
 
       const drawerBriefingTitle = document.querySelector('.drawer-item[data-drawer-page="briefing"] .drawer-item-title');
       if (drawerBriefingTitle) drawerBriefingTitle.textContent = t("nav_briefing");
@@ -2125,6 +2139,8 @@
 
     function render(data) {
       state.data = data;
+      $("download-issue").disabled = !editionStories().length;
+      $("share-digest").disabled = !(state.page === "archive" ? state.archiveData : state.data);
       renderSourceHealth(data.source_health);
       state.pending = null;
       $("new-pill").hidden = true;
@@ -2221,57 +2237,62 @@
       band.hidden = !lines.length;
     }
 
+    function publicationTime(s) {
+      if (isUnverified(s) || s.publication_date_status === "unknown") return 0;
+      // Older reports without provenance sometimes carried the crawl time.
+      if (isStrategicReport(s) && !s.publication_date_status && s.first_seen_at) return 0;
+      const ms = parseTime(s.published_at_iso);
+      return ms && ms <= Date.now() ? ms : 0;
+    }
+    function newestFirst(a,b) {
+      return publicationTime(b) - publicationTime(a) ||
+        (Number(b.relevance_score) || 0) - (Number(a.relevance_score) || 0);
+    }
+    function publicationLabel(s) {
+      const ms = publicationTime(s);
+      if (!ms) return "Date not confirmed";
+      return new Date(ms).toLocaleDateString("en-GB", {day:"numeric",month:"short",year:"numeric",timeZone:"UTC"});
+    }
+    function publisherLink(s) {
+      const url = s.original_source?.url;
+      if (isUnverified(s) || !/^https?:\/\//i.test(url || "")) return "";
+      const safe = safeExternalUrl(url);
+      return safe === "#" ? "" : safe;
+    }
     function renderReportsList() {
-      const { reportFilter } = state;
-      const reports = state.reportStories.slice().sort((a, b) => {
-        const da = a.published_at_iso ? Date.parse(a.published_at_iso) || 0 : 0;
-        const db = b.published_at_iso ? Date.parse(b.published_at_iso) || 0 : 0;
-        if (db !== da) return db - da;
-        return (Number(b.relevance_score) || 0) - (Number(a.relevance_score) || 0);
-      });
-      if (!reports.length) {
-        state.order = [];
-        $("stream").innerHTML = `<div class="state">${escapeHtml(t("reports_empty"))}</div><div class="end">— ${escapeHtml(t("reports_end"))} —</div>`;
-        return;
-      }
-      const counts = {};
-      reports.forEach(s => { const k = sourceName(s); counts[k] = (counts[k] || 0) + 1; });
-      const pubNames = Object.keys(counts);
-      const visible = reportFilter === "All" ? reports : reports.filter(s => sourceName(s) === reportFilter);
-      state.order = visible.slice();
-
-      let n = 0;
-      const reportRow = (s) => {
-        n++;
-        const sKey = storyKey(s);
-        const saved = isSavedStory(sKey);
-        const readCls = isReadStory(sKey) ? " is-read" : "";
-        const count = sourceCount(s);
-        const meta = [sourceName(s), count > 1 ? `${count} sources` : "", s.published_at || ""].filter(Boolean).map(escapeHtml).join(" · ");
-        const body = isPending(s) ? `<p class="pending" lang="en">Analysis pending</p>` : (s.why_it_matters ? `<p lang="${langOf(s)}">${escapeHtml(s.why_it_matters)}</p>` : (s.lead ? `<p lang="${langOf(s)}">${escapeHtml(s.lead)}</p>` : ""));
-        const dps = (Array.isArray(s.data_points) ? s.data_points : []).slice(0, 4).map(d => `<span class="report-dp-chip">${escapeHtml(d)}</span>`).join("");
-        const img = s.image_url ? `<span class="row-thumb"><img src="${escapeHtml(s.image_url)}" alt="" loading="lazy" onerror="this.closest('.row-thumb').style.display='none'"></span>` : "";
-        return `<button class="row${s.image_url ? ' has-thumb' : ''}${readCls}" type="button" data-open="${escapeHtml(sKey)}">
-          <span class="row-num">${String(n).padStart(2, "0")}</span>
-          <span class="row-body">
-            <span class="kicker"><span class="report-badge-pill">STRATEGIC REPORT</span> · <strong>${escapeHtml(sourceName(s))}</strong><span class="save-inline${saved ? ' is-saved' : ''}" data-toggle-save="${escapeHtml(sKey)}">${saved ? "★ Saved" : "☆ Save"}</span></span>
-            <h3 lang="${langOf(s)}">${escapeHtml(s.headline)}</h3>
-            ${body}
-            ${dps ? `<div class="report-dps-bar" lang="${langOf(s)}">${dps}</div>` : ""}
-            <span class="src" lang="en">${meta} · <strong class="report-view-link">1-Page Summary →</strong></span>
-          </span>
-          ${img}
-        </button>`;
+      const reports = state.reportStories.slice().sort(newestFirst);
+      const counts = new Map();
+      for (const s of reports) counts.set(sourceName(s), (counts.get(sourceName(s)) || 0) + 1);
+      const visible = reports.filter(s => state.reportFilter === "All" || sourceName(s) === state.reportFilter);
+      state.order = visible;
+      const row = s => {
+        const url = publisherLink(s);
+        const summary = !isPending(s) && (s.why_it_matters || s.lead);
+        const metrics = !isPending(s) && Array.isArray(s.data_points) ? s.data_points.slice(0, 2) : [];
+        return `<article class="release-card">
+          <div class="release-info"><strong>${escapeHtml(sourceName(s))}</strong> · ${publicationLabel(s)}</div>
+          ${bookmark(s)}
+          <button type="button" class="release-open" data-open="${escapeHtml(storyKey(s))}">
+            <span lang="${langOf(s)}">${escapeHtml(s.headline)}</span>
+            ${summary ? `<small>${escapeHtml(summary)}</small>` : ""}
+            ${metrics.length ? `<span class="report-dps-bar">${metrics.map(m => `<span class="report-dp-chip">${escapeHtml(m)}</span>`).join("")}</span>` : ""}
+          </button>
+          <div class="release-links">
+            <button type="button" data-read-brief>Read brief →</button>
+            ${url ? `<a href="${url}" target="_blank" rel="noopener noreferrer">Publisher <svg class="glyph" aria-hidden="true" style="width:16px;height:16px"><path d="M5 19 19 5M6 5h13v13"/></svg></a>` : ""}
+          </div></article>`;
       };
-
-      let html = `<div class="report-intro" lang="${state.uiLang}"><strong>${escapeHtml(t("reports_title"))}</strong> — ${escapeHtml(t("reports_desc"))}</div>`;
-      html += `<nav class="filters" aria-label="Filter by publisher"><div class="filters-inner">
-        ${[["All", reports.length]].concat(pubNames.map(name => [name, counts[name]])).map(([name, c]) =>
-          `<button class="chip" type="button" data-report-filter="${escapeHtml(name)}" aria-pressed="${name === reportFilter}">${escapeHtml(name)}<span>${c}</span></button>`).join("")}
-      </div></nav>`;
-      html += `<section class="group"><div lang="en" class="group-head eyebrow">Strategic Outlooks &amp; Benchmark Reports · ${visible.length}</div>${visible.map(reportRow).join("")}</section>`;
-      html += `<div class="end">— End of strategic reports —</div>`;
-      $("stream").innerHTML = html;
+      const dated = visible.filter(publicationTime);
+      const other = visible.filter(s => !publicationTime(s));
+      $("stream").innerHTML = `<nav class="filters" aria-label="Filter by publisher"><div class="filters-inner">
+          ${[["All",reports.length], ...counts].map(([name,n]) =>
+            `<button class="chip" type="button" data-report-filter="${escapeHtml(name)}" aria-pressed="${name === state.reportFilter}">${escapeHtml(name)}<span>${n}</span></button>`).join("")}
+        </div></nav>
+        <div class="release-list">
+          ${dated.length ? '<h3>Latest publications</h3>' + dated.map(row).join("") : ""}
+          ${other.length ? '<h3>Reference library · date not confirmed</h3>' + other.map(row).join("") : ""}
+          ${visible.length ? "" : escapeHtml(t("reports_empty"))}
+        </div>`;
     }
 
     function renderSourceHealth(health) {
@@ -2967,11 +2988,12 @@
       else if (filter !== "All") items = stories.filter(s => sectionOf(s) === filter);
       if (query) items = items.filter(s => [s.headline, sourceName(s), sectionOf(s), s.lead, s.why_it_matters]
         .some(v => String(v || "").toLowerCase().includes(query)));
+      if (!archive && !saved && state.newsSort === "latest") items = items.slice().sort(newestFirst);
       state.order = items.slice();
       if (!$("focus").hidden) {
         const lead = renderFocus(stories);
         // Keep all stories in the reading order, but avoid repeating the cover at the head of the feed.
-        if (filter === "All" && lead && lead === items[0] && items.length > 1) {
+        if (state.newsSort === "top" && filter === "All" && lead && lead === items[0] && items.length > 1) {
           items = [...items.slice(1), lead];
         }
       }
@@ -2987,7 +3009,13 @@
         : watching ? "No matches today. Edit your watchlist to follow other airlines."
         : archive ? "No eligible stories in this saved briefing." : EMPTY_TEXT;
       $("stream").innerHTML = `<div class="feed-head"><h2>${title}</h2>
-          ${!saved && !archive ? `<button type="button" data-open-watchlist="1" aria-label="Edit watchlist" title="Edit watchlist">${glyph("filter")}</button>` : ""}
+          ${!saved && !archive ? `<div class="sort-tools">
+            <select id="sort-news" aria-label="Order news">
+              <option value="latest" ${state.newsSort === "latest" ? "selected" : ""}>Latest</option>
+              <option value="top" ${state.newsSort === "top" ? "selected" : ""}>Top</option>
+            </select>
+            <button type="button" data-open-watchlist="1" aria-label="Edit watchlist" title="Edit watchlist">${glyph("filter")}</button>
+          </div>` : ""}
         </div>
         ${controls}
         ${items.length ? `<section class="news-list">${items.map(newsRow).join("")}</section>` : `<div class="state" role="status">${empty}</div>`}
@@ -3009,7 +3037,7 @@
       const key = storyKey(s);
       const where = state.page === "archive" && s.archive_date ? s.archive_date : sectionOf(s);
       const source = isUnverified(s) ? "Source not checked" : sourceName(s);
-      const meta = [source, s.published_at].filter(Boolean).join(" · ");
+      const meta = [source, sourceCount(s) > 1 ? sourceCount(s) + " sources" : "", s.published_at].filter(Boolean).join(" · ");
       const label = state.page !== "archive" && isBreaking(s) ? "Breaking" : where;
       const match = !isUnverified(s) && storyMatchesWatchlist(s).length > 0;
       const artwork = ["runway","sky","engine","sunset","gate","wing"][index % 6];
@@ -3340,7 +3368,7 @@
         const artImg = s.image_url ? `<div class="art-media"><img src="${escapeHtml(s.image_url)}" alt="" loading="lazy" onerror="this.closest('.art-media').style.display='none'"><span class="art-media-caption">${escapeHtml(sourceName(s))}</span></div>` : "";
         $("art-body").innerHTML = `
           <div class="art-print-head"><span>The Aviation Briefing · Strategic Report Tear-Sheet</span><span>${escapeHtml((state.data && state.data.date_str) || "")}</span></div>
-          <div class="kicker"><span class="report-badge-pill">STRATEGIC REPORT</span> · <strong>${escapeHtml(sourceName(s))}</strong>${s.published_at ? ` · ${escapeHtml(s.published_at)}` : ""}</div>
+          <div class="kicker"><span class="report-badge-pill">STRATEGIC REPORT</span> · <strong>${escapeHtml(sourceName(s))}</strong> · ${publicationLabel(s)}</div>
           <h1 tabindex="-1" lang="${lang}">${escapeHtml(s.headline)}</h1>
           <div class="art-src" lang="en">Flagship Outlook &amp; Benchmark Publication · ${escapeHtml(sourceName(s))}${src.official ? " · Official Report" : ""}${count > 1 ? ` · ${count} sources` : ""}</div>
           ${renderEntityTagsBar(s)}
@@ -3353,7 +3381,7 @@
           ${strategic || exposure ? `<div class="impact"><span lang="en" class="eyebrow">Macro &amp; Commercial Market Outlook</span>${strategic ? `<p lang="${lang}">${escapeHtml(strategic)}</p>` : ""}${exposure}</div>` : ""}
           ${coverageHtml}
           ${renderStoryShareBar(s)}
-          ${src.url ? `<a class="report-cta-btn" lang="en" href="${safeExternalUrl(src.url)}" target="_blank" rel="noopener noreferrer"><span>View Official Report &amp; Data Tables (${escapeHtml(sourceName(s))})</span> <span aria-hidden="true">↗</span></a>` : ""}
+          ${src.url ? `<a class="report-cta-btn" lang="en" href="${safeExternalUrl(src.url)}" target="_blank" rel="noopener noreferrer"><span>Read original publication (${escapeHtml(sourceName(s))})</span> <span aria-hidden="true">↗</span></a>` : ""}
           ${next ? `<button class="next" type="button" data-open="${escapeHtml(storyKey(next))}" data-replace="1"><span lang="en" class="eyebrow" style="color:var(--muted)">Next strategic report ↓</span><span lang="${langOf(next)}">${escapeHtml(next.headline)}</span></button>` : ""}`;
       } else {
         const analysisList = Array.isArray(s.detailed_analysis) ? s.detailed_analysis.filter(Boolean) : [];
@@ -3644,6 +3672,138 @@
       }
       if (navigator.share) navigator.share({ title: subject, text }).catch(copyFallback);
       else copyFallback();
+    }
+
+    // Always share the public reader, never the current desk, query parameters or private preview.
+    const APP_LINK = "https://aviation-briefing-app-drvd.vercel.app/";
+    const onAppleMobile = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    const shareLabel = (en, tr) => /^tr\b/i.test(navigator.language) ? tr : en;
+    let installEvent = null;
+    window.addEventListener("beforeinstallprompt", e => {
+      e.preventDefault();
+      installEvent = e;
+      updateInstall();
+    });
+    window.addEventListener("appinstalled", () => {
+      installEvent = null;
+      updateInstall();
+    });
+
+    function updateInstall() {
+      const standalone = navigator.standalone || matchMedia("(display-mode: standalone)").matches;
+      $("install-now").hidden = $("install-app").hidden = Boolean(standalone || !installEvent);
+      const note = onAppleMobile && !standalone
+        ? shareLabel("iPhone and iPad cannot install this app directly. ", "Bu uygulama iPhone ve iPad’e doğrudan kurulamıyor. ") : "";
+      $("download-hint").textContent = note + shareLabel("The HTML file contains this edition’s news and report summaries. Open the app for updates.",
+        "HTML dosyası bu bültenin haber ve rapor özetlerini içerir. Güncellemeler için uygulamayı aç.");
+    }
+
+    function editionStories() {
+      return visibleStories(state.data || {}).filter(s => !isUnverified(s) && s.headline).sort(newestFirst);
+    }
+
+    function downloadEdition() {
+      const stories = editionStories();
+      if (!stories.length) return;
+      const section = (title, list) => !list.length ? "" : '<h2>' + title + '</h2>' + list.map(s => {
+        const url = publisherLink(s);
+        const text = isPending(s) ? "" : s.lead || s.why_it_matters || "";
+        return `<article><small>${escapeHtml(sourceName(s))} · ${escapeHtml(publicationLabel(s))}</small>
+          <h3>${escapeHtml(s.headline)}</h3><p>${escapeHtml(text)}</p>
+          ${url ? `<a href="${url}" rel="noreferrer">Read at publisher ↗</a>` : ""}</article>`;
+      }).join("");
+      const html = `<!doctype html><html lang="en"><meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'">
+        <title>Aviation Briefing · Offline edition</title><style>
+        body{max-width:42rem;margin:2rem auto;padding:0 1rem;font:17px/1.5 system-ui;color:#171e2e;overflow-wrap:anywhere}
+        h1,h2,h3{line-height:1.16;letter-spacing:-.03em;margin:.5em 0}h2{margin-top:2rem}
+        a,h2{color:#b60818}article{border-top:1px solid #dadde2;padding:1rem 0;break-inside:avoid}small{color:#565e70}</style>
+        <h1>Aviation Briefing</h1>Offline edition · ${escapeHtml([state.data.date_str,state.data.time_str].filter(Boolean).join(" · "))}
+        <p><a href="${APP_LINK}">Open current edition ↗</a></p>
+        ${section("News", stories.filter(s => !isStrategicReport(s)))}
+        ${section("Reports", stories.filter(isStrategicReport))}</html>`;
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([html], {type:"text/html;charset=utf-8"}));
+      a.download = "Aviation-Briefing-" + String(state.data.date || "edition").replace(/[^\w-]/g,"") + ".html";
+      document.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    }
+
+    function bindSharing() {
+      const sheet = $("share-sheet");
+      const status = $("share-status");
+      const label = shareLabel;
+      $("drawer-share").querySelector("span").textContent = label("Share QR & downloads", "QR ile paylaş ve indir");
+      $("share-heading").textContent = label("Share Aviation Briefing", "Aviation Briefing’i paylaş");
+      $("scan-hint").textContent = label("Scan with a phone camera to open the app.", "Uygulamayı açmak için kamerayla QR kodu okut.");
+      sheet.querySelector(".dismiss").ariaLabel = label("Close", "Kapat");
+      $("save-qr").textContent = label("Save QR", "QR kodu indir");
+      $("copy-app").textContent = label("Copy link", "Bağlantıyı kopyala");
+      $("share-digest").textContent = label("Share digest", "Özeti paylaş");
+      $("install-now").textContent = label("Install Aviation Briefing", "Aviation Briefing’i yükle");
+      $("install-app").textContent = label("Install app", "Uygulamayı yükle");
+      $("install-now").onclick = () => $("install-app").click();
+      $("download-issue").textContent = label("Download offline edition", "Çevrimdışı bülteni indir");
+      $("manual-link").value = APP_LINK;
+      let qrFile;
+      function openShare() {
+        closeDrawer();
+        status.textContent = "";
+        $("manual-link").hidden = true;
+        $("share-digest").disabled = !(state.page === "archive" ? state.archiveData : state.data);
+        $("download-issue").disabled = !editionStories().length;
+        updateInstall();
+        sheet.showModal();
+      }
+      $("btn-share").addEventListener("click", openShare);
+      $("drawer-share").addEventListener("click", openShare);
+      $("share-digest").onclick = () => { sheet.close(); shareBriefing(); };
+      $("download-issue").onclick = downloadEdition;
+      $("install-app").onclick = async () => {
+        const request = installEvent;
+        if (!request) return;
+        installEvent = null;
+        updateInstall();
+        try { await request.prompt(); }
+        catch {
+          const message = label("Installation unavailable.", "Kurulum kullanılamıyor.");
+          if (sheet.open) status.textContent = message;
+          else showToast(message);
+        }
+      };
+      $("copy-app").onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(APP_LINK);
+          status.textContent = label("Link copied", "Bağlantı kopyalandı");
+        } catch {
+          $("manual-link").hidden = false;
+          $("manual-link").select();
+          status.textContent = label("Select and copy the link.", "Bağlantıyı seçip kopyala.");
+        }
+      };
+      const share = $("share-app");
+      share.hidden = !navigator.share;
+      share.textContent = label("Share link", "Bağlantıyı paylaş");
+      // Prepare once before the tap. Keep the direct download URL if preparation fails.
+      fetch($("share-qr").src).then(r => r.ok && r.blob()).then(blob => {
+        if (!blob || blob.type !== "image/png") return;
+        $("save-qr").href = URL.createObjectURL(blob);
+        const file = new File([blob], "AviationBriefing-QR.png", {type:blob.type});
+        if (navigator.share && navigator.canShare?.({files:[file]})) {
+          qrFile = file;
+          share.textContent = label("Share QR", "QR ile paylaş");
+        }
+      }).catch(() => {});
+      share.onclick = async () => {
+        try { await navigator.share(qrFile ? {files:[qrFile]} : {title:"Aviation Briefing",url:APP_LINK}); }
+        catch (e) {
+          if (e.name !== "AbortError") status.textContent = label("Save the QR or copy the link.", "QR kodu indir veya bağlantıyı kopyala.");
+        }
+      };
     }
 
     function shareBriefing() {
@@ -3943,7 +4103,13 @@
       }
       syncWorkspaceCounts();
       syncAccountUi();
-      $("btn-share").addEventListener("click", shareBriefing);
+      bindSharing();
+      $("stream").addEventListener("change", event => {
+        if (event.target.id !== "sort-news") return;
+        state.newsSort = event.target.value;
+        renderList();
+        $("sort-news")?.focus({preventScroll:true});
+      });
       $("quick-saved").addEventListener("click", showSaved);
       $("indicators-btn").addEventListener("click", () => {
         const panel = $("indicators");
@@ -4269,6 +4435,10 @@
           if (pressed) pressed.focus({ preventScroll: true });
           return;
         }
+        if (e.target.closest("[data-read-brief]")) {
+          e.target.closest(".release-card").querySelector(".release-open").click();
+          return;
+        }
         const reportChip = e.target.closest("[data-report-filter]");
         if (reportChip) {
           state.reportFilter = reportChip.dataset.reportFilter;
@@ -4350,10 +4520,6 @@
 
       updateStaticTranslations();
 
-      const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent);
-      const standalone = window.navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches;
-      if (isIos && !standalone && !safeStorage.get("ios_prompt_dismissed")) $("ios-prompt").hidden = false;
-      $("ios-close").addEventListener("click", () => { $("ios-prompt").hidden = true; safeStorage.set("ios_prompt_dismissed", "true"); });
 
       if (validArchiveDate(initialArchiveDate)) {
         state.archiveDate = initialArchiveDate;

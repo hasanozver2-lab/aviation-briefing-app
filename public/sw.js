@@ -1,5 +1,5 @@
 /* The Aviation Briefing — Offline-First PWA Service Worker (In-Flight & Poor-Signal Ready) */
-const SHELL_CACHE = "aerobrief-shell-v1-reader";
+const SHELL_CACHE = "aerobrief-shell-v1-share";
 const DATA_CACHE = "aerobrief-data-v1";
 const SHELL_ASSETS = [
   "./",
@@ -10,6 +10,7 @@ const SHELL_ASSETS = [
   "./icon-192.png",
   "./icon-512.png",
   "./aviation/reader.css",
+  "./aviation/share.png",
   "./aviation/wing.jpg",
   "./aviation/engine.jpg",
   "./aviation/sky.jpg",
@@ -22,7 +23,7 @@ self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(SHELL_CACHE).then(async (cache) => {
       // Pages mirrors put application icons under static/. A missing icon must not discard the reader.
-      const assets = SHELL_ASSETS.map(path => self.location.pathname !== "/sw.js" && /[.](png|svg)$/.test(path)
+      const assets = SHELL_ASSETS.map(path => self.location.pathname !== "/sw.js" && !path.startsWith("./aviation/") && /[.](png|svg)$/.test(path)
         ? path.replace("./", "./static/") : path);
       await Promise.all(assets.map(path => cache.add(path).catch(() => {})));
     })

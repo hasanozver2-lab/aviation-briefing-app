@@ -129,7 +129,7 @@ def test_the_page_stays_zoomable_and_calls_no_third_party_scripts():
     html = page()
     assert "user-scalable=no" not in html and "maximum-scale" not in html
     hosts = set(re.findall(r"https?://([^/\"' )]+)", html))
-    assert hosts <= ALLOWED_EXTERNAL_HOSTS | {"www.w3.org"}, hosts
+    assert hosts <= ALLOWED_EXTERNAL_HOSTS | {"www.w3.org", "aviation-briefing-app-drvd.vercel.app"}, hosts
     assert "<script src" not in html
 
 

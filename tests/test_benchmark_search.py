@@ -385,3 +385,44 @@ def test_collect_google_news_rss_unshortens_links_and_ingests_analyst_radar(monk
 
 
 
+
+
+def test_iata_uses_featured_edition_and_avoids_unrelated_text(monkeypatch):
+    base = benchmark_search.IATA_ECONOMICS
+    report = 'reports/air-passenger-monthly-analysis-september-2026/'
+    html = f"""<a href="{base}{report}">Featured</a><a href="/en/publications/economics/{report}">Same</a>
+        <a href="https://other.example/en/publications/economics/reports/air-cargo-monthly-analysis-april-2026/">Foreign</a>
+        <a href="{base}reports/promotional-2026/">Other</a>"""
+    monkeypatch.setattr(benchmark_search, "_fetch_html_page", lambda *args, **kwargs: html)
+    assert benchmark_search.discover_iata_publications() == [base + report]
+    meta = """<meta property="og:title" content="Air Passenger Monthly Analysis September 2026">
+              <meta property="og:description" content="Passenger demand rose in September.">
+              <p>Irrelevant content</p>"""
+    assert benchmark_search.iata_metadata(meta) == (
+        "Air Passenger Monthly Analysis September 2026", "Passenger demand rose in September.")
+    assert benchmark_search.publication_date(meta, NOW) is None
+
+
+def test_eurocontrol_uses_latest_week_and_only_publication_date(monkeypatch):
+    root = "https://www.eurocontrol.int/publication/eurocontrol-"
+    body = "".join(f'<a href="{root}{slug}"></a>' for slug in (
+        "forecast-2024-2050", "forecast-2026-2032", "european-aviation-overview-2025-week-52",
+        "european-aviation-overview-2026-week-9", "european-aviation-overview-2026-week-12"))
+    monkeypatch.setattr(benchmark_search, "_fetch_html_page", lambda *a, **kw: body)
+    assert benchmark_search.discover_eurocontrol_publications() == [
+        root + "forecast-2026-2032", root + "european-aviation-overview-2026-week-12"]
+    page = """<time datetime="2026-10-10"></time><div class="field--publication-date field">
+              <div><time datetime="2026-10-14T12:00:00Z"></time></div></div>"""
+    assert benchmark_search.publication_date(page, NOW).day == 14
+
+
+def test_recent_reports_get_space_before_older_and_undated_items():
+    from api import story_lifecycle
+    reports = [
+        dict(story_id="unknown", relevance_score=95, publication_date_status="unknown", published_at_iso=NOW.isoformat()),
+        dict(story_id="old", relevance_score=90, published_at_iso="2026-02-18"),
+        dict(story_id="current", relevance_score=45, published_at_iso="2026-10-14")]
+    chosen = story_lifecycle.select_stories(
+        [dict(item, is_strategic_report=True) for item in reports],
+        {"min_score": 40, "max_per_run": 1, "max_strategic_per_run": 1})
+    assert [item["story_id"] for item in chosen] == ["current"]

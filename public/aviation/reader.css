@@ -47,7 +47,7 @@
   #section-meta { display:grid; gap:5px; margin:0 var(--pad) 12px; }
   #menu-active-pill { font-size:28px; font-weight:750; letter-spacing:-.04em; }
   #counts { font-size:14px; color:var(--muted); }
-  .stale, .ios-prompt { border:0; border-radius:14px; margin:0 var(--pad) 12px; background:var(--card); color:var(--muted); font:500 13px/1.4 var(--sans); padding:10px 14px; }
+  .stale { border:0; border-radius:14px; margin:0 var(--pad) 12px; background:var(--card); color:var(--muted); font:500 13px/1.4 var(--sans); padding:10px 14px; }
   .stale { border-left:4px solid #df8d18; }
   /* The floating tab bar stays clear of the home indicator. */
   .mast .page-nav, html[data-theme="dark"] .mast .page-nav {
@@ -274,4 +274,39 @@
   .news-row { display:block; text-align:left; margin:12pt 0; }
   .news-text span { display:block; }
   .news-text .headline { font-weight:bold; }
+}
+
+@media screen {
+  body:has(#share-sheet[open]) { overflow:hidden; }
+  #install-now { display:block; margin:0 auto 14px; padding:0 18px; min-height:44px; background:#c70a0c; color:white; border-radius:22px; font:650 15px var(--sans); }
+  #drawer-share { display:flex; align-items:center; justify-content:center; gap:9px; margin:12px 16px 0; min-height:46px; background:var(--tint); color:var(--accent); font:650 15px var(--sans); border-radius:13px; }
+  #share-sheet { background:var(--card); color:var(--ink); padding:22px 18px; margin:auto; width:min(400px,94vw); max-width:94vw; max-height:92dvh; border:0; border-radius:26px; text-align:center; box-shadow:0 14px 60px #09163333; overscroll-behavior:contain; }
+  #share-sheet::backdrop { background:#0916228f; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); }
+  #share-sheet .dismiss { position:absolute; top:10px; right:8px; height:44px; width:44px; font:400 27px/1 var(--sans); color:var(--muted); }
+  #share-sheet h2 { margin:0 27px 8px; font:750 21px/1.18 var(--sans); letter-spacing:-.04em; }
+  #share-sheet p,#share-status { color:var(--muted); font:500 13px/1.45 var(--sans); }
+  #share-status:not(:empty),#manual-link { margin-top:10px; }
+  #manual-link { width:100%; font-size:16px; }
+  #share-qr { display:block; border-radius:18px; margin:12px auto 18px; box-shadow:0 0 0 1px var(--rule); width:min(205px,60vw); height:auto; image-rendering:pixelated; }
+  .share-grid,.download-area { display:grid; gap:8px; }
+  .share-grid { grid-template-columns:1fr 1fr; }
+  .download-area { margin-top:16px; padding-top:16px; border-top:1px solid var(--rule); }
+  :is(.share-grid,.download-area) :is(button,a) { padding:8px; min-height:46px; display:flex; align-items:center; justify-content:center; font:650 14px/1.2 var(--sans); border-radius:13px; text-decoration:none; color:var(--ink); background:var(--paper-2); }
+  #share-app,#install-app,.share-grid:has(#share-app[hidden]) #save-qr { background:#c70a0c; color:white; }
+  .share-grid:has(#share-app[hidden]) #save-qr { grid-column:span 2; }
+  #download-issue { background:var(--tint); color:var(--accent); }
+  #share-sheet button:disabled { opacity:.5; }
+  .sort-tools { display:flex; gap:4px; align-items:center; }
+  #sort-news { color:var(--ink); font:600 14px var(--sans); border:none; background:var(--card); padding:0 9px; min-height:35px; border-radius:12px; }
+  .release-list { margin:0 var(--pad); display:grid; gap:14px; }
+  .release-list h3 { font:650 15px/1.3 var(--sans); color:var(--muted); padding-top:5px; }
+  .release-card { position:relative; background:var(--card); padding:18px 18px 4px; border-radius:20px; box-shadow:var(--shadow); overflow-wrap:anywhere; }
+  .release-card .bookmark { position:absolute; top:4px; right:5px; }
+  .release-card .bookmark[aria-pressed=true],.release-info strong,.release-links button { color:var(--accent); }
+  .release-info { padding-right:28px; font:550 13px/1.35 var(--sans); color:var(--muted); }
+  .release-open { width:100%; text-align:left; padding:10px 0 14px; color:var(--ink); font:700 19px/1.22 var(--sans); letter-spacing:-.025em; }
+  .release-open small { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; margin-top:8px; font:400 15px/1.45 var(--sans); color:var(--body); letter-spacing:normal; }
+  .release-links { display:flex; justify-content:space-between; border-top:1px solid var(--rule); }
+  .release-links :is(a,button) { display:flex; align-items:center; font:650 14px var(--sans); min-height:44px; text-decoration:none; }
+  .release-links a { color:var(--muted); }
 }

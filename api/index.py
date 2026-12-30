@@ -114,6 +114,7 @@ class handler(BaseHTTPRequestHandler):
         for name in ("wing", "gate", "runway", "sky", "sunset", "engine"):
             static_assets[f"aviation/{name}.jpg"] = "image/jpeg"
         static_assets["aviation/reader.css"] = "text/css; charset=utf-8"
+        static_assets["aviation/share.png"] = "image/png"
         asset_name = path.removeprefix("/static/") if path.startswith("/static/") else path.removeprefix("/")
         if asset_name in static_assets:
             asset_file = PUBLIC_DIR / asset_name

@@ -794,6 +794,15 @@ def drop_excluded(day, relevance=None):
     return dropped
 
 
+def report_release(story):
+    """Prefer the latest publication, never the time a crawler first encountered it."""
+    if story.get("publication_date_status") != "unknown":
+        published = parse_iso(story.get("published_at_iso"))
+        if published:
+            return published
+    return datetime.min.replace(tzinfo=timezone.utc)
+
+
 def select_stories(stories, selection, commentary=None):
     """Stories to archive: the listed ones (score >= min_score, at most max_per_run) and the archive-only low band
     (archive_min_score <= score < min_score, at most max_low_per_run). Strategic reports have their own bucket so they
@@ -818,7 +827,9 @@ def select_stories(stories, selection, commentary=None):
     strategic_listed = [
         story for story in eligible
         if float(story["relevance_score"]) >= selection["min_score"] and is_strategic_report(story)
-    ][: selection.get("max_strategic_per_run", 12)]
+    ]
+    strategic_listed.sort(key=report_release, reverse=True)
+    strategic_listed = strategic_listed[: selection.get("max_strategic_per_run", 12)]
     listed = sorted(
         regular_listed + strategic_listed,
         key=lambda story: (-float(story["relevance_score"]), story["story_id"]),
@@ -1116,7 +1127,7 @@ def build_day(existing_day, previous_day, briefings, now, config=None, morning_r
     relevance_cfg = load_relevance_config()
     max_strategic = int((relevance_cfg.get("selection") or {}).get("max_strategic_per_run", 12))
     strategic_count = sum(1 for s in stored if is_strategic_report(s))
-    for prev_story in previous:
+    for prev_story in sorted(previous, key=report_release, reverse=True):
         if is_strategic_report(prev_story) and find_match(prev_story, stored, threshold) is None:
             if strategic_count < max_strategic:
                 stored.append(copy.deepcopy(prev_story))

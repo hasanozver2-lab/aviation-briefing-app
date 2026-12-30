@@ -1406,13 +1406,21 @@ class PublicationDateParser(HTMLParser):
     def __init__(self):
         super().__init__()
         self.values = []
+        self.publication_depth = 0
+
+    def handle_endtag(self, tag):
+        if tag == "div" and self.publication_depth:
+            self.publication_depth -= 1
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
         key = attrs.get("property") or attrs.get("name") or attrs.get("itemprop")
         if tag == "meta" and key in ("article:published_time", "datePublished", "date", "DC.date.issued"):
             self.values.append(attrs.get("content", ""))
-        if tag == "time" and attrs.get("itemprop") == "datePublished":
+        # EUROCONTROL also has separate dates for attached files and related articles.
+        if tag == "div" and (self.publication_depth or "field--publication-date" in (attrs.get("class") or "").split()):
+            self.publication_depth += 1
+        if tag == "time" and (attrs.get("itemprop") == "datePublished" or self.publication_depth):
             self.values.append(attrs.get("datetime", ""))
 
 
@@ -1591,24 +1599,61 @@ def extract_ideaworks_reports(html_text, max_reports=2):
     return reports
 
 
+IATA_ECONOMICS = "https://www.iata.org/en/publications/economics/"
+IATA_SERIES = (
+    "air-passenger-monthly-analysis-", "air-cargo-monthly-analysis-",
+    "global-outlook-for-air-transport-", "quarterly-air-transport-chartbook-",
+)
+
+
+def discover_iata_publications(opener=urllib.request.urlopen):
+    """Follow the editions featured by IATA. A reporting period is not a publication date."""
+    try:
+        html = _fetch_html_page(IATA_ECONOMICS, opener=opener)
+    except Exception:
+        LOGGER.warning("IATA economics index unavailable", exc_info=True)
+        return []
+    editions = {}
+    for href in re.findall(r"""<a\b[^>]*?\shref=["']([^"']+)["']""", html, re.I):
+        url = urllib.parse.urljoin(IATA_ECONOMICS, href)
+        if not url.startswith(IATA_ECONOMICS + "reports/"):
+            continue
+        slug = url.removeprefix(IATA_ECONOMICS + "reports/").rstrip("/")
+        for series in IATA_SERIES:
+            if slug.startswith(series) and re.fullmatch(r"[a-z0-9-]+-20\d{2}", slug):
+                editions.setdefault(series, url)
+    return list(editions.values())
+
+
+def iata_metadata(html):
+    # The article body lives on a separate embedded site. Never treat site navigation
+    # or surrounding marketing text as part of the publisher's report.
+    fields = {}
+    for tag in re.findall(r"<meta\s[^>]*>", html, re.I):
+        attrs = dict(re.findall(r'([a-z]+)="([^"]*)"', tag))
+        if attrs.get("property") in ("og:title", "og:description"):
+            fields[attrs["property"]] = _clean_html_text(attrs.get("content", ""))
+    return fields.get("og:title", ""), fields.get("og:description", "")
+
+
 def discover_eurocontrol_publications(opener=urllib.request.urlopen):
     """Discover the latest Eurocontrol Seven-Year Forecast and Weekly European Aviation Overview URLs."""
+    try:
+        html = _fetch_html_page("https://www.eurocontrol.int/forecasting", opener=opener)
+    except Exception:
+        LOGGER.warning("EUROCONTROL publication discovery failed", exc_info=True)
+        return []
     discovered = []
-    index_specs = (
-        ("https://www.eurocontrol.int/library/search?f%5B0%5D=product%3A801", r"/publication/eurocontrol-forecast-(?!archive)[a-z0-9-]+"),
-        ("https://www.eurocontrol.int/forecasting", r"/publication/eurocontrol-european-aviation-overview-20\d{2}-week-\d+"),
-    )
-    for index_url, pattern in index_specs:
-        try:
-            html_text = _fetch_html_page(index_url, opener=opener)
-            match = re.search(pattern, html_text, flags=re.IGNORECASE)
-            if match:
-                full_url = f"https://www.eurocontrol.int{match.group(0)}"
-                if full_url not in discovered:
-                    discovered.append(full_url)
-        except Exception:
-            LOGGER.warning("EUROCONTROL publication discovery failed", exc_info=True)
-            continue
+    # The same page also lists long-term scenarios. Keep the seven-year series separate.
+    for pattern in (r"/publication/eurocontrol-forecast-(?:update-)?(20\d{2})-(20\d{2})",
+                    r"/publication/eurocontrol-european-aviation-overview-(20\d{2})-week-(\d{1,2})"):
+        releases = {}
+        for match in re.finditer(pattern + r"""(?=["'?#])""", html, re.I):
+            year, number = map(int, match.groups())
+            if ("-week-" in pattern and 1 <= number <= 53) or number == year + 6:
+                releases.setdefault((year, number), match.group())
+        if releases:
+            discovered.append("https://www.eurocontrol.int" + releases[max(releases)])
     return discovered
 
 
@@ -1616,6 +1661,8 @@ def collect_strategic_publications(now, cutoff, classify_topics_fn=None, opener=
     """Fetch flagship industry outlooks, forecasts, and benchmark reports directly."""
     del cutoff
     pages_to_fetch = list(STRATEGIC_PUBLICATION_PAGES)
+    for url in discover_iata_publications(opener=opener):
+        pages_to_fetch.append((url, "IATA", ""))
     seen_urls = {url for url, _, _ in pages_to_fetch}
 
     for euro_url in discover_eurocontrol_publications(opener=opener):
@@ -1633,13 +1680,16 @@ def collect_strategic_publications(now, cutoff, classify_topics_fn=None, opener=
             return None
         try:
             html_text = _fetch_html_page(url, opener=opener)
-            title, description = extract_publication_page(
-                html_text,
-                fallback_title=fallback_title,
-                brand_prefix=publisher["name"],
-            )
-            if len(title) < 12 or len(description) < 40:
-                return None
+            if source_hint == "IATA":
+                title, description = iata_metadata(html_text)
+                if len(title) < 12 or len(description) < 20:
+                    return None
+            else:
+                title, description = extract_publication_page(
+                    html_text, fallback_title=fallback_title, brand_prefix=publisher["name"],
+                )
+                if len(title) < 12 or len(description) < 40:
+                    return None
             item = _build_article(
                 title,
                 url,
@@ -1648,7 +1698,7 @@ def collect_strategic_publications(now, cutoff, classify_topics_fn=None, opener=
                 publication_date(html_text, now, title),
                 now,
                 classify_topics_fn=classify_topics_fn,
-                headline_only=False,
+                headline_only=source_hint == "IATA",
             )
             item["strategic_publication"] = True
             return item

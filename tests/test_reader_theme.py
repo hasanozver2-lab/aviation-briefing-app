@@ -22,7 +22,7 @@ def test_reader_assets_reach_all_distributions(tmp_path):
         assert (tmp_path / path).read_bytes() == asset.read_bytes()
         response = _invoke_index_handler("GET", "/" + path)
         assert response["status"] == 200 and response["body"] == asset.read_bytes()
-        assert response["headers"]["Content-Type"].startswith("text/css" if path.endswith(".css") else "image/jpeg")
+        assert response["headers"]["Content-Type"].startswith({".css": "text/css", ".jpg": "image/jpeg", ".png": "image/png"}[asset.suffix])
 
 
 def test_mobile_reader_actions():
@@ -75,4 +75,67 @@ def test_mobile_reader_actions():
             page.set_viewport_size({"width": width, "height": 844})
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         assert not errors
+        browser.close()
+
+
+def test_share_install_offline_and_latest_publications():
+    playwright = pytest.importorskip("playwright.sync_api")
+    executable = shutil.which("chromium") or shutil.which("google-chrome")
+    if not executable:
+        pytest.skip("Local Chromium required")
+    stories = [
+        {"headline": title, "story_id": key, "published_at_iso": date, "is_strategic_report": report,
+         "original_source": {"source_name": "Publisher", "url": "https://example.org/" + key}}
+        for key, title, date, report in [
+            ("top", "Top news", "2025-01-01", False),
+            ("new", "Latest news", "2025-01-02", False),
+            ("library", "Unknown date", "", True),
+            ("report", "New report", "2025-01-02", True)]
+    ]
+    data = {"stories": stories, "verification_pending_stories": [{"story_id": "pending", "headline": "Unchecked"}]}
+
+    def serve(route):
+        path = urlsplit(route.request.url).path
+        if path == "/api/briefing":
+            route.fulfill(json=data)
+        elif path == "/":
+            route.fulfill(path=PUBLIC / "index.html")
+        elif path.startswith("/aviation/"):
+            route.fulfill(path=PUBLIC / "aviation" / Path(path).name)
+        else:
+            route.abort()
+
+    with playwright.sync_playwright() as driver:
+        browser = driver.chromium.launch(executable_path=executable)
+        page = browser.new_page(service_workers="block", viewport={"width": 375, "height": 812})
+        page.set_default_timeout(6000)
+        page.route("**/*", serve)
+        page.add_init_script("""navigator.canShare = data => !!data.files;
+            navigator.share = async data => { window.sharedName = data.files[0].name; };""")
+        page.goto("https://reader.test/?sensitive=private")
+        assert page.locator(".headline").first.inner_text() == "Latest news"
+        page.locator("#sort-news").select_option("top")
+        page.locator("#btn-share").click()
+        assert page.locator("#manual-link").input_value() == "https://aviation-briefing-app-drvd.vercel.app/"
+        assert page.locator("#install-app").is_hidden()
+        page.evaluate("""() => {
+            const event = new Event("beforeinstallprompt", {cancelable:true});
+            event.prompt = async () => { window.didPrompt = true; };
+            dispatchEvent(event);
+        }""")
+        page.locator("#install-app").click()
+        assert page.evaluate("window.didPrompt") and page.locator("#install-app").is_hidden()
+        playwright.expect(page.locator("#share-app")).to_have_text("Share QR")
+        page.locator("#share-app").click()
+        assert page.evaluate("window.sharedName") == "AviationBriefing-QR.png"
+        with page.expect_download() as download:
+            page.locator("#download-issue").click()
+        text = download.value.path().read_text(encoding="utf-8")
+        assert "New report" in text and "Latest news" in text
+        assert "Unchecked" not in text and "private" not in text and "<script" not in text
+        page.keyboard.press("Escape")
+        page.locator('.page-nav [data-page="reports"]').click()
+        assert page.locator(".release-open").first.inner_text() == "New report"
+        assert "Date not confirmed" in page.locator(".release-info").last.inner_text()
+        assert page.locator(".release-links a").first.get_attribute("href") == "https://example.org/report"
         browser.close()
