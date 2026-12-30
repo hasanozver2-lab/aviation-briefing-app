@@ -1,20 +1,15 @@
-"""Privacy-first Telemetry, Persistent KV Store & Encrypted Admin Analytics (_telemetry.py).
+"""Cookie-free audience estimates, campaign events and subscriber storage.
 
-Tracks anonymous aggregate metrics (cookie-free, zero raw IP storage, Apple ATT & GDPR safe):
-- Daily & all-time unique visitors (salted daily SHA-256 hash) and pageviews
-- Installed PWA opens (`standalone_open`) and `pwa_install` prompts
-- Offline flight edition downloads (`offline_download`), QR shares (`qr_share`), story reads (`story_open`)
-- Country (`X-Vercel-IP-Country`) and device platform (`ios`, `android`, `desktop`) breakdown
-- Persistent newsletter subscribers & profiles (stored in Upstash Redis / Vercel KV when configured,
-  with graceful local JSON fallback) + instant Telegram notification on new subscribers.
+No raw IP or user-agent is stored. Daily visits and longer-term estimates
+use separate keys so historical daily hashes are never counted as people.
 """
-
 from datetime import date, datetime, timedelta, timezone
 from html import escape
 import hashlib
 import hmac
 import json
 import os
+import re
 from pathlib import Path
 import urllib.error
 import urllib.request
@@ -33,7 +28,10 @@ ALLOWED_EVENTS = {
 KV_TIMEOUT_SECONDS = 3
 TELEGRAM_TIMEOUT_SECONDS = 6
 LOOKBACK_DAYS = 14
-MAX_RECENT_SUBSCRIBERS = 200
+CHANNELS = ("linkedin", "x_twitter", "instagram", "whatsapp", "telegram", "reddit", "facebook",
+            "google", "newsletter", "producthunt", "university", "partner", "direct", "other")
+MEDIA = ("social", "qr", "email", "referral", "organic", "direct")
+CAMPAIGN_DAYS = 14
 TELEGRAM_API_BASE = "https://api.telegram.org"
 
 
@@ -100,7 +98,7 @@ def _kv_pipeline(commands):
     try:
         with urllib.request.urlopen(req, timeout=KV_TIMEOUT_SECONDS) as resp:
             rows = json.loads(resp.read().decode("utf-8"))
-        if not isinstance(rows, list):
+        if not isinstance(rows, list) or len(rows) != len(commands):
             return None
         return [row.get("result") if isinstance(row, dict) else None for row in rows]
     except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, json.JSONDecodeError, OSError):
@@ -113,7 +111,9 @@ def _empty_local_state():
         "daily_views": {},
         "daily_events": {},
         "daily_uv": {},
-        "all_uv": [],
+        "readers_v2": [],
+        "channel_uv": {},
+        "campaigns": {},
         "platforms": {},
         "countries": {},
         "referrers": {},
@@ -198,7 +198,50 @@ def _extract_referrer_host(referer):
     return host[:40]
 
 
-def record_visit(headers=None, day_override=None):
+def attribution(params, headers=None):
+    """Only retain channel codes and ordinary campaign slugs. Never save referring URLs."""
+    def field(key):
+        value = (params or {}).get(key, "")
+        if isinstance(value, list):
+            value = value[0] if value else ""
+        return str(value).strip().lower()
+
+    source = field("utm_source") or field("ref_source") or _extract_referrer_host(_extract_header(headers, "Referer"))
+    source = {"twitter": "x_twitter", "x": "x_twitter", "email": "newsletter"}.get(source, source)
+    source = source if source in CHANNELS else "other"
+    campaign = field("utm_campaign")
+    medium = field("utm_medium")
+    if medium not in MEDIA:
+        medium = "direct" if source == "direct" else "referral"
+    return source, medium, campaign if re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,39}", campaign) else "untracked"
+
+
+def _metric(day, tags, event):
+    field = "|".join((*tags, event))
+    key = "aerobrief:marketing:" + day
+    return field, [["HINCRBY", key, field, 1], ["EXPIRE", key, (CAMPAIGN_DAYS + 1) * 86400]]
+
+
+def _local_metric(state, day, field):
+    history = state["campaigns"]
+    counts = history.setdefault(day, {})
+    counts[field] = counts.get(field, 0) + 1
+    for old in sorted(history)[:-CAMPAIGN_DAYS]:
+        del history[old]
+
+
+def _campaign_rows(daily):
+    rows = {}
+    for day, metrics in daily.items():
+        for field, value in metrics.items():
+            source, medium, name, event = field.split("|")
+            row = rows.setdefault((day, source, medium, name),
+                                  dict(day=day, source=source, medium=medium, campaign=name))
+            row[event] = int(value)
+    return list(rows.values())
+
+
+def record_visit(headers=None, day_override=None, params=None):
     """Record an anonymous page load (unique daily visitor + platform + country + referrer)."""
     day_str = day_override or _today_utc()
     xff = _extract_header(headers, "X-Forwarded-For").split(",")[0].strip()
@@ -211,14 +254,19 @@ def record_visit(headers=None, day_override=None):
 
     country = (_extract_header(headers, "X-Vercel-IP-Country") or _extract_header(headers, "CF-IPCountry") or "UN")[:2].upper()
     platform = _detect_platform(ua)
-    ref_bucket = _extract_referrer_host(_extract_header(headers, "Referer"))
+    tags = attribution(params, headers)
+    ref_bucket = tags[0]
+    field, metrics = _metric(day_str, tags, "views")
+    reader = _visitor_hash("reader-v2", real_ip, ua)
     v_hash = _visitor_hash(day_str, real_ip, ua)
 
     kv_res = _kv_pipeline([
         ["HINCRBY", "aerobrief:totals", "pageviews", 1],
         ["HINCRBY", "aerobrief:daily_views", day_str, 1],
         ["PFADD", f"aerobrief:uv:{day_str}", v_hash],
-        ["PFADD", "aerobrief:uv:all", v_hash],
+        ["PFADD", "aerobrief:readers:v2", reader],
+        ["PFADD", "aerobrief:channel:" + ref_bucket, reader],
+        *metrics,
         ["HINCRBY", "aerobrief:platforms", platform, 1],
         ["HINCRBY", "aerobrief:countries", country, 1],
         ["HINCRBY", "aerobrief:referrers", ref_bucket, 1],
@@ -232,9 +280,13 @@ def record_visit(headers=None, day_override=None):
     day_list = set(state["daily_uv"].get(day_str) or [])
     day_list.add(v_hash)
     state["daily_uv"][day_str] = sorted(day_list)[-5000:]
-    all_set = set(state.get("all_uv") or [])
-    all_set.add(v_hash)
-    state["all_uv"] = sorted(all_set)[-20000:]
+    _local_metric(state, day_str, field)
+    audience = set(state["channel_uv"].get(ref_bucket, []))
+    audience.add(reader)
+    state["channel_uv"][ref_bucket] = sorted(audience)[-20000:]
+    all_set = set(state["readers_v2"])
+    all_set.add(reader)
+    state["readers_v2"] = sorted(all_set)[-20000:]
     state["platforms"][platform] = int(state["platforms"].get(platform) or 0) + 1
     state["countries"][country] = int(state["countries"].get(country) or 0) + 1
     state["referrers"][ref_bucket] = int(state["referrers"].get(ref_bucket) or 0) + 1
@@ -242,19 +294,22 @@ def record_visit(headers=None, day_override=None):
     return True
 
 
-def record_client_event(event_name, headers=None, day_override=None):
+def record_client_event(event_name, headers=None, day_override=None, params=None):
     """Record an explicit in-app engagement event (pwa_install, standalone_open, offline_download, qr_share, story_open)."""
     clean_event = str(event_name or "").strip().lower()
     if clean_event not in ALLOWED_EVENTS:
         raise ValueError(f"Unsupported telemetry event: {clean_event or 'empty'}")
 
     day_str = day_override or _today_utc()
+    field, metrics = _metric(day_str, attribution(params, headers), clean_event)
     kv_res = _kv_pipeline([
+        *metrics,
         ["HINCRBY", "aerobrief:totals", clean_event, 1],
         ["HINCRBY", f"aerobrief:events:{day_str}", clean_event, 1],
     ])
     if kv_res is None:
         state = _read_local_state()
+        _local_metric(state, day_str, field)
         state["totals"][clean_event] = int(state["totals"].get(clean_event) or 0) + 1
         day_ev = state["daily_events"].setdefault(day_str, {})
         day_ev[clean_event] = int(day_ev.get(clean_event) or 0) + 1
@@ -298,25 +353,25 @@ def notify_owner_telegram(html_message, opener=None):
         return {"sent": False, "reason": "network_error"}
 
 
-def persist_subscriber(uid, record, notify=True, opener=None):
+def persist_subscriber(uid, record, notify=True, opener=None, params=None):
     """Persist subscriber record to Vercel KV / Upstash Redis (and local fallback) + alert owner via Telegram."""
     kv_ok = _kv_pipeline([["HSET", "aerobrief:subscribers", uid, json.dumps(record, ensure_ascii=False)]])
     if kv_ok is None:
         state = _read_local_state()
+        notify = notify and uid not in state["subscribers"]
         state["subscribers"][uid] = record
         _write_local_state(state)
 
+    else:
+        notify = kv_ok == [1]  # HSET returns 0 for an existing subscription, even on a cold start.
     if notify:
-        email = escape(str(record.get("email") or ""))
-        role = escape(str(record.get("role_label") or record.get("role") or "Executive"))
-        carrier = escape(str(record.get("home_carrier") or "Global"))
-        notify_owner_telegram(
-            f"🎉 <b>New Briefing Subscriber!</b>\n"
-            f"• Email: <code>{email}</code>\n"
-            f"• Role: <b>{role}</b>\n"
-            f"• Lens: <b>{carrier}</b>",
-            opener=opener,
-        )
+        day = _today_utc()
+        field, commands = _metric(day, attribution(params), "signups")
+        if _kv_pipeline(commands) is None:
+            state = _read_local_state()
+            _local_metric(state, day, field)
+            _write_local_state(state)
+        notify_owner_telegram("✈️ <b>New Briefing Subscriber!</b> Open Owner Analytics for details.", opener=opener)
 
 
 def persist_profile(uid, profile):
@@ -363,6 +418,8 @@ def erase_persisted_account(uid):
 
 
 def _parse_kv_hash(flat_list):
+    if isinstance(flat_list, dict):
+        return flat_list
     if not isinstance(flat_list, list):
         return {}
     out = {}
@@ -403,7 +460,7 @@ def get_admin_dashboard_data(today_date=None):
         cmds = [
             ["HGETALL", "aerobrief:totals"],
             ["HGETALL", "aerobrief:daily_views"],
-            ["PFCOUNT", "aerobrief:uv:all"],
+            ["PFCOUNT", "aerobrief:readers:v2"],
             ["HGETALL", "aerobrief:platforms"],
             ["HGETALL", "aerobrief:countries"],
             ["HGETALL", "aerobrief:referrers"],
@@ -411,6 +468,9 @@ def get_admin_dashboard_data(today_date=None):
         ]
         for d in days:
             cmds.append(["PFCOUNT", f"aerobrief:uv:{d}"])
+        start = len(cmds)
+        cmds.extend([["HGETALL", "aerobrief:marketing:" + day] for day in days])
+        cmds.extend([["PFCOUNT", "aerobrief:channel:" + key] for key in CHANNELS])
         kv_res = _kv_pipeline(cmds)
         if kv_res is not None:
             totals_raw = {k: int(v) for k, v in _parse_kv_hash(kv_res[0]).items() if str(v).lstrip("-").isdigit()}
@@ -422,6 +482,8 @@ def get_admin_dashboard_data(today_date=None):
             subs_map = _parse_kv_hash(kv_res[6])
             uv_by_day = {d: int(kv_res[7 + i] or 0) for i, d in enumerate(days)}
 
+            campaigns = {day: _parse_kv_hash(kv_res[start+i]) for i, day in enumerate(days)}
+            readers = {key: int(kv_res[start+len(days)+i] or 0) for i, key in enumerate(CHANNELS)}
             subscribers = []
             for raw_json in subs_map.values():
                 try:
@@ -440,7 +502,7 @@ def get_admin_dashboard_data(today_date=None):
                 totals=totals_raw,
                 views_map=views_map,
                 uv_by_day=uv_by_day,
-                all_uv=all_uv,
+                all_uv=all_uv, campaigns=campaigns, readers=readers,
                 platforms=platforms,
                 countries=countries,
                 referrers=referrers,
@@ -472,7 +534,9 @@ def get_admin_dashboard_data(today_date=None):
         totals={k: int(v) for k, v in (state.get("totals") or {}).items()},
         views_map={k: int(v) for k, v in (state.get("daily_views") or {}).items()},
         uv_by_day=uv_by_day,
-        all_uv=len(state.get("all_uv") or []),
+        all_uv=len(state["readers_v2"]),
+        campaigns={d: state["campaigns"].get(d, {}) for d in days},
+        readers={key: len(ids) for key, ids in state["channel_uv"].items()},
         platforms={k: int(v) for k, v in (state.get("platforms") or {}).items()},
         countries={k: int(v) for k, v in (state.get("countries") or {}).items()},
         referrers={k: int(v) for k, v in (state.get("referrers") or {}).items()},
@@ -496,7 +560,7 @@ def _format_dashboard_payload(
     totals,
     views_map,
     uv_by_day,
-    all_uv,
+    all_uv, campaigns, readers,
     platforms,
     countries,
     referrers,
@@ -525,7 +589,7 @@ def _format_dashboard_payload(
             "pageviews_today": int(views_map.get(today_str) or 0),
             "unique_7d_sum": uv_7d,
             "pageviews_7d": pv_7d,
-            "unique_all_time": max(int(all_uv), int(uv_by_day.get(today_str) or 0)),
+            "unique_all_time": int(all_uv),
             "pageviews_all_time": int(totals.get("pageviews") or 0),
             "pwa_installs": int(totals.get("pwa_install") or 0),
             "standalone_opens": int(totals.get("standalone_open") or 0),
@@ -538,5 +602,37 @@ def _format_dashboard_payload(
         "platforms": _top_pairs(platforms, limit=6),
         "countries": _top_pairs(countries, limit=12),
         "referrers": _top_pairs(referrers, limit=10),
-        "subscribers": subscribers[:MAX_RECENT_SUBSCRIBERS],
+        "subscribers": subscribers,
+        "campaigns": _campaign_rows(campaigns),
+        "channel_readers": readers,
     }
+
+
+def marketing_plan(payload):
+    """Authenticated editor only. One hash field per draft avoids overwriting other days."""
+    if not is_kv_configured():
+        return {"ok": True, "mode": "device"}
+    key = "aerobrief:marketing-planner:v1"
+    op = payload.get("operation", "list")
+    commands = []
+    if op != "list":
+        item = payload.get("item")
+        if not isinstance(item, dict) or not re.fullmatch(r"[a-z0-9-]{8,50}", str(item.get("id", ""))):
+            raise ValueError("Invalid plan ID")
+        if op == "delete":
+            commands.append(["HDEL", key, item["id"]])
+        elif op == "save":
+            allowed = {"id", "when", "channel", "campaign", "title", "text", "status", "language",
+                       "story", "publisher", "photo", "format", "kind", "medium", "date"}
+            if set(item) - allowed or any(not isinstance(v, str) for v in item.values()):
+                raise ValueError("Invalid plan fields")
+            datetime.fromisoformat(item.get("when", ""))
+            if item.get("channel") not in CHANNELS or item.get("status") not in ("draft", "planned", "done"):
+                raise ValueError("Invalid channel or status")
+            commands.append(["HSET", key, item["id"], json.dumps(item, ensure_ascii=False)])
+        else:
+            raise ValueError("Invalid operation")
+    result = _kv_pipeline(commands + [["HGETALL", key]])
+    if not result or any(row is None for row in result):
+        raise ValueError("Planner storage unavailable. Please retry.")
+    return {"ok": True, "mode": "shared", "items": [json.loads(raw) for raw in _parse_kv_hash(result[-1]).values()]}

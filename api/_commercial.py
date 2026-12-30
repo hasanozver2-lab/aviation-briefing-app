@@ -174,7 +174,11 @@ def handle_commercial_action(payload, headers=None):
     now_iso = datetime.now(timezone.utc).isoformat(timespec="seconds")
 
     if action == "track_event":
-        return _telemetry.record_client_event(payload.get("event"), headers=headers)
+        return _telemetry.record_client_event(payload.get("event"), headers=headers, params=payload)
+
+    if action == "admin_plan":
+        _telemetry.verify_admin_access(payload.get("admin_key"))
+        return _telemetry.marketing_plan(payload)
 
     if action == "admin_stats":
         _telemetry.verify_admin_access(payload.get("admin_key"))
@@ -213,12 +217,13 @@ def handle_commercial_action(payload, headers=None):
             "region": region,
             "tier": "early_access_pro",
             "subscribed_at": now_iso,
+            "morning_digest": payload.get("morning_digest") is True,
         }
         store = _read_local_accounts()
         is_new_sub = uid not in store["subscribers"]
         store["subscribers"][uid] = record
         _write_local_accounts(store)
-        _telemetry.persist_subscriber(uid, record, notify=is_new_sub)
+        _telemetry.persist_subscriber(uid, record, notify=is_new_sub, params=payload)
         return {
             "ok": True,
             "action": "subscribe",

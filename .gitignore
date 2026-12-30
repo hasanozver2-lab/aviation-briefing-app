@@ -10,3 +10,6 @@ design_handoff/
 output/
 probe-output/
 .playwright-cli/
+
+# Never commit runtime accounts, telemetry or editor data
+.tmp/

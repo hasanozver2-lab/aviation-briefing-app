@@ -190,7 +190,7 @@ class BriefingRequestHandler(SimpleHTTPRequestHandler):
                     return
                 if "view" in query and query.get("date", [None])[0] is None:
                     try:
-                        telemetry.record_visit(self.headers)
+                        telemetry.record_visit(self.headers, params=query)
                     except Exception:
                         pass
                 try:

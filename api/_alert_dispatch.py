@@ -108,7 +108,7 @@ def format_telegram_morning_digest(briefing, app_url=DEFAULT_PUBLIC_APP_URL):
             k = dash.get("kpis") or {}
             lines.append(
                 f"\n📊 <i>Audience: {k.get('unique_all_time', 0)} readers · "
-                f"{k.get('pwa_installs', 0) + k.get('standalone_opens', 0)} PWA · "
+                f"{k.get('pwa_installs', 0)} installs · {k.get('standalone_opens', 0)} opens · "
                 f"{k.get('offline_downloads', 0)} offline · "
                 f"{k.get('subscribers_total', 0)} subscribers</i>"
             )

@@ -63,33 +63,132 @@
     td code { font-family: var(--mono); color: var(--blue); }
     [hidden] { display: none !important; }
   </style>
+  <link rel="stylesheet" href="/marketing/center.css">
 </head>
 <body>
   <div class="shell">
     <header class="topbar">
       <div class="brand">
-        <span class="kicker">The Aviation Briefing · Owner Cockpit</span>
-        <h1>Audience, Installs &amp; Subscriber Analytics</h1>
+        <span class="kicker">Owner Cockpit</span>
+        <h1>Aviation Briefing</h1>
       </div>
       <div class="actions">
         <a class="btn" href="/">‹ Open Reader</a>
-        <button class="btn" id="btn-test-tg" type="button" hidden>📨 Test Telegram Alert</button>
+        <button class="btn" id="btn-test-tg" type="button" hidden>Test Telegram</button>
         <button class="btn" id="btn-refresh-stats" type="button" hidden>↻ Reload</button>
         <button class="btn" id="btn-logout" type="button" hidden>Lock</button>
       </div>
     </header>
 
     <section class="auth-card" id="auth-box">
-      <div class="kicker">Encrypted Owner Access</div>
+      <div class="kicker">Owner Access</div>
       <h2 style="font-size:19px">Enter Admin Key</h2>
-      <p style="font-size:13px;color:var(--muted);line-height:1.45">Protected by <code>ADMIN_STATS_KEY</code> from Vercel Environment Variables (or <code>local-dev</code> when running locally without a key).</p>
+      <p style="font-size:13px;color:var(--muted);line-height:1.45">Sign in to view audience analytics, plan campaigns and prepare newsletters.</p>
       <div class="err" id="auth-err" hidden></div>
       <form id="auth-form" style="display:flex;flex-direction:column;gap:10px">
         <input id="admin-key-input" type="password" placeholder="ADMIN_STATS_KEY" autocomplete="current-password" required>
-        <button class="btn primary" type="submit" style="justify-content:center">Unlock Analytics →</button>
+        <button class="btn primary" type="submit" style="justify-content:center">Unlock dashboard →</button>
       </form>
     </section>
 
+    <nav id="workspace-nav" hidden aria-label="Owner workspace">
+      <button type="button" id="nav-stats" aria-pressed="true">Analytics</button>
+      <button type="button" id="nav-marketing" aria-pressed="false">Marketing Center</button>
+    </nav>
+    <section id="mc" hidden lang="tr">
+      <div class="mc-heading">
+        <div><h2>Marketing Center</h2><p id="edition-status" role="status">Bülten yükleniyor…</p></div>
+        <button class="btn" id="mc-refresh">Bülteni yenile</button>
+      </div>
+      <nav class="mc-nav" aria-label="Pazarlama araçları">
+        <button data-tab="studio">İçerik stüdyosu</button>
+        <button data-tab="calendar">Takvim</button>
+        <button data-tab="insights">Performans</button>
+        <button data-tab="mail">E-posta bülteni</button>
+      </nav>
+      <small id="mc-ephemeral" hidden>Vercel’de kalıcı depolama doğrulanamadı. Sayaçlar ve aboneler sıfırlanabilir. Kalıcı kayıtlar için Upstash Redis bağlantısını kontrol et.</small>
+      <div id="mc-status" role="status" hidden></div>
+      <div id="mc-studio" class="mc-grid">
+        <div class="panel">
+          <div class="mc-between"><h3>Gönderi oluştur</h3><div class="mc-switch"><button data-lang="tr">TR</button><button data-lang="en">EN</button></div></div>
+          <div class="mc-pair">
+            <label>Platform<select id="mc-channel"></select></label>
+            <label>Kampanya<input id="mc-campaign" maxlength="40" placeholder="haftalik-bulten"></label>
+          </div>
+          <label>Haber veya rapor<select id="mc-story"></select></label>
+          <div id="mc-source"></div>
+          <label>Görsel başlığı<textarea id="mc-title" rows="3" maxlength="180"></textarea></label>
+          <div class="mc-between"><label for="mc-text">Paylaşım metni</label><button class="mc-link" id="mc-generate">Yeniden oluştur</button></div>
+          <textarea id="mc-text" rows="7" maxlength="4000"></textarea>
+          <div class="mc-between"><small id="mc-count"></small><button class="btn" id="mc-copy">Metni ve linki kopyala</button></div>
+          <div class="mc-buttons"><button class="btn primary" id="mc-plan">Takvime ekle</button><button class="btn" id="mc-share">Paylaş…</button></div>
+        </div>
+        <div class="mc-stack">
+          <div class="panel">
+            <div class="mc-between"><h3>Sosyal medya kartı</h3><button class="btn" id="mc-image">PNG indir</button></div>
+            <div class="mc-art"><canvas id="mc-canvas" width="1080" height="1080" aria-label="Paylaşım görseli önizlemesi"></canvas></div>
+            <div class="mc-pair">
+              <label>Boyut<select id="mc-format"><option value="square">Kare · 1:1</option><option value="wide">Yatay · 1.91:1</option><option value="story">Hikâye · 9:16</option></select></label>
+              <label>Fotoğraf<select id="mc-photo"><option value="wing">Kanat</option><option value="gate">Terminal</option><option value="engine">Motor</option><option value="runway">Pist</option><option value="sunset">Gün batımı</option><option value="sky">Gökyüzü</option></select></label>
+            </div>
+          </div>
+          <div class="panel">
+            <h3>Kampanya bağlantısı</h3>
+            <div class="mc-qr-row">
+              <canvas id="mc-qr" aria-label="Kampanya QR kodu"></canvas>
+              <div><output id="mc-url"></output><small>QR taramaları ayrı ölçülür.</small></div>
+            </div>
+            <div class="mc-buttons"><button class="btn" id="mc-link">Linki kopyala</button><button class="btn" id="mc-code">QR indir</button></div>
+          </div>
+        </div>
+      </div>
+      <div id="mc-calendar" class="panel" hidden>
+        <div class="mc-between"><h3>İçerik takvimi</h3><button class="btn" id="mc-ics">Takvimi indir (.ics)</button></div>
+        <div class="mc-between"><p id="plan-storage"></p><button class="mc-link" id="plan-add">+ Yeni gönderi</button></div>
+        <div class="mc-between"><button class="btn" id="week-prev" aria-label="Önceki hafta">←</button><strong id="week-name"></strong><button class="btn" id="week-next" aria-label="Sonraki hafta">→</button></div>
+        <div id="mc-week"></div>
+        <div class="mc-between"><h3 id="plan-title">Tüm içerikler</h3><button class="mc-link" id="plan-all">Tümünü göster</button></div>
+        <div id="mc-plans"></div>
+      </div>
+      <div id="mc-insights" class="panel" hidden>
+        <div class="mc-between"><h3>Kampanya sonuçları</h3><select id="mc-period" aria-label="Rapor dönemi"><option value="14">Son 14 gün</option><option value="7">Son 7 gün</option><option value="1">Bugün</option></select></div>
+        <div id="mc-summary"></div>
+        <h3>Platforma göre tahmini tekil okuyucular</h3>
+        <p>Yeni ölçüm başladığından beri. Aynı okuyucu farklı platformlarda sayılabilir.</p>
+        <div id="mc-bars"></div>
+        <div class="mc-between"><h3>Kanal ve kampanya</h3><button class="btn" id="mc-report">CSV indir</button></div>
+        <div class="table-wrap" id="mc-table"></div>
+        <small>Günler UTC’ye göredir. QR sütunu, QR etiketli bağlantıyla açılan oturumları gösterir. Kurulumlar tarayıcı onayına bağlıdır. iPhone ana ekran açılışları ayrı sayılır.</small>
+      </div>
+      <div id="mc-mail" class="mc-grid" hidden>
+        <div class="panel">
+          <div class="mc-between"><h3>Bülten hazırla</h3><div class="mc-switch"><button data-mail-lang="tr">TR</button><button data-mail-lang="en">EN</button></div></div>
+          <label>İçerik dönemi<select id="mail-period"><option value="1">Günlük özet</option><option value="7">Haftalık rapor</option></select></label>
+          <label>Kampanya<input id="mail-tag" maxlength="40"></label>
+          <label>Konu<input id="mail-subject" maxlength="150"></label>
+          <label>Giriş<textarea id="mail-intro" rows="4" maxlength="3000"></textarea></label>
+          <div class="mc-between"><h4>Haber ve rapor seç</h4><button id="mail-clear" class="mc-link">Seçimi temizle</button></div>
+          <div id="mail-options"></div>
+          <button class="btn" id="mail-plan">Bülteni planla</button>
+        </div>
+        <div class="mc-stack">
+          <div class="panel"><h3>Önizleme</h3><div id="mail-preview"></div>
+          <div class="mc-buttons"><button class="btn primary" id="mail-eml">E-posta taslağı (.eml)</button><button class="btn" id="mail-html">HTML indir</button><button class="btn" id="mail-print">Yazdır / PDF</button></div></div>
+          <div class="panel"><h3>Sabah bülteni aboneleri</h3><select id="mail-role" aria-label="Abone grubu"></select><p id="mail-count"></p>
+          <button id="mail-csv" class="btn">Seçili grubu indir (.csv)</button>
+          <small>Yalnızca sabah bülteni tercihi açık kayıtlar dahildir. E-posta taslağına alıcı eklenmez. Gönderimi e-posta hizmetinde onayla ve abonelikten çıkma bağlantısını ekle.</small></div>
+        </div>
+      </div>
+      <dialog id="plan-dialog">
+        <form id="plan-form" class="panel">
+          <h3>Yayın planı</h3>
+          <label>Tarih ve saat · cihaz saati<input id="plan-time" type="datetime-local" required></label>
+          <label>Durum<select id="plan-state"><option value="draft">Taslak</option><option value="planned">Planlandı</option><option value="done">Yayınlandı</option></select></label>
+          <small>Bu işlem takvime kaydeder. Otomatik gönderim yapmaz.</small>
+          <div class="mc-buttons"><button type="button" id="plan-cancel" class="btn">Vazgeç</button><button class="btn primary" id="plan-save">Kaydet</button></div>
+        </form>
+      </dialog>
+    </section>
     <main id="dash" hidden style="display:flex;flex-direction:column;gap:16px">
       <div class="notice" id="status-bar"></div>
 
@@ -141,14 +240,15 @@
     const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     let latestData = null;
 
-    function getSavedKey() { try { return sessionStorage.getItem(KEY_STORAGE) || ""; } catch { return ""; } }
-    function setSavedKey(v) { try { if (v) sessionStorage.setItem(KEY_STORAGE, v); else sessionStorage.removeItem(KEY_STORAGE); } catch {} }
+    let currentKey = "";
+    function getSavedKey() { try { return sessionStorage.getItem(KEY_STORAGE) || currentKey; } catch { return currentKey; } }
+    function setSavedKey(v) { currentKey = v; try { if (v) sessionStorage.setItem(KEY_STORAGE, v); else sessionStorage.removeItem(KEY_STORAGE); } catch {} }
 
-    async function callAdmin(action, adminKey) {
+    async function callAdmin(action, adminKey, extra = {}) {
       const res = await fetch("/api/briefing", {
         method: "POST",
         headers: { "Content-Type": "application/json", "Accept": "application/json" },
-        body: JSON.stringify({ action, admin_key: adminKey })
+        body: JSON.stringify({ ...extra, action, admin_key: adminKey })
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || ("HTTP " + res.status));
@@ -166,10 +266,12 @@
 
     function renderDashboard(data) {
       latestData = data;
+      $("admin-key-input").value = "";
       const k = data.kpis || {};
       const st = data.storage || {};
       $("auth-box").hidden = true;
       $("dash").hidden = false;
+      window.marketing?.update(data);
       $("btn-refresh-stats").hidden = false;
       $("btn-test-tg").hidden = false;
       $("btn-logout").hidden = false;
@@ -185,11 +287,11 @@
 
       const cards = [
         ["Unique Visitors Today", k.unique_today, `${k.pageviews_today || 0} pageviews today`],
-        ["All-Time Unique Readers", k.unique_all_time, `${k.pageviews_all_time || 0} total pageviews`],
-        ["Installed PWA Activity", (k.pwa_installs || 0) + (k.standalone_opens || 0), `${k.pwa_installs || 0} installs · ${k.standalone_opens || 0} home-screen opens`],
+        ["Estimated readers · since reset", k.unique_all_time, `${k.pageviews_all_time || 0} total pageviews`],
+        ["Confirmed installs", k.pwa_installs, `${k.pwa_installs || 0} installs · ${k.standalone_opens || 0} home-screen opens`],
         ["Offline Flight Editions", k.offline_downloads, "Standalone HTML downloads"],
         ["Email Subscribers", k.subscribers_total, "Founder Early Access leads"],
-        ["Stories & QR Shares", k.story_opens, `${k.qr_shares || 0} QR / app shares`]
+        ["Story opens", k.story_opens, `${k.qr_shares || 0} QR shares`]
       ];
       $("kpi-grid").innerHTML = cards.map(([lbl, val, sub]) => `
         <div class="kpi">
@@ -234,7 +336,10 @@
         renderDashboard(data);
       } catch (err) {
         setSavedKey("");
+        $("plan-dialog").close();
         $("dash").hidden = true;
+        $("workspace-nav").hidden = $("mc").hidden = true;
+        latestData = null;
         $("auth-box").hidden = false;
         $("auth-err").textContent = err.message || "Authentication failed.";
         $("auth-err").hidden = false;
@@ -269,15 +374,13 @@
       const rows = [["email", "role", "home_carrier", "subscribed_at"]].concat(
         subs.map(s => [s.email || "", s.role_label || s.role || "", s.home_carrier || "", s.subscribed_at || ""])
       );
-      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\r\n");
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
-      a.download = `aviation-briefing-subscribers-${new Date().toISOString().slice(0, 10)}.csv`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
+      window.marketing.csv(rows, "aviation-briefing-subscribers");
     });
 
+  </script>
+  <script src="/marketing/qr.js"></script>
+  <script src="/marketing/center.js"></script>
+  <script>
     const initialKey = getSavedKey();
     if (initialKey) loadStats(initialKey);
   </script>

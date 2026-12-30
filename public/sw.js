@@ -1,5 +1,5 @@
 /* The Aviation Briefing — Offline-First PWA Service Worker (In-Flight & Poor-Signal Ready) */
-const SHELL_CACHE = "aerobrief-shell-v1-share";
+const SHELL_CACHE = "aerobrief-shell-v1-marketing";
 const DATA_CACHE = "aerobrief-data-v1";
 const SHELL_ASSETS = [
   "./",
@@ -49,6 +49,7 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+  if (/^\/(?:admin(?:\.html)?\/?$|marketing\/)/.test(url.pathname)) return;
 
   // 1. Briefing JSON API / static data payloads -> Network-first, cache fallback for in-flight offline mode
   if (url.pathname.includes("/api/briefing") || url.pathname.includes("/data/")) {

@@ -40,7 +40,7 @@ class handler(BaseHTTPRequestHandler):
             else:
                 if "view" in query and query.get("date", [None])[0] is None:
                     try:
-                        telemetry.record_visit(getattr(self, "headers", None))
+                        telemetry.record_visit(getattr(self, "headers", None), params=query)
                     except Exception:
                         pass
                 data = engine.get_ready_briefing(

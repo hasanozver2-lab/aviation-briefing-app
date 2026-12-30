@@ -127,8 +127,9 @@ def test_subscriber_telegram_alert_and_upstash_kv_pipeline_adapter(monkeypatch, 
     })
     assert sub["ok"] is True
     assert len(tg_messages) == 1
-    assert "head.network@qatarairways.com.qa" in tg_messages[0]["text"]
-    assert "Qatar Airways" in tg_messages[0]["text"]
+    assert "head.network@qatarairways.com.qa" not in tg_messages[0]["text"]
+    assert "Qatar Airways" not in tg_messages[0]["text"]
+    assert "New Briefing Subscriber" in tg_messages[0]["text"]
 
     # Erase account wipes subscriber from telemetry store too
     _commercial.handle_commercial_action({

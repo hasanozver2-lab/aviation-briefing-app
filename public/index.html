@@ -982,7 +982,7 @@
             <button type="submit" id="acct-sync-btn">Sync &amp; Subscribe</button>
           </form>
           <div style="display:flex;flex-wrap:wrap;gap:12px;font:500 12px/1.4 var(--sans);color:var(--ink-2)">
-            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="acct-pref-morning" checked> 08:00 Morning Executive Digest</label>
+            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="acct-pref-morning"> 08:00 Morning Executive Digest</label>
             <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="acct-pref-fir" checked> Flash Closed-FIR &amp; Breaking Alerts</label>
           </div>
           <div class="exec-modal-note" id="acct-sync-status">Not signed in — preferences are stored on this device.</div>
@@ -1210,6 +1210,29 @@
     const state = { uiLang: "en", themeMode: loadThemeMode(), page: "briefing", filter: "All", routeFilter: "All", newsSort: "latest", reportFilter: "All", airspaceFilter: "All", fleetFilter: "All", calendarFilter: "All", data: null, stories: [], dailyStories: [], reportStories: [], order: [], articleId: null, lastTrigger: null, lastTriggerIndex: 0, pending: null, polling: false, lastPoll: 0, updatedAt: null, offlineCached: false, watchlist: loadWatchlist(), savedMap: loadSavedMap(), readSet: loadReadSet(), profile: loadProfile() };
     applyTheme(state.themeMode);
     let briefingRequestId = 0;
+    // Attribute this document only. No referring URL, query string or user ID is sent.
+    function trafficTags() {
+      const query = new URLSearchParams(location.search);
+      const tags = {};
+      for (const key of ["utm_source", "utm_medium", "utm_campaign"]) {
+        const value = (query.get(key) || "").toLowerCase();
+        if (/^[a-z0-9][a-z0-9_-]{0,39}$/.test(value)) tags[key] = value;
+      }
+      if (!tags.utm_source && document.referrer) {
+        try {
+          const host = new URL(document.referrer).hostname;
+          const groups = {linkedin:["linkedin.com","lnkd.in"], x_twitter:["x.com","t.co","twitter.com"],
+            instagram:["instagram.com"], whatsapp:["whatsapp.com","wa.me"], telegram:["t.me","telegram.org"],
+            facebook:["facebook.com","fb.me"], google:["google.com","google.com.tr"], reddit:["reddit.com"],
+            producthunt:["producthunt.com"]};
+          if (host !== location.hostname) tags.ref_source = Object.keys(groups).find(k =>
+            groups[k].some(domain => host === domain || host.endsWith("." + domain))) || "other";
+        } catch {}
+      }
+      return tags;
+    }
+    const landingTags = trafficTags();
+    let viewLogged = false;
     let standaloneSessionLogged = false;
     function trackTelemetry(eventName) {
       try {
@@ -1217,7 +1240,7 @@
         fetch(postEndpoint, {
           method: "POST",
           headers: { "Content-Type": "application/json", "Accept": "application/json" },
-          body: JSON.stringify({ action: "track_event", event: eventName }),
+          body: JSON.stringify({ action: "track_event", event: eventName, ...landingTags }),
           keepalive: true
         }).catch(() => {});
       } catch { /* ignored */ }
@@ -1884,7 +1907,9 @@
       if (!keepsCurrent) $("stream").innerHTML = renderSkeletonBriefing();
       try {
         const homeParam = (state.profile && state.profile.homeCarrier) ? `&home_carrier=${encodeURIComponent(state.profile.homeCarrier)}` : "";
-        const cacheBuster = requestLatest ? `?view=${Date.now()}${homeParam}` : `?t=${Date.now()}${homeParam}`;
+        const countView = requestLatest && !viewLogged;
+        if (countView) viewLogged = true;
+        const cacheBuster = countView ? `?view=${Date.now()}${homeParam}&${new URLSearchParams(landingTags)}` : `?t=${Date.now()}${homeParam}`;
         const res = await fetch(`${BRIEFING_URL}${cacheBuster}`, {
           cache: "no-store",
           headers: { "Accept": "application/json" }
@@ -3784,8 +3809,7 @@
         installEvent = null;
         updateInstall();
         try {
-          await request.prompt();
-          trackTelemetry("pwa_install");
+          await request.prompt(); // Only appinstalled confirms a completed installation.
         }
         catch {
           const message = label("Installation unavailable.", "Kurulum kullanılamıyor.");
@@ -3819,7 +3843,7 @@
       share.onclick = async () => {
         try {
           await navigator.share(qrFile ? {files:[qrFile]} : {title:"Aviation Briefing",url:APP_LINK});
-          trackTelemetry("qr_share");
+          if (qrFile) trackTelemetry("qr_share");
         }
         catch (e) {
           if (e.name !== "AbortError") status.textContent = label("Save the QR or copy the link.", "QR kodu indir veya bağlantıyı kopyala.");
@@ -3920,7 +3944,7 @@
         <div class="waitlist-sub">Join airline executives, fleet planners, and aviation lessors receiving verified daily route, OEM, and FIR intelligence — plus lock in complimentary Founder Pro access.</div>
         <form class="waitlist-form" data-waitlist-form="1">
           <input type="email" name="email" maxlength="180" required placeholder="Work or personal email (e.g. name@carrier.com)" autocomplete="email" aria-label="Email address">
-          <button type="submit">Join Free Access</button>
+          <button type="submit">Subscribe free</button>
         </form>
       </div>`;
     }
@@ -3935,7 +3959,8 @@
       if ($("acct-role-select") && p.role) $("acct-role-select").value = p.role;
       if ($("acct-carrier-select") && p.homeCarrier) $("acct-carrier-select").value = p.homeCarrier;
       if ($("acct-email-input") && p.email) $("acct-email-input").value = p.email;
-      if ($("acct-pref-morning")) $("acct-pref-morning").checked = p.alertMorning !== false;
+      if ($("acct-pref-morning")) $("acct-pref-morning").checked = Boolean(p.email && p.alertMorning);
+      if ($("acct-sync-btn") && p.email) $("acct-sync-btn").textContent = "Save preferences";
       if ($("acct-pref-fir")) $("acct-pref-fir").checked = p.alertFir !== false;
       if ($("acct-tier-pill")) $("acct-tier-pill").textContent = p.tierLabel || "Founder Early Access · Free";
       if ($("acct-sync-status")) {
@@ -3973,22 +3998,23 @@
       if (!res.ok) throw new Error(json.error || "Request could not be completed.");
       return json;
     }
-    async function subscribeAndSyncEmail(rawEmail) {
+    async function subscribeAndSyncEmail(rawEmail, fromNewsletter = false) {
       const email = String(rawEmail || "").trim().toLowerCase();
       if (!email || !email.includes("@")) {
         showToast("Please enter a valid email address.");
         return;
       }
       try {
+        const alertMorning = fromNewsletter || $("acct-pref-morning")?.checked === true;
         const subRes = await postCommercialAction({
-          action: "subscribe",
+          action: "subscribe", ...landingTags,
+          morning_digest: alertMorning,
           email,
           role: state.profile.role || "airline_exec",
           home_carrier: state.profile.homeCarrier || "Global",
           region: "Global"
         });
         const token = subRes.account_token || state.profile.accountToken || "";
-        const alertMorning = $("acct-pref-morning") ? $("acct-pref-morning").checked : true;
         const alertFir = $("acct-pref-fir") ? $("acct-pref-fir").checked : true;
         const syncRes = await postCommercialAction({
           action: "sync_profile",
@@ -4010,7 +4036,7 @@
           alertFir
         });
         if (state.data) renderList();
-        showToast("Subscribed & synced Founder Early Access profile");
+        showToast(alertMorning ? "Subscribed to the morning briefing" : "Preferences saved. Morning briefing off.");
       } catch (err) {
         showToast(err.message || "Could not sync right now — saved on device.");
       }
@@ -4297,7 +4323,7 @@
         if (wlForm) {
           e.preventDefault();
           const emailInput = wlForm.querySelector('input[name="email"]');
-          if (emailInput) subscribeAndSyncEmail(emailInput.value);
+          if (emailInput) subscribeAndSyncEmail(emailInput.value, true);
         }
       });
       $("content").addEventListener("click", (e) => {

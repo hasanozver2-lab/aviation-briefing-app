@@ -55,7 +55,7 @@ class handler(BaseHTTPRequestHandler):
                 else:
                     if "view" in query and query.get("date", [None])[0] is None:
                         try:
-                            telemetry.record_visit(getattr(self, "headers", None))
+                            telemetry.record_visit(getattr(self, "headers", None), params=query)
                         except Exception:
                             pass
                     data = engine.get_ready_briefing(
@@ -123,6 +123,8 @@ class handler(BaseHTTPRequestHandler):
             "icon-192.png": "image/png",
             "icon-512.png": "image/png",
         }
+        for name in ("center.js", "qr.js", "center.css"):
+            static_assets["marketing/" + name] = "text/css" if name.endswith(".css") else "application/javascript"
         for name in ("wing", "gate", "runway", "sky", "sunset", "engine"):
             static_assets[f"aviation/{name}.jpg"] = "image/jpeg"
         static_assets["aviation/reader.css"] = "text/css; charset=utf-8"
@@ -135,7 +137,7 @@ class handler(BaseHTTPRequestHandler):
             if asset_file.exists():
                 self.send_response(200)
                 self.send_header("Content-Type", static_assets[asset_name])
-                cache_policy = "no-cache" if asset_name in {"sw.js", "aviation/reader.css"} else "public, max-age=86400"
+                cache_policy = "no-cache" if asset_name.startswith("marketing/") or asset_name in {"sw.js", "aviation/reader.css"} else "public, max-age=86400"
                 self.send_header("Cache-Control", cache_policy)
                 self.end_headers()
                 self.wfile.write(asset_file.read_bytes())
