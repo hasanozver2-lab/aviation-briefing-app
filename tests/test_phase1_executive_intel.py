@@ -2,6 +2,8 @@
 
 from datetime import datetime, timezone
 
+import pytest
+
 from api import _executive_intel, safety_context, story_lifecycle
 
 NOW = datetime(2026, 11, 30, 10, 0, tzinfo=timezone.utc)
@@ -111,3 +113,41 @@ def test_executive_digest_builds_three_distinct_pillars_from_verified_stories():
     assert digest["rival_move_count"] == 1
     assert "73.40 USD" in digest["pulse_tr"]
     assert "Ryanair Holdings" in digest["pulse_en"]
+
+
+def _digest_story(story_id, headline, source_name, source_type, event_type="fleet_orders"):
+    return {
+        "story_id": story_id, "headline": headline, "event_type": event_type,
+        "original_source": {"source_name": source_name, "source_type": source_type},
+    }
+
+
+@pytest.mark.parametrize("headline, source_name, source_type", [
+    ("The Air Current Launches Interactive Visualization for Historical Airliner Deliveries", "The Air Current", "trade_media"),
+    ("Air Current releases a guide for airliner delivery data", "The Air Current", "trade_media"),
+    ("Australian Aviation Podcast Analyzes Fuel Crisis", "Australian Aviation", "trade"),
+])
+def test_digest_skips_a_publisher_promoting_its_own_product(headline, source_name, source_type):
+    stories = [
+        _digest_story("promo", headline, source_name, source_type),
+        _digest_story("news", "AerCap and Air Europa Form Joint Venture for 17 Airbus A350 Aircraft", "PR Newswire", "airline_ir", "partnerships_mna"),
+    ]
+    digest = _executive_intel.build_executive_digest(stories)
+    assert [item["story_id"] for item in digest["items"]] == ["news"]
+    assert digest["story_count"] == 2
+
+
+@pytest.mark.parametrize("headline, source_name, source_type", [
+    ("EASA Publishes Easy Access Rules for Air Traffic Controllers", "EASA", "regulator"),
+    ("Airbus and Air France-KLM finalise joint venture", "Airbus", "airline_newsroom"),
+    ("Istanbul Airport to remain Europe's busiest | Daily Sabah", "Daily Sabah", "mainstream"),
+    ("Simple Flyings of the past", "Simple Flying", "trade_media"),
+])
+def test_digest_keeps_news_that_only_names_its_source(headline, source_name, source_type):
+    digest = _executive_intel.build_executive_digest([_digest_story("news", headline, source_name, source_type)])
+    assert [item["story_id"] for item in digest["items"]] == ["news"]
+
+
+def test_digest_is_empty_when_only_promotions_are_left():
+    promo = _digest_story("promo", "Simple Flying Podcast Examines Aircraft Orders", "Simple Flying", "trade_media")
+    assert _executive_intel.build_executive_digest([promo])["status"] == "empty"
