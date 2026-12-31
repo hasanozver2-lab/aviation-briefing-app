@@ -1,6 +1,16 @@
 import pytest
 
-from api import benchmark_search, source_retry
+from api import _telemetry, benchmark_search, source_retry
+
+
+@pytest.fixture(autouse=True)
+def isolated_analytics(monkeypatch, tmp_path):
+    """Never use the developer's Redis, subscriber alerts or local counters in tests."""
+    monkeypatch.setattr(_telemetry, "_FALLBACK_ENV", {})
+    for name in ("KV_REST_API_URL", "KV_REST_API_TOKEN", "UPSTASH_REDIS_REST_URL",
+                 "UPSTASH_REDIS_REST_TOKEN", "TELEGRAM_BOT_TOKEN"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("AEROBRIEF_TELEMETRY_PATH", str(tmp_path / "telemetry-test.json"))
 
 
 @pytest.fixture(autouse=True)

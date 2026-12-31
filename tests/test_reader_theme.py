@@ -36,9 +36,14 @@ def test_mobile_reader_actions():
         for key, title, region in [("abc", "New Airbus order", "Europe"), ("def", "Airport report", "Africa")]
     ]}
 
+    events = []
+
     def serve(route):
         path = urlsplit(route.request.url).path
         if path == "/api/briefing":
+            if route.request.method == "POST":
+                events.append(route.request.post_data_json.get("event"))
+                return route.fulfill(json={"ok": True})
             route.fulfill(body=json.dumps(edition), content_type="application/json")
         elif path == "/":
             route.fulfill(path=PUBLIC / "index.html")
@@ -65,7 +70,16 @@ def test_mobile_reader_actions():
         page.locator("#art-back").tap()
         playwright.expect(page.locator(".news-item")).to_have_count(0)
         page.locator('.page-nav [data-page="briefing"]').tap()
+        page.locator(".news-row").first.tap()
+        playwright.expect(page.locator("#art-body h1")).to_have_text("New Airbus order")
+        page.locator("#art-next").tap()
+        playwright.expect(page.locator("#art-body h1")).to_have_text("Airport report")
+        page.keyboard.press("ArrowDown")  # No next story, so no additional event.
+        page.locator("#art-prev").tap()
+        playwright.expect(page.locator("#art-body h1")).to_have_text("New Airbus order")
+        page.locator("#art-back").tap()
         page.locator("#quick-find").tap()
+        assert events == ["story_open"] * 4
         page.locator("#find-input").fill("airport")
         playwright.expect(page.locator(".headline")).to_have_text("Airport report")
         page.locator("#find-cancel").tap()

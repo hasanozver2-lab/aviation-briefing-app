@@ -10,6 +10,7 @@ import hmac
 import json
 import os
 import re
+import secrets
 from pathlib import Path
 import urllib.error
 import urllib.request
@@ -68,10 +69,10 @@ def _local_store_path():
 
 def kv_credentials():
     """Return (rest_url, rest_token) when Vercel KV or Upstash Redis is configured."""
-    url = _env("KV_REST_API_URL") or _env("UPSTASH_REDIS_REST_URL")
-    token = _env("KV_REST_API_TOKEN") or _env("UPSTASH_REDIS_REST_TOKEN")
-    if url and token:
-        return url.rstrip("/"), token
+    for prefix in ("KV_REST_API_", "UPSTASH_REDIS_REST_"):
+        url, token = _env(prefix + "URL"), _env(prefix + "TOKEN")
+        if url and token:
+            return url.rstrip("/"), token
     return "", ""
 
 
@@ -85,23 +86,27 @@ def _kv_pipeline(commands):
     url, token = kv_credentials()
     if not url or not token or not commands:
         return None
-    req = urllib.request.Request(
-        f"{url}/pipeline",
-        data=json.dumps(commands).encode("utf-8"),
-        headers={
-            "Authorization": f"Bearer {token}",
-            "Content-Type": "application/json",
-            "Accept": "application/json",
-        },
-        method="POST",
-    )
     try:
+        req = urllib.request.Request(
+            f"{url}/pipeline",
+            data=json.dumps(commands).encode("utf-8"),
+            headers={
+                "Authorization": f"Bearer {token}",
+                "Content-Type": "application/json",
+                "Accept": "application/json",
+            },
+            method="POST",
+        )
         with urllib.request.urlopen(req, timeout=KV_TIMEOUT_SECONDS) as resp:
             rows = json.loads(resp.read().decode("utf-8"))
         if not isinstance(rows, list) or len(rows) != len(commands):
             return None
-        return [row.get("result") if isinstance(row, dict) else None for row in rows]
-    except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, json.JSONDecodeError, OSError):
+        # Upstash can return HTTP 200 with a command error. Never replay a partial
+        # pipeline: some HINCRBY commands may already have completed.
+        if any(not isinstance(row, dict) or "error" in row or "result" not in row for row in rows):
+            return None
+        return [row["result"] for row in rows]
+    except (ValueError, OSError):
         return None
 
 
@@ -449,6 +454,29 @@ def verify_admin_access(provided_key):
     return True
 
 
+def _check_counter_storage(pageviews, daily, sources, readers):
+    """Check write access separately so a failed probe never hides readable totals."""
+    probe = "aerobrief:probe:" + secrets.token_hex(12)
+    result = _kv_pipeline([
+        ["SET", probe, "ok", "EX", 30],
+        ["GET", probe],
+        ["TTL", "aerobrief:totals"],
+        ["TTL", "aerobrief:daily_views"],
+        ["TTL", "aerobrief:readers:v2"],
+    ])
+    if not result or result[:2] != ["OK", "ok"]:
+        status = "probe_failed"
+    elif not any((pageviews, daily, sources, readers)) and result[2:] in ([-2, -2, -2], [-1, -2, -2]):
+        status = "awaiting_views"
+    elif any(ttl != -1 for ttl in result[2:]):
+        status = "check_expiry"
+    elif pageviews != daily or pageviews != sources or (pageviews and not readers):
+        status = "check_counts"
+    else:
+        status = "verified"
+    return {"status": status, "daily_sum": daily, "source_sum": sources}
+
+
 def get_admin_dashboard_data(today_date=None):
     """Aggregate 14-day traffic, PWA installs, offline downloads, countries, platforms, and subscriber list."""
     anchor = today_date or datetime.now(timezone.utc).date()
@@ -456,7 +484,8 @@ def get_admin_dashboard_data(today_date=None):
     today_str = days[-1]
     tg_configured = bool(_env("TELEGRAM_BOT_TOKEN") and (_env("ADMIN_TELEGRAM_CHAT_ID") or _env("TELEGRAM_CHAT_ID")))
 
-    if is_kv_configured():
+    configured = is_kv_configured()
+    if configured:
         cmds = [
             ["HGETALL", "aerobrief:totals"],
             ["HGETALL", "aerobrief:daily_views"],
@@ -493,9 +522,12 @@ def get_admin_dashboard_data(today_date=None):
                 except (TypeError, json.JSONDecodeError):
                     continue
             subscribers.sort(key=lambda s: str(s.get("subscribed_at") or ""), reverse=True)
+            check = _check_counter_storage(totals_raw.get("pageviews", 0), sum(views_map.values()),
+                                           sum(referrers.values()), all_uv)
             return _format_dashboard_payload(
                 storage_mode="vercel_kv_upstash",
-                persistent=True,
+                persistent=check["status"] in ("verified", "awaiting_views"),
+                storage_check=check,
                 tg_configured=tg_configured,
                 days=days,
                 today_str=today_str,
@@ -527,7 +559,8 @@ def get_admin_dashboard_data(today_date=None):
     is_cloud = bool(os.environ.get("VERCEL") or os.environ.get("AWS_LAMBDA_FUNCTION_NAME"))
     return _format_dashboard_payload(
         storage_mode="ephemeral_tmp" if is_cloud else "local_json",
-        persistent=not is_cloud,
+        persistent=not is_cloud and not configured,
+        storage_check={"status": "read_failed" if configured else "unconfigured" if is_cloud else "local"},
         tg_configured=tg_configured,
         days=days,
         today_str=today_str,
@@ -554,6 +587,7 @@ def _format_dashboard_payload(
     *,
     storage_mode,
     persistent,
+    storage_check,
     tg_configured,
     days,
     today_str,
@@ -580,6 +614,7 @@ def _format_dashboard_payload(
         "ok": True,
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "storage": {
+            **storage_check,
             "mode": storage_mode,
             "persistent": persistent,
             "telegram_alerts_active": tg_configured,
