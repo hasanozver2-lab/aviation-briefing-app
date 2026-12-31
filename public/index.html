@@ -3312,6 +3312,13 @@
       const pct = maxScroll <= 8 ? 100 : Math.min(100, Math.max(0, (scroller.scrollTop / maxScroll) * 100));
       bar.style.width = `${pct.toFixed(1)}%`;
     }
+    function selectStory(key) {
+      const changed = state.articleId !== key;
+      state.articleId = key;
+      markStoryRead(key);
+      renderArticle();
+      if (changed) trackTelemetry("story_open");
+    }
     function openArticle(key, push = true) {
       if (!state.order.some(s => storyKey(s) === key)) {
         // The cover and digest always refer to the full edition, even after a region is selected.
@@ -3319,10 +3326,7 @@
         state.order = state.dailyStories;
       }
       if (!state.articleId) rememberTrigger(key);
-      state.articleId = key;
-      markStoryRead(key);
-      trackTelemetry("story_open");
-      renderArticle();
+      selectStory(key);
       $("article").classList.add("open");
       $("article").setAttribute("aria-hidden", "false");
       if (!isSplitViewport()) {
@@ -3490,10 +3494,8 @@
       const i = state.order.findIndex(s => storyKey(s) === state.articleId);
       const target = state.order[i + delta];
       if (!target) return;
-      state.articleId = storyKey(target);
-      markStoryRead(state.articleId);
+      selectStory(storyKey(target));
       history.replaceState({ article: state.articleId }, "", "#" + encodeURIComponent(state.articleId));
-      renderArticle();
       if (moveFocus) focusArticleHeading();
     }
     // A shared link (#story-id) opens that story once the list has loaded; an id that is no longer in this view is dropped quietly.

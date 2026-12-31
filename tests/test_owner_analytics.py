@@ -138,3 +138,72 @@ def test_subscriber_telegram_alert_and_upstash_kv_pipeline_adapter(monkeypatch, 
         "account_token": sub["account_token"],
     })
     assert _telemetry.get_admin_dashboard_data()["kpis"]["subscribers_total"] == 0
+
+
+@pytest.mark.parametrize("bad_row", [{"error": "internal details"}, {}, None])
+def test_dashboard_rejects_partial_pipeline_success(monkeypatch, tmp_path, bad_row):
+    import io
+
+    monkeypatch.setenv("AEROBRIEF_TELEMETRY_PATH", str(tmp_path / "fallback.json"))
+    monkeypatch.setenv("VERCEL", "1")
+    monkeypatch.setattr(_telemetry, "kv_credentials", lambda: ("https://redis.test", "fixture"))
+    calls = []
+
+    def reply(req, timeout):
+        commands = json.loads(req.data)
+        calls.append(commands)
+        rows = [{"result": 0 if c[0] == "PFCOUNT" else []} for c in commands]
+        rows[-1] = bad_row
+        return io.BytesIO(json.dumps(rows).encode())
+
+    monkeypatch.setattr(_telemetry.urllib.request, "urlopen", reply)
+    out = _telemetry.get_admin_dashboard_data()
+    assert out["storage"]["status"] == "read_failed"
+    assert not out["storage"]["persistent"]
+    assert len(calls) == 1
+    assert "internal details" not in json.dumps(out)
+
+
+@pytest.mark.parametrize("probe, daily, source, status", [
+    (["OK", "ok", -1, -1, -1], 3, 3, "verified"),
+    (["OK", "ok", -1, -1, -1], 2, 3, "check_counts"),
+    (["OK", "ok", -1, -1, -1], 3, 4, "check_counts"),
+    (["OK", "ok", -1, -1, 300], 3, 3, "check_expiry"),
+    (["OK", "ok", -2, -1, -1], 3, 3, "check_expiry"),
+    (["OK", None, -1, -1, -1], 3, 3, "probe_failed"),
+    (None, 3, 3, "probe_failed"),
+])
+def test_admin_storage_health_preserves_readable_totals(monkeypatch, probe, daily, source, status):
+    monkeypatch.setattr(_telemetry, "is_kv_configured", lambda: True)
+    totals = {"aerobrief:totals": ["pageviews", "3"], "aerobrief:daily_views": ["2026-01-01", str(daily)],
+              "aerobrief:referrers": ["direct", str(source)]}
+
+    def pipeline(commands):
+        if commands[0][0] == "SET":
+            key = commands[0][1]
+            assert key.startswith("aerobrief:probe:")
+            assert commands == [
+                ["SET", key, "ok", "EX", 30], ["GET", key], ["TTL", "aerobrief:totals"],
+                ["TTL", "aerobrief:daily_views"], ["TTL", "aerobrief:readers:v2"],
+            ]
+            return probe
+        assert all(c[0] in ("HGETALL", "PFCOUNT") for c in commands)
+        return [2 if op == "PFCOUNT" else totals.get(key, []) for op, key in commands]
+
+    monkeypatch.setattr(_telemetry, "_kv_pipeline", pipeline)
+    out = _telemetry.get_admin_dashboard_data()
+    assert out["storage"]["status"] == status
+    assert out["storage"]["persistent"] == (status == "verified")
+    assert out["storage"]["daily_sum"] == daily
+    assert out["storage"]["source_sum"] == source
+    assert out["kpis"]["pageviews_all_time"] == 3
+
+
+def test_empty_redis_and_mismatched_credentials(monkeypatch):
+    env = {"KV_REST_API_URL": "https://first.test", "UPSTASH_REDIS_REST_TOKEN": "second"}
+    monkeypatch.setattr(_telemetry, "_env", lambda name: env.get(name, ""))
+    assert not _telemetry.is_kv_configured()
+    env["UPSTASH_REDIS_REST_URL"] = "https://second.test"
+    assert _telemetry.kv_credentials() == ("https://second.test", "second")
+    monkeypatch.setattr(_telemetry, "_kv_pipeline", lambda cmds: ["OK", "ok", -2, -2, -2])
+    assert _telemetry._check_counter_storage(0, 0, 0, 0)["status"] == "awaiting_views"

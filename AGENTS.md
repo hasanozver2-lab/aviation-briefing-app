@@ -5,7 +5,7 @@ Bu proje, Türk Hava Yolları (THY) ve havacılık sektörü yöneticileri için
 ## Proje Yapısı
 - `api/_engine.py`: Havacılık RSS kaynaklarını toplayan, `gemini-2.5-flash` ile prompt kurallarına göre analiz eden ve briefing cache oluşturan motor.
 - `scripts/dev_server.py`: Python yerel HTTP sunucusu ve REST API (`/api/briefing`, `/api/refresh`). Yerel ağdaki iPhone'ların erişebilmesi için `0.0.0.0:8090` üzerinde çalışır.
-- `static/`: Mobil arayüz dosyaları (PWA).
+- `public/` altında canlı PWA, `admin.html` ve `marketing/` bulunur. `static/` eski simgeler ve manifest için kullanılır.
   - `index.html`: iPhone ve mobil odaklı, THY kurumsal renklerinde (`#C70A0C`, `#FFFFFF`, `#000000`) 2 katmanlı (Top Summary + Detay Kartları) executive arayüz.
   - `manifest.json`: iOS Safari "Ana Ekrana Ekle" PWA manifesti.
   - `icon.svg` / `icon-192.png`: THY temalı uygulama ikonu.

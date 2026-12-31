@@ -32,6 +32,8 @@
     .pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; border-radius: 999px; font: 700 11px/1 var(--mono); }
     .pill.ok { background: rgba(34,197,94,.15); color: #86EFAC; border: 1px solid rgba(34,197,94,.35); }
     .pill.warn { background: rgba(255,204,0,.14); color: #FDE047; border: 1px solid rgba(255,204,0,.35); }
+    #status-bar .pill { line-height: 1.4; border-radius: 10px; }
+    #storage-check { flex-basis: 100%; font-size: 13px; }
 
     .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 12px; }
     .kpi { background: var(--card); border: 1px solid var(--rule); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 6px; }
@@ -277,13 +279,28 @@
       $("btn-logout").hidden = false;
       $("generated-at").textContent = "Updated " + (data.generated_at || "");
 
-      const kvPill = st.persistent
-        ? `<span class="pill ok">● Persistent Storage (${esc(st.mode)})</span>`
-        : `<span class="pill warn">● Ephemeral Memory — Connect Upstash Redis / Vercel KV in Vercel Storage for permanent history</span>`;
+      const storageLabels = {
+        verified: "Persistent Storage · Upstash",
+        awaiting_views: "Upstash connected · Waiting for the first view",
+        check_expiry: "Upstash · A counter is missing or has an expiry",
+        check_counts: "Upstash · Counts differ, refresh to check again",
+        probe_failed: "Upstash · Totals loaded, write check unconfirmed",
+        read_failed: "Redis read failed · Showing only local records",
+        unconfigured: "Temporary storage · Check Redis settings in Vercel",
+        local: "Local storage · Development"
+      };
+      const kvPill = `<span class="pill ${st.status === "verified" ? "ok" : "warn"}">● ${esc(storageLabels[st.status] || "Storage check unavailable")}</span>`;
       const tgPill = st.telegram_alerts_active
         ? `<span class="pill ok">● Telegram Owner Alerts Active</span>`
         : `<span class="pill warn">● Telegram Unconfigured (Set TELEGRAM_BOT_TOKEN &amp; TELEGRAM_CHAT_ID)</span>`;
       $("status-bar").innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:8px">${kvPill}${tgPill}</div>`;
+      if (st.daily_sum != null) {
+        const detail = document.createElement("div");
+        detail.id = "storage-check";
+        detail.textContent = `Pageviews · ${k.pageviews_all_time} total · ${st.daily_sum} across days · ${st.source_sum} across sources`;
+        if (st.status === "verified") detail.textContent += " · Read/write check passed · No expiry on totals, daily views or readers";
+        $("status-bar").append(detail);
+      }
 
       const cards = [
         ["Unique Visitors Today", k.unique_today, `${k.pageviews_today || 0} pageviews today`],
