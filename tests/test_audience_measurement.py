@@ -184,7 +184,7 @@ def reader(launch_chromium):
     stories = [{"story_id": f"story-{n}", "headline": f"Airline opens route number {n}", "lead": "Text. " * 900,
                 "detailed_analysis": [], "original_source": {"title": "t", "source_name": "Example", "url": f"https://example.org/{n}"}}
                for n in range(3)]
-    box = {"html": (PUBLIC / "index.html").read_text(encoding="utf-8"), "down": False, "messages": [], "legacy": 0}
+    box = {"html": (PUBLIC / "index.html").read_text(encoding="utf-8"), "down": False, "messages": []}
 
     def serve(route):
         request, path = route.request, urlsplit(route.request.url).path
@@ -197,7 +197,6 @@ def reader(launch_chromium):
             box["messages"].append(body)
             return route.fulfill(json=_commercial.handle_commercial_action(body, headers=headers()))
         if path == "/api/briefing":
-            box["legacy"] += "view=" in request.url
             return route.fulfill(json={"date": "2026-12-01", "stories": stories, "status": "ok", "market": {}})
         if path == "/":
             return route.fulfill(body=box["html"], content_type="text/html")
@@ -310,7 +309,7 @@ def test_failed_first_request_is_delivered_later_exactly_once(reader):
 def test_excluded_and_automated_browsers_send_nothing(reader):
     box, profile, open_page, totals = reader
     open_page(profile(automated=True))
-    assert box["messages"] == [] and box["legacy"] == 0
+    assert box["messages"] == []
 
     context = profile()
     page = open_page(context)

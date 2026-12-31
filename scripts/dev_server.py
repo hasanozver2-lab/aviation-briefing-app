@@ -29,7 +29,6 @@ API_DIR = BASE_DIR / "api"
 sys.path.insert(0, str(API_DIR))
 import _engine as engine
 import _commercial as commercial
-import _telemetry as telemetry
 import briefing_store
 import github_store
 
@@ -188,11 +187,6 @@ class BriefingRequestHandler(SimpleHTTPRequestHandler):
                     data = engine.search_briefing_archive(search_q, days=days_val)
                     self.send_json(data)
                     return
-                if "view" in query and query.get("date", [None])[0] is None:
-                    try:
-                        telemetry.record_visit(self.headers, params=query)
-                    except Exception:
-                        pass
                 try:
                     data = engine.get_ready_briefing(
                         mode=mode,

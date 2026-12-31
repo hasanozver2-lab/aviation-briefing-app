@@ -45,51 +45,23 @@ def test_admin_page_headers_and_strict_auth_protection(monkeypatch, tmp_path):
     assert unconf_res["status"] == 403
 
 
-def test_visitor_deduplication_linkedin_referrer_client_events_and_zero_raw_ip(monkeypatch, tmp_path):
-    store_file = tmp_path / "telemetry.json"
-    monkeypatch.setenv("AEROBRIEF_TELEMETRY_PATH", str(store_file))
-    monkeypatch.delenv("KV_REST_API_URL", raising=False)
-    monkeypatch.delenv("UPSTASH_REDIS_REST_URL", raising=False)
-    monkeypatch.setattr(_telemetry, "_FALLBACK_ENV", {})
+def test_earlier_counters_stay_readable_and_nothing_adds_to_them(monkeypatch, tmp_path):
+    store = tmp_path / "telemetry.json"
+    monkeypatch.setenv("AEROBRIEF_TELEMETRY_PATH", str(store))
+    monkeypatch.setenv("ADMIN_STATS_KEY", "fixture-key")
+    earlier = {"totals": {"pageviews": 40, "story_open": 9}, "daily_views": {"2026-12-30": 40}, "countries": {"DE": 40},
+               "platforms": {"ios": 40}, "referrers": {"linkedin": 40}, "readers_v2": ["a", "b"]}
+    store.write_text(json.dumps(earlier), encoding="utf-8")
 
-    iphone_headers = {
-        "X-Forwarded-For": "203.0.113.45",
-        "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) Mobile/15E148",
-        "X-Vercel-IP-Country": "DE",
-        "Referer": "https://www.linkedin.com/feed/",
-    }
-    # Same iPhone reloads twice on the same day -> 1 unique visitor, 2 pageviews
-    assert _telemetry.record_visit(iphone_headers, day_override="2026-12-30") is True
-    assert _telemetry.record_visit(iphone_headers, day_override="2026-12-30") is True
+    old_page = json.dumps({"action": "track_event", "event": "story_open"}).encode("utf-8")
+    assert json.loads(_invoke_index_handler("POST", "/api/briefing", body_bytes=old_page)["body"])["counted"] is False
+    _invoke_index_handler("GET", "/api/briefing?view=1")
+    assert json.loads(store.read_text(encoding="utf-8")) == earlier
 
-    # Bot User-Agent is ignored
-    assert _telemetry.record_visit({"User-Agent": "Googlebot/2.1"}, day_override="2026-12-30") is False
-
-    # Raw IP must NEVER appear anywhere in stored file
-    raw_disk = store_file.read_text(encoding="utf-8")
-    assert "203.0.113.45" not in raw_disk
-
-    # Client events
-    for ev in ("pwa_install", "standalone_open", "offline_download", "qr_share", "story_open"):
-        ev_body = json.dumps({"action": "track_event", "event": ev}).encode("utf-8")
-        res = _invoke_index_handler("POST", "/api/briefing", body_bytes=ev_body)
-        assert res["status"] == 200
-
-    bad_ev = json.dumps({"action": "track_event", "event": "unknown_hack"}).encode("utf-8")
-    assert _invoke_index_handler("POST", "/api/briefing", body_bytes=bad_ev)["status"] == 400
-
-    dash = _telemetry.get_admin_dashboard_data()
-    k = dash["kpis"]
-    assert k["pageviews_all_time"] == 2
-    assert k["unique_all_time"] == 1
-    assert k["pwa_installs"] == 1
-    assert k["standalone_opens"] == 1
-    assert k["offline_downloads"] == 1
-    assert k["qr_shares"] == 1
-    assert k["story_opens"] == 1
-    assert dash["countries"][0] == {"key": "DE", "count": 2}
-    assert dash["platforms"][0] == {"key": "ios", "count": 2}
-    assert dash["referrers"][0] == {"key": "linkedin", "count": 2}
+    body = json.dumps({"action": "admin_stats", "admin_key": "fixture-key", "range": "all"}).encode("utf-8")
+    dash = json.loads(_invoke_index_handler("POST", "/api/briefing", body_bytes=body)["body"])
+    assert (dash["kpis"]["pageviews_all_time"], dash["kpis"]["unique_all_time"], dash["kpis"]["story_opens"]) == (40, 2, 9)
+    assert dash["audience"]["metrics"]["pageviews"] == 0 and dash["audience"]["status"] == "no_data"
 
 
 def test_subscriber_telegram_alert_and_upstash_kv_pipeline_adapter(monkeypatch, tmp_path):

@@ -111,12 +111,13 @@ def _counts(payload, headers, today):
         platform = "ios"
     country = _telemetry._extract_header(headers, "X-Vercel-IP-Country").upper()
     country = country if re.fullmatch(r"[A-Z]{2}", country) else "UN"
-    source = _telemetry.attribution(payload)[0]
+    source, medium, campaign_name = _telemetry.attribution(payload)
+    campaign = f"c|{source}|{medium}|{campaign_name}|"
     dimensions = (f"country|{country}", f"platform|{platform}", f"source|{source}")
 
     fields = []
     if payload.get("view") is True:
-        fields += ["pv", *(f"pv|{dimension}" for dimension in dimensions)]
+        fields += ["pv", *(f"pv|{dimension}" for dimension in dimensions), campaign + "views"]
     if payload.get("no_storage") is True:
         fields.append("no_storage")
     elif payload.get("visit") is True:
@@ -125,12 +126,12 @@ def _counts(payload, headers, today):
         if app_gap is not None:
             fields.append(f"app|{platform}|{app_gap}")
     if payload.get("launch") is True:
-        fields += ["launch", f"launch|platform|{platform}"]
+        fields += ["launch", f"launch|platform|{platform}", campaign + "standalone_open"]
     event = payload.get("event")
     if event:
         if event not in CLIENT_EVENTS:
             raise ValueError("Unsupported measurement event.")
-        fields += [event, f"{event}|platform|{platform}"]
+        fields += [event, f"{event}|platform|{platform}", campaign + event]
 
     # A session can cross midnight. Its facts stay together, so no day has more engaged sessions than sessions.
     session_fields = {}
@@ -145,6 +146,8 @@ def _counts(payload, headers, today):
         if story:
             session_fields[kind] = 1
             session_fields[f"{kind}|{story if STORY_ID.fullmatch(story) else 'other'}"] = 1
+    if "story" in session_fields:
+        session_fields[campaign + "story_open"] = 1
 
     started = _day(payload.get("session_day"))
     session_day = started if started in (today, today - timedelta(days=1)) else today
@@ -205,4 +208,7 @@ def record(payload, headers=None, now=None):
     if not counts:
         return {"ok": True, "stored": True, "counted": False, "day": today.isoformat()}
     day = _store(message_id, today.isoformat(), counts)
+    if day and payload.get("event") == "pwa_install":
+        platform = _telemetry._detect_platform(_telemetry._extract_header(headers, "User-Agent"))
+        _telemetry.notify_owner_telegram(f"📲 <b>New app install</b>\nPlatform: <code>{platform}</code>")
     return {"ok": True, "stored": bool(day), "counted": bool(day), "day": day or today.isoformat()}

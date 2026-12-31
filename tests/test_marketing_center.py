@@ -19,26 +19,21 @@ def isolated(monkeypatch, tmp_path):
     monkeypatch.setattr(t, "notify_owner_telegram", lambda *a, **kw: None)
 
 
-def test_campaign_daily_readers_opt_out_and_cross_day_uniques():
+def test_campaign_results_sources_and_signups():
     tags = dict(utm_source="linkedin", utm_medium="qr", utm_campaign="network-watch")
-    h = {"User-Agent": "iPhone", "X-Forwarded-For": "192.0.2.3", "Referer": "https://reader.vercel.app/"}
-    for day in ["2026-01-01", "2026-01-02", "2026-01-02"]:
-        t.record_visit(h, day, params={k: [v] for k, v in tags.items()})
-    t.record_client_event("story_open", day_override=day, params=tags)
-    out = t.get_admin_dashboard_data(date(2026,1,2))
-    assert out["channel_readers"] == {"linkedin": 1}
-    assert out["kpis"]["unique_all_time"] == 1
-    assert out["kpis"]["pageviews_all_time"] == 3
-    row = out["campaigns"][-1]
-    assert (row["medium"],row["views"],row["story_open"]) == ("qr",2,1)
-    assert t.attribution({"utm_campaign":"name@example.org","ref_source":"reddit"}) == ("reddit","referral","untracked")
+    phone = {"User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) Mobile/15E148"}
+    messages = [dict(view=True, visit=True), dict(view=True), dict(story="story-1")]
+    for number, message in enumerate(messages):
+        accounts.handle_commercial_action(dict(action="measure", id=f"campaign-test-{number:04d}", **message, **tags), headers=phone)
     sub = dict(action="subscribe", email="reader@example.org", morning_digest=True, **tags)
     accounts.handle_commercial_action(sub)
     accounts.handle_commercial_action({**sub, "morning_digest": False})
-    out = t.get_admin_dashboard_data()
-    assert sum(r.get("signups",0) for r in out["campaigns"]) == 1
+    out = accounts.handle_commercial_action(dict(action="admin_stats", admin_key="fixture-key"))
+    assert out["channel_readers"] == {"linkedin": 1}
+    row, = out["campaigns"]
+    assert (row["medium"], row["views"], row["story_open"], row["signups"]) == ("qr", 2, 1, 1)
+    assert t.attribution({"utm_campaign": "name@example.org", "ref_source": "reddit"}) == ("reddit", "referral", "untracked")
     assert out["subscribers"][0]["morning_digest"] is False
-    assert "192.0.2.3" not in t._local_store_path().read_text()
 
 
 def test_owner_only_calendar_and_redis_roundtrip(monkeypatch):
@@ -102,9 +97,10 @@ def test_marketing_editor_and_actual_install_event(launch_chromium):
             if req.method=="GET":
                 return route.fulfill(json=edition)
             body=req.post_data_json
-            if body.get("action")=="track_event":
-                events.append(body)
-                return route.fulfill(json={"ok":True})
+            if body.get("action")=="measure":
+                if body.get("event"):
+                    events.append(body)
+                return route.fulfill(json={"ok":True,"stored":True,"counted":True,"day":"2026-12-31"})
             return route.fulfill(json=accounts.handle_commercial_action(body))
         result=invoke("GET",path)
         return route.fulfill(body=result["body"],headers=result["headers"],status=result["status"])

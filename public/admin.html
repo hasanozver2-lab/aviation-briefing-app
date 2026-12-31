@@ -33,7 +33,6 @@
     .pill.ok { background: rgba(34,197,94,.15); color: #86EFAC; border: 1px solid rgba(34,197,94,.35); }
     .pill.warn { background: rgba(255,204,0,.14); color: #FDE047; border: 1px solid rgba(255,204,0,.35); }
     #status-bar .pill { line-height: 1.4; border-radius: 10px; }
-    #storage-check { flex-basis: 100%; font-size: 13px; }
 
     .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 12px; }
     .kpi { background: var(--card); border: 1px solid var(--rule); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 6px; }
@@ -54,9 +53,38 @@
     .bar-fill { width: 100%; min-height: 3px; background: linear-gradient(180deg, var(--accent), #D97706); border-radius: 4px 4px 0 0; }
     .bar-dt { font: 500 9.5px/1 var(--mono); color: var(--muted); transform: rotate(-35deg); margin-top: 4px; white-space: nowrap; }
 
-    .kv-list { list-style: none; display: flex; flex-direction: column; gap: 7px; }
-    .kv-list li { display: flex; justify-content: space-between; align-items: center; padding: 7px 10px; background: var(--card-2); border-radius: 7px; font: 600 12.5px/1.2 var(--mono); }
-    .kv-list span:last-child { color: var(--accent); }
+    .range-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+    .ranges { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; background: #080B11; border: 1px solid var(--rule); border-radius: 14px; }
+    .ranges button { min-height: 40px; padding: 0 14px; border: 0; border-radius: 10px; background: transparent; color: var(--muted); font: 650 14px/1 var(--sans); cursor: pointer; }
+    .ranges button[aria-pressed=true] { background: var(--accent); color: #0B0B0C; }
+    .ranges button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .range-note, .hint { color: var(--muted); font-size: 13px; line-height: 1.5; }
+    .report { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+    .report.is-loading { opacity: .5; }
+    .legend { font: 600 12px/1 var(--sans); color: var(--muted); }
+    .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin: 0 5px 0 10px; }
+    .uv { background: linear-gradient(180deg, var(--accent), #D97706); }
+    .pv { background: #3B4A66; }
+    .bar-pair { display: flex; align-items: flex-end; justify-content: center; gap: 2px; width: 100%; height: 100%; }
+    .bar-pair i { flex: 1; min-width: 1px; max-width: 26px; border-radius: 3px 3px 0 0; }
+    .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 16px; }
+    .facts b { display: block; margin: 5px 0 4px; font: 800 24px/1.1 var(--mono); }
+    .facts span { font-size: 13px; color: var(--muted); line-height: 1.45; }
+    summary { cursor: pointer; font-size: 13px; color: var(--blue); min-height: 32px; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    .report th { white-space: normal; vertical-align: bottom; }
+    td.story { white-space: normal; overflow-wrap: break-word; }
+    #table-apps td { white-space: normal; }
+    .report th, .report td { padding: 9px 6px; }
+    .report .kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .report .facts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    @media (max-width: 760px) {
+      .report .kpi-grid, .report .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .report .kpi { padding: 14px 12px; }
+      .ranges { width: 100%; }
+      .ranges button { flex: 1; padding: 0 6px; font-size: 13px; white-space: nowrap; }
+    }
+    .check-ok { color: #86EFAC; } .check-bad { color: #FCA5A5; font-weight: 700; }
 
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
@@ -194,29 +222,77 @@
     <main id="dash" hidden style="display:flex;flex-direction:column;gap:16px">
       <div class="notice" id="status-bar"></div>
 
-      <div class="kpi-grid" id="kpi-grid"></div>
+      <div class="range-bar">
+        <div class="ranges" id="ranges" role="group" aria-label="Date range (UTC days)">
+          <button type="button" data-range="today">Today</button>
+          <button type="button" data-range="yesterday">Yesterday</button>
+          <button type="button" data-range="7d">7D</button>
+          <button type="button" data-range="14d">14D</button>
+          <button type="button" data-range="30d">30D</button>
+          <button type="button" data-range="all">All Time</button>
+        </div>
+        <span class="range-note" id="range-note" role="status"></span>
+      </div>
+      <div class="err" id="report-err" role="alert" hidden></div>
+
+      <div id="report" class="report">
+        <div class="kpi-grid" id="kpi-grid"></div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">Visitors and pageviews by day</span>
+            <span class="legend"><i class="uv"></i>Unique visitors <i class="pv"></i>Pageviews</span>
+          </div>
+          <div class="bars" id="chart-bars"></div>
+        </div>
+
+        <div class="panel">
+          <span class="panel-title">Engagement and return visits</span>
+          <div class="facts" id="engagement"></div>
+        </div>
+
+        <div class="grid-3">
+          <div class="panel"><span class="panel-title">Countries</span><div class="table-wrap" id="table-country"></div></div>
+          <div class="panel"><span class="panel-title">Devices</span><div class="table-wrap" id="table-platform"></div></div>
+          <div class="panel"><span class="panel-title">Traffic sources</span><div class="table-wrap" id="table-source"></div></div>
+        </div>
+
+        <div class="panel">
+          <span class="panel-title">Installed app</span>
+          <div class="table-wrap" id="table-apps"></div>
+          <p class="hint">iPhone and iPad never report an installation. The estimate counts devices that opened the app from the home screen for the first time. On iPhone the app and Safari count as two visitors, because Apple keeps their storage apart.</p>
+        </div>
+
+        <div class="panel">
+          <span class="panel-title">Most read stories</span>
+          <div class="table-wrap" id="table-stories"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">Reconciliation</span>
+            <button class="btn" id="btn-export-checks" type="button">⬇ Export report</button>
+          </div>
+          <p class="hint" id="checks-summary"></p>
+          <details><summary>Show every check</summary><div class="table-wrap" id="table-checks"></div></details>
+          <p class="hint" id="left-out"></p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <details id="earlier">
+          <summary>Earlier measurement (kept as recorded, not added to the numbers above)</summary>
+          <p class="hint">These counters may include bots, your own visits and repeated counts. Visitors were estimated from network and browser details, so one person could count several times and several people could count once. New visits no longer change them.</p>
+          <div class="table-wrap" id="table-earlier"></div>
+        </details>
+      </div>
 
       <div class="panel">
         <div class="panel-head">
-          <span class="panel-title">14-Day Unique Visitors (Cookie-Free Daily Hash)</span>
-          <span style="font:600 11px/1 var(--mono);color:var(--muted)" id="generated-at"></span>
+          <span class="panel-title">This device</span>
+          <button class="btn" id="btn-exclude" type="button"></button>
         </div>
-        <div class="bars" id="chart-bars"></div>
-      </div>
-
-      <div class="grid-3">
-        <div class="panel">
-          <span class="panel-title">Platforms &amp; Devices</span>
-          <ul class="kv-list" id="list-platforms"></ul>
-        </div>
-        <div class="panel">
-          <span class="panel-title">Top Countries</span>
-          <ul class="kv-list" id="list-countries"></ul>
-        </div>
-        <div class="panel">
-          <span class="panel-title">Traffic Sources</span>
-          <ul class="kv-list" id="list-referrers"></ul>
-        </div>
+        <p class="hint" id="exclude-note"></p>
       </div>
 
       <div class="panel">
@@ -257,19 +333,142 @@
       return data;
     }
 
-    function renderKvList(elId, rows, emptyLabel) {
-      const ul = $(elId);
-      if (!rows || !rows.length) {
-        ul.innerHTML = `<li><span style="color:var(--muted)">${esc(emptyLabel)}</span><span>0</span></li>`;
+    const RANGE_KEY = "aerobrief_owner_range_v1";
+    const TOP_ROWS = 12;
+    const PLATFORM_NAMES = { ios: "iPhone and iPad", android: "Android", desktop: "Desktop" };
+    const SOURCE_NAMES = { x_twitter: "X", linkedin: "LinkedIn", whatsapp: "WhatsApp", direct: "Direct or unknown", other: "Other sites", newsletter: "Newsletter" };
+    const regionNames = typeof Intl.DisplayNames === "function" ? new Intl.DisplayNames(["en"], { type: "region" }) : null;
+    let currentRange = "7d";
+    try { currentRange = sessionStorage.getItem(RANGE_KEY) || currentRange; } catch { /* storage blocked */ }
+
+    const num = v => v == null ? "—" : Number(v).toLocaleString("en-US");
+    const pct = v => v == null ? "—" : (v * 100).toFixed(1).replace(/\.0$/, "") + "%";
+    const capital = v => v.charAt(0).toUpperCase() + v.slice(1);
+    function duration(seconds) {
+      if (seconds == null) return "—";
+      return seconds < 60 ? `${seconds}s` : `${Math.floor(seconds / 60)}m ${String(seconds % 60).padStart(2, "0")}s`;
+    }
+    function nameOf(kind, key) {
+      if (kind === "platform") return PLATFORM_NAMES[key] || key;
+      if (kind === "source") return SOURCE_NAMES[key] || capital(key);
+      if (key === "UN") return "Unknown";
+      try { return regionNames ? regionNames.of(key) : key; } catch { return key; }
+    }
+    // Columns after the first are numbers. Cells are escaped here, so callers pass plain text.
+    function table(head, rows, empty) {
+      if (!rows.length) return `<p class="hint">${esc(empty)}</p>`;
+      const cells = (row, tag) => row.map((v, i) => `<${tag}${i ? ' class="num"' : tag === "td" ? ' class="story"' : ""}>${esc(v)}</${tag}>`).join("");
+      return `<table><thead><tr>${cells(head, "th")}</tr></thead><tbody>${rows.map(r => `<tr>${cells(r, "td")}</tr>`).join("")}</tbody></table>`;
+    }
+    function renderBreakdown(kind, rows) {
+      const shown = rows.slice(0, TOP_ROWS), rest = rows.slice(TOP_ROWS);
+      const sum = field => rest.reduce((total, row) => total + row[field], 0);
+      const lines = shown.map(r => [nameOf(kind, r.key), num(r.unique), num(r.pageviews)]);
+      if (rest.length) lines.push([`${rest.length} more`, num(sum("unique")), num(sum("pageviews"))]);
+      $("table-" + kind).innerHTML = table([kind === "country" ? "Country" : kind === "platform" ? "Device" : "Source", "Unique", "Views"], lines, "No visits in this period.");
+    }
+    function renderChart(daily) {
+      const max = Math.max(1, ...daily.map(d => d.pageviews)), isDense = daily.length > 14, step = Math.ceil(daily.length / 10);
+      $("chart-bars").style.gridTemplateColumns = `repeat(${daily.length}, minmax(0, 1fr))`;
+      $("chart-bars").style.gap = isDense ? "2px" : "6px";
+      const height = v => v ? Math.max(2, Math.round(v / max * 100)) : 0;
+      $("chart-bars").innerHTML = daily.map((d, i) => `<div class="bar-col" title="${esc(d.date)}: ${d.unique} unique visitors, ${d.pageviews} pageviews, ${d.sessions} sessions">
+          ${isDense ? "" : `<span class="bar-num">${num(d.unique)}</span>`}
+          <div class="bar-pair"><i class="uv" style="height:${height(d.unique)}%"></i><i class="pv" style="height:${height(d.pageviews)}%"></i></div>
+          <span class="bar-dt"${isDense && i % step ? ' style="visibility:hidden"' : ""}>${esc(d.date.slice(5))}</span>
+        </div>`).join("");
+    }
+
+    // Counters hold story IDs only. Headlines come from the public briefings of the same days.
+    const headlines = new Map();
+    async function resolveHeadlines(stories, report) {
+      const missing = () => stories.some(s => !headlines.has(s.id));
+      const days = report.daily.map(d => d.date).reverse().slice(0, 14);
+      for (const query of ["include_low=1", ...days.map(d => `date=${d}&include_low=1`)]) {
+        if (!missing()) return;
+        try {
+          const res = await fetch("/api/briefing?" + query, { headers: { "Accept": "application/json" } });
+          const data = res.ok ? await res.json() : {};
+          for (const s of data.stories || []) headlines.set(String(s.story_id || "").toLowerCase(), s.headline);
+        } catch { return; }
+        if (latestData && latestData.audience === report) renderStories(stories);
+      }
+    }
+    function renderStories(stories) {
+      $("table-stories").innerHTML = table(["Story", "Opens", "Read to the end"],
+        stories.map(s => [headlines.get(s.id) || s.id, num(s.opens), num(s.reads)]), "No story opened in this period.");
+    }
+
+    function renderReport(report) {
+      const failed = !report || report.status === "read_failed";
+      $("report").hidden = failed;
+      $("report-err").hidden = !failed;
+      document.querySelectorAll("[data-range]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.range === currentRange)));
+      if (failed) {
+        $("range-note").textContent = "";
+        $("report-err").textContent = "The audience counters could not be read, so no numbers are shown. Check the Redis connection in Vercel, then reload.";
         return;
       }
-      ul.innerHTML = rows.map(r => `<li><span>${esc(r.key.toUpperCase())}</span><span>${Number(r.count).toLocaleString()}</span></li>`).join("");
+      const m = report.metrics, e = report.engagement, r = report.retention;
+      const started = report.measurement_started;
+      const startsLate = started && report.range !== "all" && report.from < started;
+      $("range-note").textContent = `${report.from === report.to ? report.from : report.from + " to " + report.to}, UTC days.`
+        + (started && (report.range === "all" || startsLate) ? ` This measurement started on ${started}; earlier days are not included.` : "");
+      const cards = [
+        ["Unique visitors", m.unique_visitors, "Different devices and browsers in this period"],
+        ["Pageviews", m.pageviews, "Times the app was opened or reloaded by a reader"],
+        ["Sessions", m.sessions, "Visits separated by 30 minutes without activity"],
+        ["New visitors", m.new_visitors, "First visit ever on that device"],
+        ["Returning visitors", m.returning_visitors, report.range === "all" ? "Seen on at least two days" : "First visited before this period"],
+        ["Story opens", m.story_opens, "Each story once per session"],
+        ["Confirmed installs", m.confirmed_installs, "Android and desktop only; iPhone does not report it"],
+        ["Standalone app opens", m.app_opens, `${num(m.unique_app_users)} unique app users`],
+      ];
+      $("kpi-grid").innerHTML = cards.map(([label, value, note]) => `
+        <div class="kpi"><span class="kpi-lbl">${esc(label)}</span><span class="kpi-val">${num(value)}</span><span class="kpi-sub">${esc(note)}</span></div>`).join("");
+      renderChart(report.daily);
+      const comeBack = (part, wait) => part.new_visitors ? `${num(part.returned)} of ${num(part.new_visitors)} new visitors` : `Not measurable yet: ${wait}`;
+      $("engagement").innerHTML = [
+        ["Average session", duration(e.average_session_seconds), "Time with the app on screen. Pauses over 5 minutes are left out"],
+        ["Engaged sessions", num(e.engaged_sessions), `${pct(e.engaged_rate)} of sessions: 10 seconds or a story opened`],
+        ["Reading completion", pct(e.completion_rate), `${num(e.completed_reads)} of ${num(m.story_opens)} opened stories read to the end`],
+        ["Came back the next day", pct(r.day_1.rate), comeBack(r.day_1, "needs new visitors with a full next day")],
+        ["Came back in days 7–13", pct(r.week_1.rate), comeBack(r.week_1, "needs new visitors from at least 14 days ago")],
+        ["Offline editions and QR shares", `${num(m.offline_downloads)} / ${num(m.qr_shares)}`, "Downloads / shares"],
+      ].map(([label, value, note]) => `<div><span>${esc(label)}</span><b>${esc(value)}</b><span>${esc(note)}</span></div>`).join("");
+      for (const kind of ["country", "platform", "source"]) renderBreakdown(kind, report.breakdowns[kind]);
+      $("table-apps").innerHTML = table(["Device", "Confirmed installs", "Estimated installs", "Unique users", "App opens"],
+        report.apps.map(a => [PLATFORM_NAMES[a.platform], a.confirmed == null ? "Not measurable" : num(a.confirmed), num(a.estimated), num(a.unique), num(a.opens)]), "");
+      renderStories(report.stories);
+      resolveHeadlines(report.stories, report);
+      const bad = report.checks.filter(c => !c.ok);
+      $("checks-summary").textContent = bad.length ? `${bad.length} of ${report.checks.length} checks differ. Some data for this period may be lost or partial.`
+        : `All ${report.checks.length} checks match for this period: every total equals the sum of its parts.`;
+      $("checks-summary").className = bad.length ? "hint check-bad" : "hint check-ok";
+      $("table-checks").innerHTML = table(["Check", "Total", "Compared with", "Result"],
+        report.checks.map(c => [c.name, num(c.left), num(c.right), c.ok ? "Match" : "Different"]), "");
+      $("left-out").textContent = `Left out of every number: ${num(m.bots_left_out)} requests from bots and automated tools. Automated browsers, excluded devices and preview sites send nothing, so they cannot be counted.`
+        + (m.views_without_storage ? ` ${num(m.views_without_storage)} pageviews came from browsers that block storage; they cannot be counted as visitors.` : "");
+    }
+    function renderEarlier(data) {
+      const k = data.kpis || {};
+      const list = (label, rows) => (rows || []).map(row => [`${label}: ${row.key}`, num(row.count)]);
+      $("table-earlier").innerHTML = table(["Recorded before the change", "Total"], [
+        ["Pageviews", num(k.pageviews_all_time)], ["Estimated readers", num(k.unique_all_time)], ["Story opens", num(k.story_opens)],
+        ["Installs", num(k.pwa_installs)], ["Home-screen opens", num(k.standalone_opens)], ["Offline editions", num(k.offline_downloads)], ["QR shares", num(k.qr_shares)],
+        ...list("Pageviews by device", data.platforms), ...list("Pageviews by country", data.countries), ...list("Pageviews by source", data.referrers)], "");
+    }
+    function syncExcludeNote() {
+      let isExcluded = false;
+      try { isExcluded = localStorage.getItem(EXCLUDE_KEY) === "1"; } catch { /* storage blocked */ }
+      $("btn-exclude").textContent = isExcluded ? "Count this device" : "Do not count this device";
+      $("exclude-note").textContent = (isExcluded ? "This browser is left out of the audience numbers." : "This browser is counted like any reader.")
+        + " Every browser you use to sign in here is left out automatically. For the app on your iPhone, open its menu and turn off “Count this device in audience totals”.";
     }
 
     function renderDashboard(data) {
       latestData = data;
       $("admin-key-input").value = "";
-      const k = data.kpis || {};
       const st = data.storage || {};
       $("auth-box").hidden = true;
       $("dash").hidden = false;
@@ -277,61 +476,20 @@
       $("btn-refresh-stats").hidden = false;
       $("btn-test-tg").hidden = false;
       $("btn-logout").hidden = false;
-      $("generated-at").textContent = "Updated " + (data.generated_at || "");
 
+      const report = data.audience || {};
       const storageLabels = {
-        verified: "Persistent Storage · Upstash",
-        awaiting_views: "Upstash connected · Waiting for the first view",
-        check_expiry: "Upstash · A counter is missing or has an expiry",
-        check_counts: "Upstash · Counts differ, refresh to check again",
-        probe_failed: "Upstash · Totals loaded, write check unconfirmed",
-        read_failed: "Redis read failed · Showing only local records",
-        unconfigured: "Temporary storage · Check Redis settings in Vercel",
-        local: "Local storage · Development"
+        verified: "Upstash · Write and repeat test passed", failed: "Upstash · Write test failed, new visits may be lost",
+        unconfigured: "No permanent storage · Check Redis settings in Vercel", local: "Local storage · Development"
       };
-      const kvPill = `<span class="pill ${st.status === "verified" ? "ok" : "warn"}">● ${esc(storageLabels[st.status] || "Storage check unavailable")}</span>`;
+      const kvPill = `<span class="pill ${report.write_check === "verified" ? "ok" : "warn"}">● ${esc(storageLabels[report.write_check] || "Storage check unavailable")}</span>`;
       const tgPill = st.telegram_alerts_active
         ? `<span class="pill ok">● Telegram Owner Alerts Active</span>`
         : `<span class="pill warn">● Telegram Unconfigured (Set TELEGRAM_BOT_TOKEN &amp; TELEGRAM_CHAT_ID)</span>`;
       $("status-bar").innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:8px">${kvPill}${tgPill}</div>`;
-      if (st.daily_sum != null) {
-        const detail = document.createElement("div");
-        detail.id = "storage-check";
-        detail.textContent = `Pageviews · ${k.pageviews_all_time} total · ${st.daily_sum} across days · ${st.source_sum} across sources`;
-        if (st.status === "verified") detail.textContent += " · Read/write check passed · No expiry on totals, daily views or readers";
-        $("status-bar").append(detail);
-      }
-
-      const cards = [
-        ["Unique Visitors Today", k.unique_today, `${k.pageviews_today || 0} pageviews today`],
-        ["Estimated readers · since reset", k.unique_all_time, `${k.pageviews_all_time || 0} total pageviews`],
-        ["Confirmed installs", k.pwa_installs, `${k.pwa_installs || 0} installs · ${k.standalone_opens || 0} home-screen opens`],
-        ["Offline Flight Editions", k.offline_downloads, "Standalone HTML downloads"],
-        ["Email Subscribers", k.subscribers_total, "Founder Early Access leads"],
-        ["Story opens", k.story_opens, `${k.qr_shares || 0} QR shares`]
-      ];
-      $("kpi-grid").innerHTML = cards.map(([lbl, val, sub]) => `
-        <div class="kpi">
-          <span class="kpi-lbl">${esc(lbl)}</span>
-          <span class="kpi-val">${Number(val || 0).toLocaleString()}</span>
-          <span class="kpi-sub">${esc(sub)}</span>
-        </div>`).join("");
-
-      const tl = Array.isArray(data.timeline_14d) ? data.timeline_14d : [];
-      const maxUv = Math.max(1, ...tl.map(d => Number(d.unique_visitors) || 0));
-      $("chart-bars").innerHTML = tl.map(d => {
-        const uv = Number(d.unique_visitors) || 0;
-        const hPct = Math.max(3, Math.round((uv / maxUv) * 100));
-        return `<div class="bar-col" title="${esc(d.date)}: ${uv} unique / ${d.pageviews} views">
-          <span class="bar-num">${uv}</span>
-          <div class="bar-fill" style="height:${hPct}%"></div>
-          <span class="bar-dt">${esc(d.date.slice(5))}</span>
-        </div>`;
-      }).join("");
-
-      renderKvList("list-platforms", data.platforms, "No visits yet");
-      renderKvList("list-countries", data.countries, "No country data yet");
-      renderKvList("list-referrers", data.referrers, "Direct traffic");
+      renderReport(data.audience);
+      renderEarlier(data);
+      syncExcludeNote();
 
       const subs = Array.isArray(data.subscribers) ? data.subscribers : [];
       $("sub-count").textContent = String(subs.length);
@@ -358,7 +516,9 @@
     async function loadStats(key) {
       $("auth-err").hidden = true;
       try {
-        const data = await callAdmin("admin_stats", key);
+        const range = currentRange;
+        const data = await callAdmin("admin_stats", key, { range });
+        if (range !== currentRange) return;
         setSavedKey(key);
         excludeOwnerDevice();
         renderDashboard(data);
@@ -382,6 +542,31 @@
     $("btn-refresh-stats").addEventListener("click", () => {
       const key = getSavedKey();
       if (key) loadStats(key);
+    });
+    $("ranges").addEventListener("click", async (e) => {
+      const button = e.target.closest("[data-range]");
+      if (!button || button.dataset.range === currentRange) return;
+      currentRange = button.dataset.range;
+      try { sessionStorage.setItem(RANGE_KEY, currentRange); } catch { /* storage blocked */ }
+      document.querySelectorAll("[data-range]").forEach(b => b.setAttribute("aria-pressed", String(b === button)));
+      $("report").classList.add("is-loading");
+      const key = getSavedKey();
+      if (key) await loadStats(key);
+      $("report").classList.remove("is-loading");
+    });
+    $("btn-exclude").addEventListener("click", () => {
+      try {
+        const isExcluded = localStorage.getItem(EXCLUDE_KEY) === "1";
+        localStorage.setItem(EXCLUDE_KEY, isExcluded ? "0" : "1");
+        if (!isExcluded) localStorage.removeItem(MEASURE_KEY);
+      } catch { /* storage blocked */ }
+      syncExcludeNote();
+    });
+    $("btn-export-checks").addEventListener("click", () => {
+      const report = latestData && latestData.audience;
+      if (!report || !report.checks) return;
+      window.marketing.csv([["Period", report.from, report.to], ["Metric", "Value"], ...Object.entries({ ...report.metrics, ...report.engagement }),
+        [], ["Check", "Total", "Compared with", "Result"], ...report.checks.map(c => [c.name, c.left, c.right, c.ok ? "Match" : "Different"])], "audience-reconciliation");
     });
     $("btn-test-tg").addEventListener("click", async () => {
       const key = getSavedKey();

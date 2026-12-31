@@ -20,10 +20,11 @@ from pathlib import Path
 
 try:
     from . import _executive_intel
-    from . import _audience, _telemetry
+    from . import _audience, _audience_report, _telemetry
 except ImportError:
     import _executive_intel
     import _audience
+    import _audience_report
     import _telemetry
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -167,6 +168,17 @@ def _clean_list(values, max_items=50, max_len=80):
     return out
 
 
+def _owner_dashboard(range_key):
+    """The current report, plus the earlier measurement exactly as it was stored."""
+    data = _telemetry.get_admin_dashboard_data()
+    report = _audience_report.build_report(range_key)
+    data["audience"] = report
+    days = [row["date"] for row in data["timeline_14d"]]
+    data["campaigns"] = _telemetry.merge_campaign_rows(data["campaigns"] + _audience_report.campaign_rows(days))
+    data["channel_readers"] = _audience_report.readers_by_source()
+    return data
+
+
 def handle_commercial_action(payload, headers=None):
     """Process POST actions: subscribe, sync_profile, delete_account, track_event, admin_stats, admin_test_telegram."""
     if not isinstance(payload, dict):
@@ -178,7 +190,7 @@ def handle_commercial_action(payload, headers=None):
         return _audience.record(payload, headers=headers)
 
     if action == "track_event":
-        return _telemetry.record_client_event(payload.get("event"), headers=headers, params=payload)
+        return {"ok": True, "counted": False}  # Pages opened before this version still send it.
 
     if action == "admin_plan":
         _telemetry.verify_admin_access(payload.get("admin_key"))
@@ -186,18 +198,18 @@ def handle_commercial_action(payload, headers=None):
 
     if action == "admin_stats":
         _telemetry.verify_admin_access(payload.get("admin_key"))
-        return _telemetry.get_admin_dashboard_data()
+        return _owner_dashboard(payload.get("range") or _audience_report.DEFAULT_RANGE)
 
     if action == "admin_test_telegram":
         _telemetry.verify_admin_access(payload.get("admin_key"))
-        dash = _telemetry.get_admin_dashboard_data()
-        k = dash.get("kpis") or {}
+        subscribers = _telemetry.get_admin_dashboard_data()["kpis"]["subscribers_total"]
+        today, all_time = (_audience_report.build_report(key).get("metrics", {}) for key in ("today", "all"))
         ping = _telemetry.notify_owner_telegram(
             f"✈️ <b>Aviation Briefing — Owner Analytics Ping</b>\n"
-            f"• Unique Visitors Today: <b>{k.get('unique_today', 0)}</b> (All-Time: {k.get('unique_all_time', 0)})\n"
-            f"• PWA Installs / Opens: <b>{k.get('pwa_installs', 0)} / {k.get('standalone_opens', 0)}</b>\n"
-            f"• Offline Editions Downloaded: <b>{k.get('offline_downloads', 0)}</b>\n"
-            f"• Email Subscribers: <b>{k.get('subscribers_total', 0)}</b>"
+            f"• Unique visitors today: <b>{today.get('unique_visitors', '—')}</b> (all time: {all_time.get('unique_visitors', '—')})\n"
+            f"• Confirmed installs / app opens: <b>{all_time.get('confirmed_installs', '—')} / {all_time.get('app_opens', '—')}</b>\n"
+            f"• Offline editions downloaded: <b>{all_time.get('offline_downloads', '—')}</b>\n"
+            f"• Email subscribers: <b>{subscribers}</b>"
         )
         return {"ok": True, "sent": bool(ping.get("sent")), "reason": ping.get("reason", "")}
 

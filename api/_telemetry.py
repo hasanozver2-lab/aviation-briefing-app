@@ -1,11 +1,9 @@
-"""Cookie-free audience estimates, campaign events and subscriber storage.
+"""Earlier audience estimates, campaign sign-ups, subscriber storage and owner access.
 
-No raw IP or user-agent is stored. Daily visits and longer-term estimates
-use separate keys so historical daily hashes are never counted as people.
+Visits are counted in _audience.py. The visit counters read here are the earlier
+measurement: they are kept as they were, and nothing adds to them.
 """
 from datetime import date, datetime, timedelta, timezone
-from html import escape
-import hashlib
 import hmac
 import json
 import os
@@ -18,14 +16,6 @@ import urllib.request
 BASE_DIR = Path(__file__).resolve().parent.parent
 ROOT_ENV_PATH = BASE_DIR.parent / ".env"
 
-ALLOWED_EVENTS = {
-    "pwa_install",
-    "standalone_open",
-    "offline_download",
-    "qr_share",
-    "story_open",
-}
-
 KV_TIMEOUT_SECONDS = 3
 TELEGRAM_TIMEOUT_SECONDS = 6
 LOOKBACK_DAYS = 14
@@ -33,13 +23,6 @@ CHANNELS = ("linkedin", "x_twitter", "instagram", "whatsapp", "telegram", "reddi
             "google", "newsletter", "producthunt", "university", "partner", "direct", "other")
 MEDIA = ("social", "qr", "email", "referral", "organic", "direct")
 CAMPAIGN_DAYS = 14
-# Whole domains only: "reddit.com" also contains the text "t.co".
-REFERRER_DOMAINS = {
-    "linkedin": ("linkedin.com", "lnkd.in"), "x_twitter": ("x.com", "t.co", "twitter.com"),
-    "whatsapp": ("whatsapp.com", "wa.me"),
-    "instagram": ("instagram.com",), "telegram": ("t.me", "telegram.org"),
-    "facebook": ("facebook.com", "fb.me"), "reddit": ("reddit.com",), "producthunt": ("producthunt.com",),
-}
 TELEGRAM_API_BASE = "https://api.telegram.org"
 
 
@@ -162,12 +145,6 @@ def _today_utc():
     return datetime.now(timezone.utc).strftime("%Y-%m-%d")
 
 
-def _visitor_hash(day_str, ip_addr, user_agent):
-    salt = _env("ACCOUNT_SIGNING_SECRET") or _env("ADMIN_STATS_KEY") or "aerobrief-anon-uv-salt"
-    raw = f"{day_str}|{ip_addr}|{user_agent[:120]}|{salt}"
-    return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:16]
-
-
 def _detect_platform(user_agent):
     ua = (user_agent or "").lower()
     if "iphone" in ua or "ipad" in ua or "ipod" in ua:
@@ -189,25 +166,7 @@ def _extract_header(headers, name):
     return ""
 
 
-def _extract_referrer_host(referer):
-    if not referer:
-        return "direct"
-    try:
-        from urllib.parse import urlparse
-        host = (urlparse(referer).hostname or "").lower()
-    except ValueError:
-        return "direct"
-    if not host or "vercel.app" in host or host in {"localhost", "127.0.0.1"}:
-        return "direct"
-    if re.search(r"(^|\.)google\.[a-z]{2,3}(\.[a-z]{2})?$", host):
-        return "google"
-    for source, domains in REFERRER_DOMAINS.items():
-        if any(host == domain or host.endswith("." + domain) for domain in domains):
-            return source
-    return host[:40]
-
-
-def attribution(params, headers=None):
+def attribution(params):
     """Only retain channel codes and ordinary campaign slugs. Never save referring URLs."""
     def field(key):
         value = (params or {}).get(key, "")
@@ -215,7 +174,7 @@ def attribution(params, headers=None):
             value = value[0] if value else ""
         return str(value).strip().lower()
 
-    source = field("utm_source") or field("ref_source") or _extract_referrer_host(_extract_header(headers, "Referer"))
+    source = field("utm_source") or field("ref_source") or "direct"
     source = {"twitter": "x_twitter", "x": "x_twitter", "email": "newsletter"}.get(source, source)
     source = source if source in CHANNELS else "other"
     campaign = field("utm_campaign")
@@ -239,6 +198,17 @@ def _local_metric(state, day, field):
         del history[old]
 
 
+def merge_campaign_rows(rows):
+    """Sign-ups and earlier results have their own store; add them to the row of the same campaign and day."""
+    merged = {}
+    for row in rows:
+        labels = {name: row[name] for name in ("day", "source", "medium", "campaign")}
+        target = merged.setdefault(tuple(labels.values()), labels)
+        for name in row.keys() - labels.keys():
+            target[name] = target.get(name, 0) + row[name]
+    return list(merged.values())
+
+
 def _campaign_rows(daily):
     rows = {}
     for day, metrics in daily.items():
@@ -248,90 +218,6 @@ def _campaign_rows(daily):
                                   dict(day=day, source=source, medium=medium, campaign=name))
             row[event] = int(value)
     return list(rows.values())
-
-
-def record_visit(headers=None, day_override=None, params=None):
-    """Record an anonymous page load (unique daily visitor + platform + country + referrer)."""
-    day_str = day_override or _today_utc()
-    xff = _extract_header(headers, "X-Forwarded-For").split(",")[0].strip()
-    real_ip = xff or _extract_header(headers, "X-Real-IP") or "0.0.0.0"
-    ua = _extract_header(headers, "User-Agent")
-    # Skip obvious automated health probes / bots
-    ua_low = ua.lower()
-    if any(bot in ua_low for bot in ("bot", "spider", "crawler", "github-actions", "vercel-screenshot")):
-        return False
-
-    country = (_extract_header(headers, "X-Vercel-IP-Country") or _extract_header(headers, "CF-IPCountry") or "UN")[:2].upper()
-    platform = _detect_platform(ua)
-    tags = attribution(params, headers)
-    ref_bucket = tags[0]
-    field, metrics = _metric(day_str, tags, "views")
-    reader = _visitor_hash("reader-v2", real_ip, ua)
-    v_hash = _visitor_hash(day_str, real_ip, ua)
-
-    kv_res = _kv_pipeline([
-        ["HINCRBY", "aerobrief:totals", "pageviews", 1],
-        ["HINCRBY", "aerobrief:daily_views", day_str, 1],
-        ["PFADD", f"aerobrief:uv:{day_str}", v_hash],
-        ["PFADD", "aerobrief:readers:v2", reader],
-        ["PFADD", "aerobrief:channel:" + ref_bucket, reader],
-        *metrics,
-        ["HINCRBY", "aerobrief:platforms", platform, 1],
-        ["HINCRBY", "aerobrief:countries", country, 1],
-        ["HINCRBY", "aerobrief:referrers", ref_bucket, 1],
-    ])
-    if kv_res is not None:
-        return True
-
-    state = _read_local_state()
-    state["totals"]["pageviews"] = int(state["totals"].get("pageviews") or 0) + 1
-    state["daily_views"][day_str] = int(state["daily_views"].get(day_str) or 0) + 1
-    day_list = set(state["daily_uv"].get(day_str) or [])
-    day_list.add(v_hash)
-    state["daily_uv"][day_str] = sorted(day_list)[-5000:]
-    _local_metric(state, day_str, field)
-    audience = set(state["channel_uv"].get(ref_bucket, []))
-    audience.add(reader)
-    state["channel_uv"][ref_bucket] = sorted(audience)[-20000:]
-    all_set = set(state["readers_v2"])
-    all_set.add(reader)
-    state["readers_v2"] = sorted(all_set)[-20000:]
-    state["platforms"][platform] = int(state["platforms"].get(platform) or 0) + 1
-    state["countries"][country] = int(state["countries"].get(country) or 0) + 1
-    state["referrers"][ref_bucket] = int(state["referrers"].get(ref_bucket) or 0) + 1
-    _write_local_state(state)
-    return True
-
-
-def record_client_event(event_name, headers=None, day_override=None, params=None):
-    """Record an explicit in-app engagement event (pwa_install, standalone_open, offline_download, qr_share, story_open)."""
-    clean_event = str(event_name or "").strip().lower()
-    if clean_event not in ALLOWED_EVENTS:
-        raise ValueError(f"Unsupported telemetry event: {clean_event or 'empty'}")
-
-    day_str = day_override or _today_utc()
-    field, metrics = _metric(day_str, attribution(params, headers), clean_event)
-    kv_res = _kv_pipeline([
-        *metrics,
-        ["HINCRBY", "aerobrief:totals", clean_event, 1],
-        ["HINCRBY", f"aerobrief:events:{day_str}", clean_event, 1],
-    ])
-    if kv_res is None:
-        state = _read_local_state()
-        _local_metric(state, day_str, field)
-        state["totals"][clean_event] = int(state["totals"].get(clean_event) or 0) + 1
-        day_ev = state["daily_events"].setdefault(day_str, {})
-        day_ev[clean_event] = int(day_ev.get(clean_event) or 0) + 1
-        _write_local_state(state)
-
-    if clean_event == "pwa_install":
-        ua = _extract_header(headers, "User-Agent")
-        country = (_extract_header(headers, "X-Vercel-IP-Country") or "")[:2].upper()
-        notify_owner_telegram(
-            f"📲 <b>New PWA App Install</b>\nPlatform: <code>{escape(_detect_platform(ua))}</code>"
-            + (f" · Country: <code>{escape(country)}</code>" if country else "")
-        )
-    return {"ok": True, "event": clean_event}
 
 
 def notify_owner_telegram(html_message, opener=None):
