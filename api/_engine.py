@@ -126,6 +126,10 @@ def validate_mode(mode):
     return mode
 
 
+# Newsrooms east of UTC already print the next calendar day.
+YEARLESS_DATE_TOLERANCE = timedelta(days=1)
+
+
 def utc_now():
     return datetime.now(timezone.utc)
 
@@ -622,6 +626,20 @@ def entry_values(entry, include_description=True):
     return title, link, clean_html(description) if include_description else "", pub_date
 
 
+def _parse_yearless_date(value):
+    """Latest matching day already reached: on 1 January, "31 Dec" belongs to the previous year."""
+    latest_allowed = utc_now() + YEARLESS_DATE_TOLERANCE
+    for year in (latest_allowed.year, latest_allowed.year - 1):
+        for date_format in ("%d %B %Y", "%d %b %Y"):
+            try:
+                parsed = datetime.strptime(f"{value} {year}", date_format).replace(tzinfo=timezone.utc)
+            except ValueError:
+                continue
+            if parsed <= latest_allowed:
+                return parsed
+    return None
+
+
 def parse_published_datetime(value):
     if not value:
         return None
@@ -639,12 +657,7 @@ def parse_published_datetime(value):
                 except ValueError:
                     continue
             if parsed is None:
-                for date_format in ("%d %B", "%d %b"):
-                    try:
-                        parsed = datetime.strptime(value.strip(), date_format).replace(year=utc_now().year)
-                        break
-                    except ValueError:
-                        continue
+                parsed = _parse_yearless_date(value.strip())
             if parsed is None:
                 return None
     if parsed.tzinfo is None:
