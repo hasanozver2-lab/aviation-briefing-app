@@ -251,3 +251,63 @@ def test_airspace_screen_text_is_in_english(launch_chromium, has_zones):
         else:
             playwright.expect(page.locator("#stream .state")).to_have_text("No active airspace crisis bulletins found.")
         browser.close()
+
+
+TURKISH_REGION_WORDS = ("kuzey", "güney", "doğu", "batı", "sınır")
+
+
+def test_region_names_carry_no_turkish_words():
+    names = [zone["fir"] for zone in airspace_radar.KNOWN_FIR_REGIONS.values()]
+    assert [name for name in names if any(word in name.lower() for word in TURKISH_REGION_WORDS)] == []
+
+
+MIN_LABEL_PX = 11
+VISIBLE_LABELS = """() => {
+    const map = document.querySelector(".airspace-map-svg").getBoundingClientRect();
+    const scale = document.querySelector(".airspace-map-svg").getScreenCTM().a;
+    return [...document.querySelectorAll(".map-zone-label")].filter(l => getComputedStyle(l).visibility !== "hidden").map(l => {
+        const box = l.getBoundingClientRect();
+        return {name: l.textContent, px: parseFloat(getComputedStyle(l).fontSize) * scale, left: box.left, right: box.right,
+                top: box.top, bottom: box.bottom, inside: box.left >= map.left && box.right <= map.right};
+    });
+}"""
+
+
+@pytest.mark.parametrize("width", [390, 1280])
+def test_map_labels_are_readable_and_do_not_overlap(launch_chromium, width):
+    playwright = pytest.importorskip("playwright.sync_api")
+    public = Path(__file__).resolve().parents[1] / "public"
+    radar = airspace_radar.load_radar(xml_text="")
+    radar["zones"].append({**radar["zones"][-1], "id": "unlocated", "country": "Atlantis", "country_en": "Atlantis",
+                           "lat": 0.0, "lon": 0.0, "svg_x": 500.0, "svg_y": 250.0})
+    edition = {"date": "2026-10-20", "stories": [], "status": "ok", "market": {}, "airspace_radar": radar}
+
+    def serve(route):
+        path = urlsplit(route.request.url).path
+        if path == "/api/briefing":
+            return route.fulfill(json=edition)
+        asset = public / (path.lstrip("/") or "index.html")
+        return route.fulfill(path=asset) if asset.is_file() else route.abort()
+
+    def check_labels(labels):
+        assert len(labels) >= 5
+        assert min(label["px"] for label in labels) >= MIN_LABEL_PX - 0.1
+        assert all(label["inside"] for label in labels)
+        for i, a in enumerate(labels):
+            for b in labels[i + 1:]:
+                apart = a["right"] <= b["left"] or b["right"] <= a["left"] or a["bottom"] <= b["top"] or b["bottom"] <= a["top"]
+                assert apart, (a["name"], b["name"])
+
+    with playwright.sync_playwright() as driver:
+        browser = launch_chromium(driver)
+        page = browser.new_page(viewport={"width": width, "height": 844}, service_workers="block")
+        page.route("**/*", serve)
+        page.goto("https://airspace.test/", wait_until="networkidle")
+        page.click('.page-btn[data-page="airspace"]')
+        check_labels(page.evaluate(VISIBLE_LABELS))
+        # A zone without coordinates is listed, never drawn at latitude 0, longitude 0.
+        assert page.locator('[data-map-zone="unlocated"]').count() == 0 and page.locator("#zone-unlocated").count() == 1
+        page.click('[data-map-view="focus"]')
+        page.wait_for_timeout(400)
+        check_labels(page.evaluate(VISIBLE_LABELS))
+        browser.close()
