@@ -11,7 +11,7 @@ button.btn, a.btn {min-height:42px; border-radius:11px; line-height:1.2}
 #mc,.mc-stack {display:grid;gap:16px;grid-template-columns:minmax(0,1fr);align-content:start}
 .mc-heading,.mc-between,.mc-buttons {display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .mc-heading h2 {font-size:clamp(26px,4vw,36px);letter-spacing:-.045em;margin-bottom:5px}
-#mc :is(p,small,label),#mc-source {color:var(--muted);font-size:13px;line-height:1.52}
+#mc :is(p,small,label):not(#mail-preview *),#mc-source {color:var(--muted);font-size:13px;line-height:1.52}
 #mc h3 {font-size:19px;letter-spacing:-.025em}
 #mc h4 {font-size:15px}
 #mc a {color:#86cdff}
@@ -26,7 +26,9 @@ button.btn, a.btn {min-height:42px; border-radius:11px; line-height:1.2}
 #mc .panel {gap:15px}
 #mc label {display:grid;gap:6px;font-weight:600;min-width:0}
 #mc :is(select,input:not([type=checkbox]),textarea) {max-width:100%;min-width:0;min-height:44px;border-radius:11px;font:450 15px/1.45 var(--sans);background:#0e1119;border:1px solid #30394c;color:var(--ink);padding:10px 12px;}
-#mc label :is(input,textarea,select),#mc textarea {width:100%;resize:vertical}
+#mc label :is(input:not([type=checkbox]),textarea,select),#mc textarea {width:100%;resize:vertical}
+#mc textarea {field-sizing:content;min-height:78px;max-height:420px}
+#mc #mc-text {min-height:210px}
 #mc :focus-visible,#workspace-nav :focus-visible {outline:2px solid var(--accent);outline-offset:2px}
 #mc :is(button,a):hover {filter:brightness(1.18)}
 #mc-text {margin-top:-10px}
@@ -39,22 +41,29 @@ button.btn, a.btn {min-height:42px; border-radius:11px; line-height:1.2}
 #plan-dialog {width:min(92vw,420px);margin:auto;background:none;color:var(--ink);border:none}
 #plan-dialog::backdrop {background:#000a;backdrop-filter:blur(5px)}
 #mc-week {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
-#mc-week button {background:var(--card-2);padding:12px 0;display:grid;justify-items:center;gap:7px}
+.mc-week-nav {display:flex;align-items:center;gap:12px}
+.mc-week-nav strong {min-width:130px;text-align:center}
+#mc-week button {background:var(--card-2);padding:12px 9px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:7px;min-width:0;min-height:138px}
+#mc-week [aria-current=date] strong {background:var(--accent);color:#0b0b0c;border-radius:9px;padding:2px 8px}
+.mc-day-items {width:100%;border:solid #2c3446;border-width:5px 7px;border-radius:7px;background:#2c3446;color:var(--ink);font:500 12px/1.35 var(--sans);text-align:left;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 #mc-week button strong {color:white;font-size:20px}
 #mc-week button[aria-pressed=true] {outline:1px solid var(--accent);background:#383122}
-#mc-week i {font:600 12px/1.4 var(--mono);color:var(--accent)}
+#mc-week i {display:none;font:600 12px/1.4 var(--mono);color:var(--accent)}
 #mc-plans article {padding:15px 0;border-top:1px solid var(--rule);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 #mc-plans article>div:first-child {flex:1;min-width:min(260px,100%);overflow-wrap:anywhere}
 #mc-plans strong {display:block;margin:6px 0;font-size:16px}
-#mc-summary {display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px}
-#mc-summary section {background:var(--card-2);padding:14px;border-radius:12px}
-#mc-summary b {display:block;margin-top:7px;font-size:25px;font-variant-numeric:tabular-nums}
+#mc-summary {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+#mc-table :is(th,td) {white-space:normal;padding:11px 8px}
+#mc-table td:first-child {overflow-wrap:anywhere;min-width:110px}
+#mc-table td small {display:block;margin-top:3px}
 #mc-bars {display:grid;gap:12px}
-#mc-bars div {display:grid;grid-template-columns:95px 1fr 50px;align-items:center;gap:7px;font-size:13px}
+#mc-bars div {display:grid;grid-template-columns:95px 1fr auto;align-items:center;gap:7px;font-size:13px}
 #mc-bars i {display:block;height:9px;background:linear-gradient(90deg,#ffae40,#ffd765);border-radius:8px}
 #mail-options {max-height:440px;overflow:auto}
 #mc #mail-options label {display:flex;align-items:start;padding:11px 4px;border-top:1px solid var(--rule);color:var(--ink);cursor:pointer}
 #mail-options input {accent-color:var(--accent);margin:2px 6px 0 0;width:18px;height:18px;flex:none}
+#mail-options span {flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.45}
+#mc h4 small {margin-left:8px;font-weight:500}
 #mail-preview {background:white;color:#141e30;border-radius:12px;max-height:520px;overflow:auto;overflow-wrap:anywhere}
 @media(max-width:760px) {
  body {padding:18px 12px 55px}
@@ -62,18 +71,21 @@ button.btn, a.btn {min-height:42px; border-radius:11px; line-height:1.2}
  .panel {padding:15px}
  #workspace-nav {width:100%}
  #workspace-nav button {flex:1;padding:0 4px;white-space:nowrap;font-size:13px}
- .mc-nav {display:grid;grid-template-columns:repeat(2,1fr);gap:3px}
- .mc-nav button {padding:0 3px;border-radius:8px;font-size:13px;border:none}
- .mc-nav button[aria-pressed=true] {background:#352d18}
+ .mc-nav {display:grid;grid-template-columns:repeat(4,1fr);gap:0}
+ .mc-nav button {padding:0 2px;font-size:14px}
  .mc-pair {gap:8px}
  #mc :is(select,input:not([type=checkbox]),textarea) {font-size:16px;padding:9px}
  #mc-week {gap:3px}
- #mc-week button {font-size:11px}
+ #mc-week button {font-size:11px;min-height:92px;padding:12px 0}
+ #mc-week i {display:block}
+ .mc-day-items,.mc-day-more {display:none}
+ .mc-week-nav {justify-content:space-between}
  .panel-head {flex-wrap:wrap}
  .mc-buttons .btn {flex:1;padding:0 8px}
  .actions .btn {font-size:12px; padding:0 9px}
  .bars {gap:2px}
- #mc-summary {grid-template-columns:1fr 1fr}
+ #mc-summary {grid-template-columns:repeat(2,minmax(0,1fr))}
+ #mc-summary .kpi {padding:14px 12px}
 }
 @media print {
  body,.shell,#mc,#mc-mail,.mc-stack,#mc-mail .panel,#mail-preview {display:block!important;background:white!important;border:0!important;max-height:none!important;overflow:visible!important;margin:0!important;padding:0!important}

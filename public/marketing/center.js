@@ -15,6 +15,7 @@ window.marketing = (() => {
     .replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").slice(0,40).replace(/^-+|-+$/g,"") || "briefing";
   const stamp = d => new Date(d.valueOf()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);
   const today = () => stamp(new Date()).slice(0,10);
+  const longDay = (day, weekday) => new Date(day+"T12:00").toLocaleDateString("tr-TR",{day:"numeric",month:"long",...(weekday?{weekday}:{year:"numeric"})});
   let timer;
   function notice(message) {
     clearTimeout(timer);
@@ -91,7 +92,7 @@ window.marketing = (() => {
       stories = articles(data);
       $("mc-story").innerHTML = options([["","Uygulama tanıtımı"], ...stories.map(s=>[s.id,(s.flag?"⚠ ":"")+(s.report?"Rapor · ":"")+s.title])]);
       put("mc-story", (stories.find(s=>!s.flag && !s.report && s.source)||generic).id);
-      label("edition-status",`${data.date_str || edition} · ${data.time_str || ""} · ${stories.length} içerik${data.status==="stale"?" · Eski bülten":""}`);
+      label("edition-status",`${longDay(edition)} bülteni, ${stories.length} içerik${data.status==="stale"?". Güncel bülten okunamadı, eskisi gösteriliyor.":""}`);
       put("mc-campaign","aviation-"+edition);
       put("mail-tag","digest-"+edition);
       put("mail-period","1");
@@ -228,6 +229,7 @@ window.marketing = (() => {
 
   // Planner keeps a snapshot, so changing the news feed won't change scheduled copy.
   const localKey="aviation.owner.calendar.v1";
+  const WEEK_ITEMS=2;
   let week=new Date(), dayFilter="", editingKind="post";
   const dayKey = d=>stamp(d).slice(0,10);
   const localDay = item=>dayKey(new Date(item.when));
@@ -252,18 +254,22 @@ window.marketing = (() => {
     label("week-name",days.map(d=>d.toLocaleDateString("tr-TR",{day:"numeric",month:"short"})).filter((_,i)=>i===0||i===6).join(" – "));
     $("mc-week").innerHTML=days.map(d=>{
       const day=dayKey(d);
-      const n=plans.filter(row=>localDay(row)===day).length;
-      return `<button data-day="${day}" aria-pressed="${day===dayFilter}">${d.toLocaleDateString("tr-TR",{weekday:"short"})}<strong>${d.getDate()}</strong><i>${n||"·"}</i></button>`;
+      const items=plans.filter(row=>localDay(row)===day).sort((a,b)=>a.when.localeCompare(b.when));
+      const shown=items.slice(0,WEEK_ITEMS).map(row=>`<span class="mc-day-items">${esc(row.title)}</span>`).join("");
+      const more=items.length>WEEK_ITEMS?`<small class="mc-day-more">+${items.length-WEEK_ITEMS} içerik</small>`:"";
+      return `<button data-day="${day}" aria-pressed="${day===dayFilter}" ${day===today()?'aria-current="date"':""} aria-label="${longDay(day,"long")}, ${items.length} içerik">
+        ${d.toLocaleDateString("tr-TR",{weekday:"short"})}<strong>${d.getDate()}</strong>${items.length?`<i>${items.length}</i>`:""}${shown}${more}</button>`;
     }).join("");
-    label("plan-title",dayFilter || "Tüm içerikler");
+    label("plan-title",dayFilter?longDay(dayFilter,"long"):"Tüm içerikler");
+    $("plan-all").hidden=!dayFilter;
     const rows=plans.filter(row=>!dayFilter||localDay(row)===dayFilter).sort((a,b)=>a.when.localeCompare(b.when));
     $("mc-plans").innerHTML=rows.map(row=>`<article>
       <div><small>${trTime(row.when)} · ${esc(channels[row.channel])} · ${esc(statuses[row.status])}</small>
       <strong>${esc(row.title)}</strong><small>${esc(row.campaign)}</small></div>
       <div class="mc-buttons"><button class="btn" data-edit="${esc(row.id)}">Düzenle</button>
-      <button class="btn" data-done="${esc(row.id)}">${row.status==="done"?"Geri al":"Yayınlandı"}</button>
+      <button class="btn" data-done="${esc(row.id)}">${row.status==="done"?"Geri al":"Yayınlandı işaretle"}</button>
       <button class="mc-link" data-remove="${esc(row.id)}">Sil</button></div>
-    </article>`).join("")||"<p>Henüz içerik yok. Stüdyoda bir gönderi hazırla veya bülten planla.</p>";
+    </article>`).join("")||(dayFilter?"<p>Bu gün için plan yok.</p>":"<p>Henüz içerik yok. Stüdyoda bir gönderi hazırla veya bülten planla.</p>");
     $("mc-ics").disabled=!plans.length;
   }
   function beginPlan(kind) {
@@ -309,7 +315,7 @@ window.marketing = (() => {
   click("plan-all",()=>{dayFilter="";renderPlans();});
   click("plan-add",()=>{postId="";restored=null;generate();tab("studio");});
   for(const dir of [-1,1]) click(dir<0?"week-prev":"week-next",()=>{
-    week.setDate(week.getDate()+7*dir);dayFilter=dayKey(week);renderPlans();
+    week.setDate(week.getDate()+7*dir);dayFilter="";renderPlans();
   });
   $("mc-week").onclick=e=>{
     const day=e.target.closest("[data-day]")?.dataset.day;
@@ -353,9 +359,15 @@ window.marketing = (() => {
   });
 
   // Reporting windows use UTC, matching the aggregate counters.
-  let reportRows=[];
+  const media={social:"sosyal medya",qr:"QR",email:"e-posta",referral:"bağlantı",organic:"arama",direct:"doğrudan"};
+  const campaignName=name=>name==="untracked"?"Etiketsiz":name;
+  const linkKind=row=>{
+    const kind=media[row.medium]||row.medium;
+    return row.channel.toLocaleLowerCase("tr")===kind?row.channel:`${row.channel}, ${kind}`;
+  };
+  let reportRows=[], period=14;
   function results() {
-    const days=new Set(latestData.timeline_14d.slice(-Number(val("mc-period"))).map(d=>d.date));
+    const days=new Set(latestData.timeline_14d.slice(-period).map(d=>d.date));
     const groups=new Map(), sum={};
     const names=["views","qr","story_open","signups","pwa_install","standalone_open","offline_download","qr_share"];
     for(const r of latestData.campaigns||[]) {
@@ -368,17 +380,25 @@ window.marketing = (() => {
       }
       groups.set(id,row);
     }
-    const cols=["Ziyaret","QR","Okuma","Abone","Kurulum","Ana ekran","İndirme","QR paylaşımı"];
-    $("mc-summary").innerHTML=names.map((k,i)=>`<section><small>${cols[i]}</small><b>${sum[k]||0}</b></section>`).join("");
-    reportRows=[["Platform","Kampanya","Tür",...cols], ...Array.from(groups.values()).sort((a,b)=>b.views-a.views)
-      .map(row=>[row.channel,row.campaign,row.medium,...names.map(k=>row[k])])];
-    $("mc-table").innerHTML=groups.size?`<table>${reportRows.map((r,i)=>"<tr>"+r.map(v=>i?`<td>${esc(v)}</td>`:`<th>${esc(v)}</th>`).join("")+"</tr>").join("")}</table>`:
-      "<p>Bu dönemde ölçülen ziyaret yok. Etiketli link ilk kez açıldığında sonuçlar burada görünür.</p>";
+    const cols=["Görüntüleme","QR ile gelen","Haber açma","Yeni abone","Kurulum","Uygulama açılışı","Çevrimdışı indirme","QR paylaşımı"];
+    $("mc-summary").innerHTML=names.map((k,i)=>`<div class="kpi"><span class="kpi-lbl">${cols[i]}</span><span class="kpi-val">${(sum[k]||0).toLocaleString("tr-TR")}</span></div>`).join("");
+    document.querySelectorAll("[data-period]").forEach(b=>b.setAttribute("aria-pressed",Number(b.dataset.period)===period));
+    const ranked=Array.from(groups.values()).sort((a,b)=>b.views-a.views);
+    reportRows=[["Platform","Kampanya","Tür",...cols], ...ranked.map(row=>[row.channel,row.campaign,row.medium,...names.map(k=>row[k])])];
+    // The kind of link is written under the campaign, so the QR column would repeat it.
+    const shown=names.filter(k=>k!=="qr" && (sum[k] || k==="views"));
+    $("mc-table").innerHTML=ranked.length?`<table><thead><tr><th>Kampanya</th>${shown.map(k=>`<th class="num">${cols[names.indexOf(k)]}</th>`).join("")}</tr></thead><tbody>${
+      ranked.map(row=>`<tr><td><strong>${esc(campaignName(row.campaign))}</strong><small>${esc(linkKind(row))}</small></td>${
+        shown.map(k=>`<td class="num">${row[k].toLocaleString("tr-TR")}</td>`).join("")}</tr>`).join("")}</tbody></table>`:
+      "<p>Bu dönemde ölçülen görüntüleme yok. Etiketli bağlantı ilk kez açıldığında sonuçlar burada görünür.</p>";
     const reach=Object.entries(latestData.channel_readers||{}).filter(([,n])=>n).sort((a,b)=>b[1]-a[1]);
     $("mc-bars").innerHTML=reach.map(([key,n])=>`<div>${esc(channels[key]||key)}<i style="width:${100*n/reach[0][1]}%"></i>${Number(n)}</div>`).join("")||"<p>Henüz platform verisi yok.</p>";
     $("mc-report").disabled=!groups.size;
   }
-  $("mc-period").onchange=results;
+  $("mc-period").onclick=e=>{
+    const days=e.target.closest("[data-period]")?.dataset.period;
+    if(days){period=Number(days);results();}
+  };
   click("mc-report",()=>csv(reportRows,"kampanya"));
 
   let mailItems=[], eligible=[], mailRequest=0;
@@ -443,6 +463,7 @@ window.marketing = (() => {
   }
   function previewMail() {
     $("mail-preview").innerHTML=mailBody();
+    label("mail-selected",`${selectedMail().length} / ${mailItems.length} seçili`);
     for(const id of ["mail-eml","mail-print","mail-html","mail-plan"]) $(id).disabled=!selectedMail().length||!val("mail-subject").trim();
   }
   document.querySelectorAll("[data-mail-lang]").forEach(b=>b.onclick=()=>{mailLang=b.dataset.mailLang;mailDefaults();previewMail();});
