@@ -1,3 +1,5 @@
+import json
+
 import pytest
 
 from api import _engine, entities
@@ -5,10 +7,11 @@ from api import _engine, entities
 
 # --- model payload and published JSON -----------------------------------------
 
-def test_description_limit_comes_from_config_and_defaults_to_800():
-    assert _engine.load_description_limit() == 800
-    article = {"title": "T", "source": "S", "link": "https://example.com/a", "description": "x" * 1000}
-    assert len(_engine.build_compact_articles([article])[0]["description"]) == 800
+def test_description_limit_comes_from_config():
+    limit = json.loads(_engine.PIPELINE_CONFIG_PATH.read_text(encoding="utf-8"))["llm_description_max_chars"]
+    assert _engine.load_description_limit() == limit
+    article = {"title": "T", "source": "S", "link": "https://example.com/a", "description": "x" * (limit + 200)}
+    assert len(_engine.build_compact_articles([article])[0]["description"]) == limit
     assert len(_engine.build_compact_articles([article], description_limit=200)[0]["description"]) == 200
 
 

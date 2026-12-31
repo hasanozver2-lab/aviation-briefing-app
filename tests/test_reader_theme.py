@@ -2,7 +2,6 @@
 import json
 from pathlib import Path
 from urllib.parse import urlsplit
-import shutil
 
 import pytest
 
@@ -25,11 +24,8 @@ def test_reader_assets_reach_all_distributions(tmp_path):
         assert response["headers"]["Content-Type"].startswith({".css": "text/css", ".jpg": "image/jpeg", ".png": "image/png"}[asset.suffix])
 
 
-def test_mobile_reader_actions():
+def test_mobile_reader_actions(launch_chromium):
     playwright = pytest.importorskip("playwright.sync_api")
-    executable = shutil.which("chromium") or shutil.which("google-chrome")
-    if not executable:
-        pytest.skip("Local Chromium required for touch tests")
     edition = {"date_str": "12 May", "stories": [
         {"story_id": key, "headline": title, "level": "important", "region_section": region,
          "original_source": {"source_name": "News"}, "badges": [], "sources": []}
@@ -53,7 +49,7 @@ def test_mobile_reader_actions():
             route.abort()
 
     with playwright.sync_playwright() as driver:
-        browser = driver.chromium.launch(executable_path=executable)
+        browser = launch_chromium(driver)
         page = browser.new_page(is_mobile=True, has_touch=True, service_workers="block",
                                 viewport={"width": 390, "height": 844})
         errors = []
@@ -92,11 +88,8 @@ def test_mobile_reader_actions():
         browser.close()
 
 
-def test_share_install_offline_and_latest_publications():
+def test_share_install_offline_and_latest_publications(launch_chromium):
     playwright = pytest.importorskip("playwright.sync_api")
-    executable = shutil.which("chromium") or shutil.which("google-chrome")
-    if not executable:
-        pytest.skip("Local Chromium required")
     stories = [
         {"headline": title, "story_id": key, "published_at_iso": date, "is_strategic_report": report,
          "original_source": {"source_name": "Publisher", "url": "https://example.org/" + key}}
@@ -120,8 +113,9 @@ def test_share_install_offline_and_latest_publications():
             route.abort()
 
     with playwright.sync_playwright() as driver:
-        browser = driver.chromium.launch(executable_path=executable)
-        page = browser.new_page(service_workers="block", viewport={"width": 375, "height": 812})
+        browser = launch_chromium(driver)
+        page = browser.new_page(service_workers="block", viewport={"width": 375, "height": 812},
+                                locale="en-US")  # the share button follows the browser language
         page.set_default_timeout(6000)
         page.route("**/*", serve)
         page.add_init_script("""navigator.canShare = data => !!data.files;

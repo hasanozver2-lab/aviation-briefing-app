@@ -208,16 +208,19 @@ def test_turkish_dotted_and_dotless_i_are_lowered_correctly_for_detection():
 def test_the_page_marks_story_text_with_its_language_and_ui_labels_as_english():
     html = (PROJECT_DIR / "public" / "index.html").read_text(encoding="utf-8")
     assert 'function langOf(story) { return story && story.language === "tr" ? "tr" : "en"; }' in html
-    for needle in ('<h3 lang="${langOf(s)}">', '<h2 lang="${langOf(lead)}">', '<h1 tabindex="-1" lang="${lang}">', '<p class="art-lead" lang="${lang}">'):
+    for needle in ('<span class="headline" lang="${langOf(s)}">', '<span class="cover-headline" lang="${langOf(s)}">',
+                   '<h1 tabindex="-1" lang="${lang}">', '<p class="art-lead" lang="${lang}">'):
         assert needle in html, needle
-    # kicker tags and eyebrows are UI text: without lang="en" a Turkish ancestor would turn "Critical" into "CRİTİCAL"
+    # level tags and eyebrows are UI text: without lang="en" a Turkish ancestor would turn "Critical" into "CRİTİCAL"
     assert 'lang="en" class="eyebrow"' in html and '<span lang="en" class="new">New</span>' in html
-    assert 'lang="en" class="group-head eyebrow"' in html
+    assert '<span lang="en" class="lvl-' in html
 
 
-def test_the_fonts_request_covers_the_latin_extended_turkish_letters():
+def test_the_reader_uses_system_fonts_so_turkish_letters_also_work_offline():
     html = (PROJECT_DIR / "public" / "index.html").read_text(encoding="utf-8")
-    assert "fonts.googleapis.com/css2" in html and "Archivo" in html and "JetBrains+Mono" in html     # css2 serves latin-ext by unicode-range
+    css = (PROJECT_DIR / "public" / "aviation" / "reader.css").read_text(encoding="utf-8")
+    assert "fonts.googleapis.com" not in html and "@font-face" not in html + css
+    assert "--sans:-apple-system, BlinkMacSystemFont" in css
 
 
 @pytest.fixture(scope="module")

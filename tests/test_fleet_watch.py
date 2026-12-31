@@ -52,4 +52,4 @@ def test_ui_contract_fleet_watch():
     assert 'nav-fleet-count' in html
     assert 'renderFleetWatch' in html
     assert 'data-fleet-filter' in html
-    assert 'Filo, Teslimat &amp; Motor Gecikmeleri Radarı' in html
+    assert 'Fleet, Engine & OEM Delivery Radar' in html

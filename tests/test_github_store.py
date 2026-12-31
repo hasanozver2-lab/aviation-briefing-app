@@ -171,7 +171,7 @@ def test_unreadable_store_falls_back_to_the_committed_cache_as_stale(tmp_path, m
     result = _engine.get_ready_briefing("daily")
 
     assert result["status"] == "stale"
-    assert result["stories"] == [{"id": "old"}]
+    assert [story["id"] for story in result["stories"]] == ["old"]
     assert result["last_pipeline_run_at"] == "2026-10-14T13:33:39"
     assert "could not be read" in result["warning"]
 
@@ -185,7 +185,7 @@ def test_readable_store_wins_over_the_committed_cache(tmp_path, monkeypatch):
 
     result = _engine.get_ready_briefing("daily")
 
-    assert result["status"] == "ok" and result["stories"] == [{"id": "live"}]
+    assert result["status"] == "ok" and [story["id"] for story in result["stories"]] == ["live"]
 
 
 # --- optional EIA key (FRED fallback is covered in test_fred_market.py) -----------------------------------------------------------------

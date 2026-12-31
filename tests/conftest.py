@@ -1,3 +1,5 @@
+import shutil
+
 import pytest
 
 from api import _telemetry, benchmark_search, source_retry
@@ -29,3 +31,18 @@ def no_live_benchmark_search(request, monkeypatch):
         return
     monkeypatch.setattr(benchmark_search, "collect", lambda *args, **kwargs: ([], None))
 
+
+@pytest.fixture
+def launch_chromium():
+    """Start the system Chromium or Chrome, otherwise the build that Playwright installs (Windows has neither name on PATH)."""
+    def launch(driver):
+        executable = shutil.which("chromium") or shutil.which("google-chrome")
+        if executable:
+            return driver.chromium.launch(executable_path=executable)
+        try:
+            return driver.chromium.launch()
+        except Exception as error:
+            if "Executable doesn't exist" not in str(error):
+                raise
+            pytest.skip("Chromium required: python -m playwright install chromium")
+    return launch
