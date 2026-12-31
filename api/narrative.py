@@ -27,6 +27,7 @@ GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:ge
 NARRATIVE_DONE, NARRATIVE_PENDING = "done", "pending"
 IMPACT_LABELS = {"Positive", "Negative", "Neutral", "Competitive Headwind"}
 MAX_TEXT_LENGTH = 1200
+LANGUAGE_NAMES = {"en": "English", "tr": "Turkish"}
 
 
 class NarrativeUnavailable(RuntimeError):
@@ -44,6 +45,7 @@ Rules:
 - When `corroborating_headlines` lists multiple publishers covering the same event from complementary angles (e.g., an official airline release and a financial wire), synthesize all confirmed facts cohesively.
 - Do not attribute anything to a carrier that the item does not name. The analysis is global; do not single out any one airline.
 - Every item has target_language: "en" (English) or "tr" (Turkish). Write headline, lead, detailed_analysis, data_points, strategic_impact, the details of market_exposure and why_it_matters strictly in `target_language`, translating accurately if the source item is in Turkish or another language.
+- An item with `language_correction` was answered in the wrong language before. Follow that instruction for every field of the item.
 - Numbers, dates, proper names, aircraft types, airport and airline codes come from the item and are never changed, converted, rounded or re-spelled by the translation. market_exposure impact stays one of the English labels listed below.
 - For "tr", write natural Turkish as an aviation professional would (havayolu, uçuş, hat, filo, sefer, yolcu, birim gelir/maliyet); avoid word-for-word English calques. Established industry terms may stay as they are (ASK, RPK, doluluk oranı, yield, slot, codeshare, MRO, SAF, CASK, RASK).
 - Never include raw social prefixes (`RT @...`), RSS timestamps (`Published at 0530PCT...`), hashtags, emojis, or meta-filler phrases ("An article highlights...", "Recent data sheds light on...", "Separately,") in headline, lead, or bullets.
@@ -154,6 +156,9 @@ def build_request_items(stories, description_limit):
         }
         if len(corroborating) > 1:
             entry["corroborating_headlines"] = corroborating
+        if needs_language_rewrite(story):
+            wanted = LANGUAGE_NAMES[entry["target_language"]]
+            entry["language_correction"] = f"The previous version was not in {wanted}. Write every field in {wanted}, even though the source is in another language."
         items.append(entry)
     return items
 
@@ -325,9 +330,18 @@ def sanitize_headline_only(fields, source_text):
     return clean, removed
 
 
+def written_language(fields, target):
+    """The language a narrative is really in. The model sometimes answers a Turkish source in Turkish although English was asked for."""
+    body = " ".join([fields.get("lead") or "", *(fields.get("detailed_analysis") or []), fields.get("why_it_matters") or ""])
+    return "tr" if language.is_turkish_text(body) else target
+
+
 def needs_language_rewrite(story):
-    """A finished narrative whose language differs from the story's target language."""
-    return story.get("narrative_status") == NARRATIVE_DONE and (story.get("narrative_language") or "en") != language.story_language(story)
+    """A finished narrative that is labelled, or really written, in another language than the story's target language."""
+    if story.get("narrative_status") != NARRATIVE_DONE:
+        return False
+    target = language.story_language(story)
+    return (story.get("narrative_language") or "en") != target or written_language(story, target) != target
 
 
 def fill_pending(stories, api_key, description_limit, config=None, post=None, sleep=time.sleep, now=None):
@@ -352,8 +366,10 @@ def fill_pending(stories, api_key, description_limit, config=None, post=None, sl
         return report
 
     batch_size = config["max_stories_per_call"]
-    for start in range(0, min(len(pending), batch_size * config["max_calls_per_run"]), batch_size):
-        batch = pending[start:start + batch_size]
+    queue, corrected = pending, set()
+    while queue and report["calls"] < config["max_calls_per_run"]:
+        batch, queue = queue[:batch_size], queue[batch_size:]
+        corrected.update(story["story_id"] for story in batch if needs_language_rewrite(story))
         report["calls"] += 1
         try:
             response = call_with_backoff(lambda: post(build_request_items(batch, description_limit)), config["retry"], sleep)
@@ -389,15 +405,24 @@ def fill_pending(stories, api_key, description_limit, config=None, post=None, sl
                         fields["lead"] = fields["lead"] or title
                         if has_ungrounded_number(fields["headline"], source_nums):
                             fields["headline"] = title
+            was_rewrite = story.get("narrative_status") == NARRATIVE_DONE
+            target = language.story_language(story)
+            if fields and was_rewrite and written_language(fields, target) != target:
+                continue           # Still the wrong language: keep the stored text, the next run asks again.
             if fields:
-                was_rewrite = story.get("narrative_status") == NARRATIVE_DONE
                 story.update(fields)
                 story["narrative_status"] = NARRATIVE_DONE
                 story["narrative_generated_at"] = now_iso
-                story["narrative_language"] = language.story_language(story)
+                story["narrative_language"] = written_language(fields, target)
                 story["narrative_version"] = NARRATIVE_SCHEMA_VERSION
-                if story.get("basis") == BASIS_HEADLINE_ONLY:
-                    story["source_description"] = ""      # the publisher's summary is used once and not kept
                 report["rewritten" if was_rewrite else "narrated"] += 1
+        # Ask again at once, but only one time per story and run, so a stubborn answer cannot use up the quota.
+        queue = queue + [story for story in batch if needs_language_rewrite(story) and story["story_id"] not in corrected]
+    for story in stories:
+        if story.get("basis") == BASIS_HEADLINE_ONLY and story.get("narrative_status") == NARRATIVE_DONE:
+            story["source_description"] = ""      # the publisher's summary is used for this run's requests and not kept
+    wrong_language = sum(1 for s in stories if needs_language_rewrite(s))
+    if wrong_language:
+        report["wrong_language"] = wrong_language
     report["pending"] = sum(1 for s in stories if s.get("narrative_status") != NARRATIVE_DONE)
     return report

@@ -42,6 +42,19 @@ def detect_language(text, config=None):
     return config.get("detected_turkish_language", "tr") if is_turkish else config["default_language"]
 
 
+def is_turkish_text(text, config=None):
+    """For whole narratives. Unlike detect_language(), a few Turkish names do not make an English text Turkish."""
+    config = config or load_language_config()
+    text = str(text or "")
+    words = WORD_PATTERN.findall(text.lower())
+    if not words:
+        return False
+    check = config["narrative_check"]
+    letter_share = sum(text.count(letter) for letter in config["detection"]["turkish_only_letters"]) / len(text)
+    english_share = sum(word in check["english_words"] for word in words) / len(words)
+    return letter_share >= check["min_turkish_letter_share"] and english_share < check["max_english_word_share"]
+
+
 def article_language(source_name, text="", config=None, known=None):
     """The source's language from sources.csv; the text is inspected only when the source has none."""
     config = config or load_language_config()

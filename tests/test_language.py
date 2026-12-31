@@ -189,6 +189,76 @@ def test_a_failed_rewrite_keeps_the_old_narrative_and_the_quota_rules_still_appl
     assert len(llm.requests) <= narrative.load_narrative_config()["max_calls_per_run"]
 
 
+TURKISH_ANSWER = {
+    "headline": "ABD’li Havayolları Embraer Vergisine Karşı Çıkıyor",
+    "lead": "ABD’li havayolu şirketleri, Brezilya’dan ithal edilen uçaklara planlanan gümrük vergisine karşı ortak bir itiraz sundu.",
+    "detailed_analysis": ["Verginin bölgesel uçuş ağlarını zayıflatabileceği ve bilet fiyatlarını artırabileceği belirtildi."],
+    "why_it_matters": "Bu değişiklik bölgesel havacılığın sürdürülebilirliğini doğrudan etkiliyor.",
+}
+ENGLISH_ANSWER = {
+    "headline": "Cengiz Paşaoğlu Appointed as Director General",
+    "lead": "Cengiz Paşaoğlu takes over the Turkish Civil Aviation Authority, which oversees İGA İstanbul Airport and Türk Hava Yolları.",
+    "detailed_analysis": ["The appointment covers licensing, safety oversight and airport regulation across the country."],
+    "why_it_matters": "The authority sets the rules for one of the fastest growing markets in the region.",
+}
+
+
+class ScriptedLlm(Llm):
+    """Answers in Turkish the given number of times, whatever language was asked for."""
+    def __init__(self, turkish_answers):
+        super().__init__()
+        self.turkish_answers = turkish_answers
+
+    def post(self, items):
+        self.requests.append(items)
+        answer = TURKISH_ANSWER if len(self.requests) <= self.turkish_answers else ENGLISH_ANSWER
+        produced = [{"story_id": item["story_id"], **answer} for item in items]
+        return {"candidates": [{"content": {"parts": [{"text": json.dumps({"stories": produced})}]}}]}
+
+
+def test_turkish_text_is_told_apart_from_english_text_with_turkish_names():
+    assert language.is_turkish_text(TURKISH_ANSWER["lead"], CONFIG)
+    assert not language.is_turkish_text(ENGLISH_ANSWER["lead"], CONFIG)
+    assert not language.is_turkish_text("", CONFIG)
+
+
+def test_an_answer_in_turkish_is_asked_for_again_in_the_same_run():
+    pending = story([("HavaHaber", "x", "tr"), ("AirDataNews", "y", "en")], narrative_status="pending")
+    report, llm = run([pending], ScriptedLlm(turkish_answers=1))
+    assert pending["headline"] == ENGLISH_ANSWER["headline"] and pending["narrative_language"] == "en"
+    assert report["calls"] == 2 and "language_correction" not in llm.requests[0][0]
+    assert "English" in llm.requests[1][0]["language_correction"]
+
+
+def test_a_correction_still_sees_the_summary_of_a_headline_only_story():
+    pending = story([("HavaHaber", "x", "tr")], narrative_status="pending")
+    pending.update(basis="headline_only", source_description="Kısa özet")
+    _, llm = run([pending], ScriptedLlm(turkish_answers=1))
+    assert [request[0]["description"] for request in llm.requests] == ["Kısa özet", "Kısa özet"]
+    assert pending["narrative_language"] == "en" and pending["source_description"] == ""
+
+
+def test_a_stubborn_turkish_answer_is_labelled_honestly_and_tried_again_next_run():
+    pending = story([("HavaHaber", "x", "tr")], narrative_status="pending")
+    report, _ = run([pending], ScriptedLlm(turkish_answers=99))
+    assert report["calls"] == 2 and report["wrong_language"] == 1          # One correction per run, not the whole quota.
+    assert pending["narrative_status"] == "done" and pending["narrative_language"] == "tr"
+    before = dict(pending)
+    later = datetime(2026, 10, 16, 10, 0, tzinfo=timezone.utc)
+    narrative.fill_pending([pending], "key", 800, post=ScriptedLlm(turkish_answers=99).post, sleep=lambda s: None, now=later)
+    assert pending == before                                               # Another Turkish answer changes nothing in the archive.
+    run([pending], ScriptedLlm(turkish_answers=0))
+    assert pending["headline"] == ENGLISH_ANSWER["headline"] and pending["narrative_language"] == "en"
+
+
+def test_a_stored_turkish_narrative_labelled_english_is_found_by_its_text():
+    mislabelled = {**story([("HavaHaber", "x", "tr")], narrative_language="en"), **TURKISH_ANSWER}
+    english = {**story([("HavaHaber", "x", "tr")], narrative_language="en"), **ENGLISH_ANSWER, "story_id": "story-en"}
+    report, llm = run([mislabelled, english], ScriptedLlm(turkish_answers=0))
+    assert [item["story_id"] for item in llm.requests[0]] == ["story-test"] and report["rewritten"] == 1
+    assert mislabelled["headline"] == ENGLISH_ANSWER["headline"]
+
+
 def test_new_stories_are_narrated_before_language_rewrites():
     rewrite = story([("HavaHaber", "x", "tr")], narrative_status="done", narrative_language="tr")
     fresh = story([("Simple Flying", "x", "en")], narrative_status="pending")
