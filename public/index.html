@@ -694,6 +694,7 @@
         <button class="drawer-ws-btn" type="button" id="drawer-saved-btn"><span>Saved</span><strong id="drawer-saved-count">0</strong></button>
         <button class="drawer-ws-btn" type="button" id="drawer-account-btn" style="grid-column: 1 / -1"><span>Desk &amp; Pro Access</span><strong id="drawer-account-label">Global Desk</strong></button>
         <button class="drawer-ws-btn" type="button" id="drawer-theme-btn" style="grid-column: 1 / -1"><span>Display Theme</span><strong id="drawer-theme-label">☀ Light</strong></button>
+        <button class="drawer-ws-btn" type="button" id="drawer-measure-btn" style="grid-column: 1 / -1"><span>Count this device in audience totals</span><strong id="drawer-measure-label">On</strong></button>
       </div>
       <button type="button" id="drawer-share"><svg class="glyph" aria-hidden="true"><use href="#icon-share"/></svg><span>Share QR &amp; downloads</span></button>
       <div class="drawer-section-title" id="drawer-sec-title">Sections</div>
@@ -1223,9 +1224,10 @@
           const host = new URL(document.referrer).hostname;
           const groups = {linkedin:["linkedin.com","lnkd.in"], x_twitter:["x.com","t.co","twitter.com"],
             instagram:["instagram.com"], whatsapp:["whatsapp.com","wa.me"], telegram:["t.me","telegram.org"],
-            facebook:["facebook.com","fb.me"], google:["google.com","google.com.tr"], reddit:["reddit.com"],
+            facebook:["facebook.com","fb.me"], reddit:["reddit.com"],
             producthunt:["producthunt.com"]};
-          if (host !== location.hostname) tags.ref_source = Object.keys(groups).find(k =>
+          if (/(^|\.)google\.[a-z]{2,3}(\.[a-z]{2})?$/.test(host)) tags.ref_source = "google";
+          else if (host !== location.hostname) tags.ref_source = Object.keys(groups).find(k =>
             groups[k].some(domain => host === domain || host.endsWith("." + domain))) || "other";
         } catch {}
       }
@@ -1234,7 +1236,201 @@
     const landingTags = trafficTags();
     let viewLogged = false;
     let standaloneSessionLogged = false;
+    // Audience measurement. This device keeps the days of its first and last visit and the current session.
+    // The server receives counts and "days since the last visit", never an identifier.
+    const MEASURE_KEY = "aerobrief_measure_v1";
+    const EXCLUDE_KEY = "aerobrief_exclude_v1";       // "1" = never count this device
+    const AUTO_RELOAD_KEY = "aerobrief_auto_reload";
+    const SESSION_GAP_MS = 30 * 60 * 1000;
+    const IDLE_AFTER_MS = 5 * 60 * 1000;
+    const OUTBOX_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+    const OUTBOX_LIMIT = 30;
+    const ENGAGED_AFTER_SECONDS = 10;
+    const SESSION_SAVE_SECONDS = 15;
+    const READ_MIN_SECONDS = 10;
+    const READ_END_RATIO = 0.9;
+    const measure = (() => {
+      const canStore = (() => {
+        safeStorage.set("aerobrief_probe", "1");
+        const works = safeStorage.get("aerobrief_probe") === "1";
+        safeStorage.remove("aerobrief_probe");
+        return works;
+      })();
+      let memory = null;
+      const read = () => ({ outbox: [], ...(canStore ? readJson(MEASURE_KEY, {}) : memory) });
+      const save = m => { if (canStore) writeJson(MEASURE_KEY, m); else memory = m; };
+      const allowed = () => !navigator.webdriver && safeStorage.get(EXCLUDE_KEY) !== "1";
+      const isApp = () => window.navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches;
+      const isTouchMac = navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
+      const messageId = () => crypto.randomUUID ? crypto.randomUUID()
+        : Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, "0")).join("");
+      let isWatching = false, activeSeconds = 0, unsavedSeconds = 0, lastInput = Date.now(), lastTick = Date.now();
+      let dwellKey = null, dwellSeconds = 0;
+
+      // Two tabs opened together must not both report "first visit", so visits are delivered one at a time.
+      let queue = Promise.resolve();
+      const inTurn = job => navigator.locks ? navigator.locks.request(MEASURE_KEY, job) : (queue = queue.then(job, job));
+
+      async function deliver(message) {
+        const before = read();
+        const body = { ...message.body };
+        if (body.visit && canStore) {
+          if (before.last) Object.assign(body, { prev: before.last, first: before.first });
+          if (body.app && before.appLast) body.app_prev = before.appLast;
+        }
+        if (!canStore) body.no_storage = true;
+        let reply;
+        try {
+          const res = await fetch(resolveApiUrl(BRIEFING_URL), {
+            method: "POST", keepalive: true, body: JSON.stringify({ action: "measure", id: message.id, ...body }),
+            headers: { "Content-Type": "application/json", "Accept": "application/json" }
+          });
+          if (res.status !== 400 && !res.ok) return false;
+          reply = await res.json();
+        } catch { return false; }
+        if (reply.ok && !reply.stored && !reply.excluded) return false;
+        if (!allowed()) return true;
+        const after = read();
+        after.outbox = after.outbox.filter(m => m.id !== message.id);
+        if (body.visit && reply.counted) {
+          after.first = after.first || reply.day;
+          after.last = after.last > reply.day ? after.last : reply.day;
+          if (body.app) after.appLast = after.last;
+        }
+        save(after);
+        return true;
+      }
+      const flush = () => inTurn(async () => {
+        for (const message of read().outbox) {
+          if (Date.now() - message.at <= OUTBOX_MAX_AGE_MS && !await deliver(message)) return;
+        }
+        const m = read();
+        m.outbox = m.outbox.filter(message => Date.now() - message.at <= OUTBOX_MAX_AGE_MS);
+        if (allowed()) save(m);
+      }).catch(() => {});
+      function send(facts, isLeaving = false) {
+        const m = read();
+        const message = { id: messageId(), at: Date.now(), body: { ...facts, session_day: m.session.day, ...m.session.tags, ...(isTouchMac ? { mac_touch: true } : {}) } };
+        m.outbox = [...m.outbox, message].slice(-OUTBOX_LIMIT);
+        save(m);
+        // A closing page may be frozen before the queue gets its turn. The message ID makes a repeat harmless.
+        if (isLeaving) deliver(message); else flush();
+      }
+
+      function sendTime(isLeaving = false) {
+        const m = read();
+        const seconds = Math.floor(activeSeconds);
+        if (!m.session || !seconds) return;
+        activeSeconds -= seconds;
+        m.session.seconds += seconds;
+        const engaged = !m.session.engaged && m.session.seconds >= ENGAGED_AFTER_SECONDS;
+        if (engaged) m.session.engaged = true;
+        save(m);
+        send({ seconds, ...(engaged ? { engaged } : {}) }, isLeaving);
+      }
+      function continuesSession(tags = {}) {
+        const now = Date.now(), current = read().session;
+        const isCurrent = Boolean(current) && now - current.last <= SESSION_GAP_MS;
+        if (!isCurrent) sendTime();
+        const m = read();
+        if (!isCurrent) m.session = { day: new Date(now).toISOString().slice(0, 10), tags, stories: [], reads: [], engaged: false, seconds: 0 };
+        else if (Object.keys(tags).length) m.session.tags = tags;
+        m.session.last = now;
+        save(m);
+        return isCurrent;
+      }
+      const appFacts = isLaunch => isApp() ? { app: true, ...(isLaunch ? { launch: true } : {}) } : {};
+
+      function open() {
+        if (!allowed()) return;
+        const navigation = performance.getEntriesByType("navigation")[0];
+        const isReload = Boolean(navigation) && navigation.type === "reload";
+        const isNewSession = !continuesSession(isReload ? {} : landingTags);
+        watch();
+        if (wasAutoReload && !isNewSession) return;
+        send({ view: true, visit: true, ...(isNewSession ? { session: true } : {}), ...appFacts(isNewSession || !isReload) });
+      }
+      function resume() {
+        lastTick = lastInput = Date.now();
+        if (!isWatching || !allowed() || document.hidden || continuesSession()) return;
+        send({ view: true, visit: true, session: true, ...appFacts(true) });
+      }
+      function onceInSession(kind, key) {
+        if (!allowed() || !isWatching) return;
+        resume();
+        const m = read(), list = kind === "story" ? m.session.stories : m.session.reads;
+        const isRepeat = list.includes(key), isReadWithoutOpen = kind === "read" && !m.session.stories.includes(key);
+        if (isRepeat || isReadWithoutOpen) return;
+        list.push(key);
+        const engaged = !m.session.engaged;
+        m.session.engaged = true;
+        save(m);
+        send({ [kind]: key, ...(engaged ? { engaged } : {}) });
+      }
+      function advance(seconds) {
+        const isIdle = Date.now() - lastInput > IDLE_AFTER_MS;
+        if (!allowed() || document.hidden || isIdle) return;
+        activeSeconds += seconds;
+        unsavedSeconds += seconds;
+        if (unsavedSeconds >= SESSION_SAVE_SECONDS) { unsavedSeconds = 0; continuesSession(); }
+        if (state.articleId !== dwellKey) { dwellKey = state.articleId; dwellSeconds = 0; }
+        if (!dwellKey) return;
+        dwellSeconds += seconds;
+        const scroller = $("art-scroll");
+        const isAtEnd = scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight * READ_END_RATIO;
+        if (dwellSeconds >= READ_MIN_SECONDS && isAtEnd) onceInSession("read", dwellKey);
+      }
+      function watch() {
+        if (isWatching) return;
+        isWatching = true;
+        setInterval(() => {
+          const now = Date.now(), seconds = Math.min(2, (now - lastTick) / 1000);
+          lastTick = now;
+          advance(seconds);
+        }, 1000);
+        for (const type of ["pointerdown", "keydown", "wheel", "touchmove"]) {
+          window.addEventListener(type, () => {
+            if (Date.now() - lastInput > IDLE_AFTER_MS) resume();
+            lastInput = Date.now();
+          }, { passive: true, capture: true });
+        }
+        document.addEventListener("visibilitychange", () => { if (document.hidden) leave(); else resume(); });
+        window.addEventListener("pagehide", leave);
+        window.addEventListener("pageshow", e => { if (e.persisted) resume(); });
+        window.addEventListener("online", () => { if (allowed()) flush(); });
+      }
+      function leave() { if (allowed()) sendTime(true); }
+      function event(name) {
+        if (!allowed() || !isWatching) return;
+        resume();
+        send({ event: name });
+      }
+      function setExcluded(isExcluded) {
+        safeStorage.set(EXCLUDE_KEY, isExcluded ? "1" : "0");
+        if (isExcluded) { safeStorage.remove(MEASURE_KEY); memory = null; }
+        else open();
+      }
+      return { open, event, advance, allowed, setExcluded, story: key => onceInSession("story", key) };
+    })();
+    // The app reloads itself for a new version. That is not a visit.
+    const wasAutoReload = (() => {
+      try {
+        const flag = sessionStorage.getItem(AUTO_RELOAD_KEY) === "1";
+        sessionStorage.removeItem(AUTO_RELOAD_KEY);
+        return flag;
+      } catch { return false; }
+    })();
+    function markAutoReload() {
+      if (state.articleId) return;
+      try { sessionStorage.setItem(AUTO_RELOAD_KEY, "1"); } catch { /* ignored */ }
+    }
+    function syncMeasureLabel() {
+      const isOff = safeStorage.get(EXCLUDE_KEY) === "1";
+      $("drawer-measure-label").textContent = isOff ? "Off" : "On";
+      $("drawer-measure-btn").setAttribute("aria-pressed", String(!isOff));
+    }
     function trackTelemetry(eventName) {
+      if (!measure.allowed()) return;
       try {
         const postEndpoint = resolveApiUrl(BRIEFING_URL);
         fetch(postEndpoint, {
@@ -1245,7 +1441,7 @@
         }).catch(() => {});
       } catch { /* ignored */ }
     }
-    window.addEventListener("appinstalled", () => { trackTelemetry("pwa_install"); });
+    window.addEventListener("appinstalled", () => { trackTelemetry("pwa_install"); measure.event("pwa_install"); });
     let archiveRequestId = 0;
     state.archiveDate = "";
     state.archiveData = null;
@@ -1907,7 +2103,7 @@
       if (!keepsCurrent) $("stream").innerHTML = renderSkeletonBriefing();
       try {
         const homeParam = (state.profile && state.profile.homeCarrier) ? `&home_carrier=${encodeURIComponent(state.profile.homeCarrier)}` : "";
-        const countView = requestLatest && !viewLogged;
+        const countView = requestLatest && !viewLogged && !wasAutoReload && measure.allowed();
         if (countView) viewLogged = true;
         const cacheBuster = countView ? `?view=${Date.now()}${homeParam}&${new URLSearchParams(landingTags)}` : `?t=${Date.now()}${homeParam}`;
         const res = await fetch(`${BRIEFING_URL}${cacheBuster}`, {
@@ -3383,7 +3579,7 @@
       state.articleId = key;
       markStoryRead(key);
       renderArticle();
-      if (changed) trackTelemetry("story_open");
+      if (changed) { trackTelemetry("story_open"); measure.story(key); }
     }
     function openArticle(key, push = true) {
       if (!state.order.some(s => storyKey(s) === key)) {
@@ -3838,6 +4034,7 @@
       a.click();
       a.remove();
       trackTelemetry("offline_download");
+      measure.event("offline_download");
       setTimeout(() => URL.revokeObjectURL(a.href), 60000);
     }
 
@@ -3911,7 +4108,7 @@
       share.onclick = async () => {
         try {
           await navigator.share(qrFile ? {files:[qrFile]} : {title:"Aviation Briefing",url:APP_LINK});
-          if (qrFile) trackTelemetry("qr_share");
+          if (qrFile) { trackTelemetry("qr_share"); measure.event("qr_share"); }
         }
         catch (e) {
           if (e.name !== "AbortError") status.textContent = label("Save the QR or copy the link.", "QR kodu indir veya bağlantıyı kopyala.");
@@ -3942,6 +4139,7 @@
         const current = fingerprint(await res.text());
         if (pageFingerprint === null) { pageFingerprint = current; return; }
         // Never replace the page under a reader who has a story open; the next check applies it.
+        if (current !== pageFingerprint) markAutoReload();
         if (current !== pageFingerprint && !state.articleId) location.reload();
       } catch (err) {
         console.error("Version check failed:", err);
@@ -4159,7 +4357,8 @@
         READ_STORAGE_KEY,
         CACHED_BRIEFING_KEY,
         ONBOARD_DISMISSED_KEY,
-        WAITLIST_DISMISSED_KEY
+        WAITLIST_DISMISSED_KEY,
+        MEASURE_KEY
       ].forEach(k => safeStorage.remove(k));
       state.profile = loadProfile();
       state.watchlist = DEFAULT_WATCHLIST.slice();
@@ -4635,7 +4834,9 @@
       });
 
       updateStaticTranslations();
-
+      syncMeasureLabel();
+      $("drawer-measure-btn").addEventListener("click", () => { measure.setExcluded(measure.allowed()); syncMeasureLabel(); });
+      measure.open();
 
       if (validArchiveDate(initialArchiveDate)) {
         state.archiveDate = initialArchiveDate;
@@ -4646,7 +4847,7 @@
       if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
         navigator.serviceWorker.register("./sw.js").catch(() => {});
       }
-      if (!standaloneSessionLogged && (window.navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches)) {
+      if (!standaloneSessionLogged && !wasAutoReload && (window.navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches)) {
         standaloneSessionLogged = true;
         trackTelemetry("standalone_open");
       }

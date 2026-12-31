@@ -20,9 +20,10 @@ from pathlib import Path
 
 try:
     from . import _executive_intel
-    from . import _telemetry
+    from . import _audience, _telemetry
 except ImportError:
     import _executive_intel
+    import _audience
     import _telemetry
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -172,6 +173,9 @@ def handle_commercial_action(payload, headers=None):
         raise ValueError("Invalid JSON request body.")
     action = str(payload.get("action") or "").strip().lower()
     now_iso = datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+    if action == "measure":
+        return _audience.record(payload, headers=headers)
 
     if action == "track_event":
         return _telemetry.record_client_event(payload.get("event"), headers=headers, params=payload)

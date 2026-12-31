@@ -345,11 +345,22 @@
         : `<tr><td colspan="4" style="color:var(--muted)">No subscribers recorded yet.</td></tr>`;
     }
 
+    // "0" means the owner chose to count this device again.
+    const EXCLUDE_KEY = "aerobrief_exclude_v1", MEASURE_KEY = "aerobrief_measure_v1";
+    function excludeOwnerDevice() {
+      try {
+        if (localStorage.getItem(EXCLUDE_KEY) === "0") return;
+        localStorage.setItem(EXCLUDE_KEY, "1");
+        localStorage.removeItem(MEASURE_KEY);
+      } catch { /* storage blocked */ }
+    }
+
     async function loadStats(key) {
       $("auth-err").hidden = true;
       try {
         const data = await callAdmin("admin_stats", key);
         setSavedKey(key);
+        excludeOwnerDevice();
         renderDashboard(data);
       } catch (err) {
         setSavedKey("");

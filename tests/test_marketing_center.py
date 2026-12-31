@@ -6,6 +6,7 @@ from urllib.parse import urlsplit
 import pytest
 
 from api import _commercial as accounts, _telemetry as t
+from tests.conftest import LOOK_LIKE_A_PERSON
 from tests.test_commercial_gtm import _invoke_index_handler as invoke
 
 
@@ -110,6 +111,7 @@ def test_marketing_editor_and_actual_install_event(launch_chromium):
     with pw.sync_playwright() as driver:
         browser=launch_chromium(driver)
         page=browser.new_page(viewport={"width":390,"height":844},service_workers="block")
+        page.add_init_script(LOOK_LIKE_A_PERSON)
         page.set_default_timeout(18000)
         page.route("**/*",serve)
         page.goto("https://reader.test/admin#marketing")
@@ -123,6 +125,8 @@ def test_marketing_editor_and_actual_install_event(launch_chromium):
         pw.expect(page.locator("#mc-plans")).to_contain_text("Airport adds new routes")
         page.click('[data-tab="mail"]')
         assert "utm_medium=email" in page.locator("#mail-preview a").first.get_attribute("href")
+        assert page.evaluate("localStorage.getItem('aerobrief_exclude_v1')") == "1"  # The owner's device leaves the audience.
+        page.evaluate("localStorage.setItem('aerobrief_exclude_v1', '0')")
         page.goto("https://reader.test/",referer="https://www.linkedin.com/feed/")
         page.evaluate("""() => {const e=new Event('beforeinstallprompt',{cancelable:true});
             e.prompt=async()=>({outcome:"dismissed"});window.dispatchEvent(e)}""")

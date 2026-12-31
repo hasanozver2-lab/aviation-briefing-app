@@ -7,6 +7,7 @@ from urllib.parse import urlsplit
 import pytest
 
 from scripts import build_pages
+from tests.conftest import LOOK_LIKE_A_PERSON
 from tests.test_commercial_gtm import _invoke_index_handler
 from tests.test_pages_export import Snapshots
 from tests.test_ui_contract import contrast
@@ -40,7 +41,9 @@ def test_mobile_reader_actions(launch_chromium):
         path = urlsplit(route.request.url).path
         if path == "/api/briefing":
             if route.request.method == "POST":
-                events.append(route.request.post_data_json.get("event"))
+                body = route.request.post_data_json
+                if body["action"] == "track_event":
+                    events.append(body["event"])
                 return route.fulfill(json={"ok": True})
             route.fulfill(body=json.dumps(edition), content_type="application/json")
         elif path == "/":
@@ -54,6 +57,7 @@ def test_mobile_reader_actions(launch_chromium):
         browser = launch_chromium(driver)
         page = browser.new_page(is_mobile=True, has_touch=True, service_workers="block",
                                 viewport={"width": 390, "height": 844})
+        page.add_init_script(LOOK_LIKE_A_PERSON)
         errors = []
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.set_default_timeout(6000)

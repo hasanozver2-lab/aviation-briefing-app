@@ -33,6 +33,13 @@ CHANNELS = ("linkedin", "x_twitter", "instagram", "whatsapp", "telegram", "reddi
             "google", "newsletter", "producthunt", "university", "partner", "direct", "other")
 MEDIA = ("social", "qr", "email", "referral", "organic", "direct")
 CAMPAIGN_DAYS = 14
+# Whole domains only: "reddit.com" also contains the text "t.co".
+REFERRER_DOMAINS = {
+    "linkedin": ("linkedin.com", "lnkd.in"), "x_twitter": ("x.com", "t.co", "twitter.com"),
+    "whatsapp": ("whatsapp.com", "wa.me"),
+    "instagram": ("instagram.com",), "telegram": ("t.me", "telegram.org"),
+    "facebook": ("facebook.com", "fb.me"), "reddit": ("reddit.com",), "producthunt": ("producthunt.com",),
+}
 TELEGRAM_API_BASE = "https://api.telegram.org"
 
 
@@ -192,14 +199,11 @@ def _extract_referrer_host(referer):
         return "direct"
     if not host or "vercel.app" in host or host in {"localhost", "127.0.0.1"}:
         return "direct"
-    if "linkedin" in host or "lnkd.in" in host:
-        return "linkedin"
-    if "t.co" in host or "twitter" in host or "x.com" in host:
-        return "x_twitter"
-    if "google" in host:
+    if re.search(r"(^|\.)google\.[a-z]{2,3}(\.[a-z]{2})?$", host):
         return "google"
-    if "whatsapp" in host:
-        return "whatsapp"
+    for source, domains in REFERRER_DOMAINS.items():
+        if any(host == domain or host.endswith("." + domain) for domain in domains):
+            return source
     return host[:40]
 
 

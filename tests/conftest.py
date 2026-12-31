@@ -32,6 +32,10 @@ def no_live_benchmark_search(request, monkeypatch):
     monkeypatch.setattr(benchmark_search, "collect", lambda *args, **kwargs: ([], None))
 
 
+# The reader does not measure automated browsers. A test about measurement has to look like a person.
+LOOK_LIKE_A_PERSON = "Object.defineProperty(Navigator.prototype, 'webdriver', {get: () => false})"
+
+
 @pytest.fixture
 def launch_chromium():
     """Start the system Chromium or Chrome, otherwise the build that Playwright installs (Windows has neither name on PATH)."""
