@@ -6,6 +6,12 @@
     "turkish_only_language": "en",
     "otherwise": "en"
   },
+  "narrative_check": {
+    "_doc": "A written narrative is Turkish when Turkish-only letters reach the first share AND common English words stay under the second. Set from the 77 archived days up to 31 December 2026: Turkish narratives have at least 4 % such letters, English ones about 1 % even with Turkish names. The words protect short English texts full of Turkish names.",
+    "min_turkish_letter_share": 0.025,
+    "max_english_word_share": 0.06,
+    "english_words": ["the", "of", "and", "to", "in", "for", "with", "is", "by"]
+  },
   "detection": {
     "_doc": "Fallback for unknown sources. Turkish when the text has at least one Turkish-only letter AND one common Turkish word, or at least min_word_hits common Turkish words.",
     "turkish_only_letters": "ğşıİĞŞ",
