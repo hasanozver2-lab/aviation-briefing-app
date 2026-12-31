@@ -92,6 +92,7 @@ def test_retention_fields_mark_the_first_return_in_each_week():
     assert day_counts("2026-12-02")["ret|1|0"] == 1
     assert day_counts("2026-12-08")["ret|7|1"] == 1
     assert day_counts("2026-12-09")["ret|8|0"] == 1
+    assert [day_counts(f"2026-12-0{day}").get("back", 0) for day in (2, 8, 9)] == [1, 0, 0]  # One returning device.
 
 
 def test_a_repeated_message_is_stored_once_and_reports_its_original_day():

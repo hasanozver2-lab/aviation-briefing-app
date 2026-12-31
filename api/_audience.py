@@ -96,6 +96,8 @@ def _visit_fields(payload, today, dimensions):
     if gap is not None:
         fields += [f"u|{gap}", *(f"u|{dimension}|{gap}" for dimension in dimensions)]
     if gap not in (None, "new") and first and first <= previous:
+        if first == previous:
+            fields.append("back")     # Second visit day: happens once per device, so it counts returning devices.
         age, previous_age = (today - first).days, (previous - first).days
         if age <= MAX_RETENTION_AGE:
             fields.append(f"ret|{age}|{int(age // 7 > previous_age // 7)}")
