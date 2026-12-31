@@ -21,7 +21,7 @@
     .kicker { font: 700 11px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
     h1 { font-size: 24px; font-weight: 800; letter-spacing: -.02em; }
     .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .btn { min-height: 38px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--rule); background: var(--card-2); color: var(--ink); font: 600 13px/1 var(--sans); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+    .btn { min-height: 38px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--rule); background: var(--card-2); color: var(--ink); font: 600 13px/1 var(--sans); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
     .btn.primary { background: var(--accent); border-color: var(--accent); color: #0B0B0C; font-weight: 800; }
     .btn:hover { opacity: .92; }
 
@@ -131,10 +131,10 @@
         <button class="btn" id="mc-refresh">Bülteni yenile</button>
       </div>
       <nav class="mc-nav" aria-label="Pazarlama araçları">
-        <button data-tab="studio">İçerik stüdyosu</button>
+        <button data-tab="studio">Stüdyo</button>
         <button data-tab="calendar">Takvim</button>
         <button data-tab="insights">Performans</button>
-        <button data-tab="mail">E-posta bülteni</button>
+        <button data-tab="mail">E-posta</button>
       </nav>
       <small id="mc-ephemeral" hidden>Vercel’de kalıcı depolama doğrulanamadı. Sayaçlar ve aboneler sıfırlanabilir. Kalıcı kayıtlar için Upstash Redis bağlantısını kontrol et.</small>
       <div id="mc-status" role="status" hidden></div>
@@ -150,8 +150,8 @@
           <label>Görsel başlığı<textarea id="mc-title" rows="3" maxlength="180"></textarea></label>
           <div class="mc-between"><label for="mc-text">Paylaşım metni</label><button class="mc-link" id="mc-generate">Yeniden oluştur</button></div>
           <textarea id="mc-text" rows="7" maxlength="4000"></textarea>
-          <div class="mc-between"><small id="mc-count"></small><button class="btn" id="mc-copy">Metni ve linki kopyala</button></div>
-          <div class="mc-buttons"><button class="btn primary" id="mc-plan">Takvime ekle</button><button class="btn" id="mc-share">Paylaş…</button></div>
+          <small id="mc-count"></small>
+          <div class="mc-buttons"><button class="btn primary" id="mc-plan">Takvime ekle</button><button class="btn" id="mc-copy">Metni ve linki kopyala</button><button class="btn" id="mc-share">Paylaş…</button></div>
         </div>
         <div class="mc-stack">
           <div class="panel">
@@ -173,22 +173,32 @@
         </div>
       </div>
       <div id="mc-calendar" class="panel" hidden>
-        <div class="mc-between"><h3>İçerik takvimi</h3><button class="btn" id="mc-ics">Takvimi indir (.ics)</button></div>
-        <div class="mc-between"><p id="plan-storage"></p><button class="mc-link" id="plan-add">+ Yeni gönderi</button></div>
-        <div class="mc-between"><button class="btn" id="week-prev" aria-label="Önceki hafta">←</button><strong id="week-name"></strong><button class="btn" id="week-next" aria-label="Sonraki hafta">→</button></div>
+        <div class="mc-between"><div><h3>İçerik takvimi</h3><p id="plan-storage"></p></div><div class="mc-buttons"><button class="btn primary" id="plan-add">Yeni gönderi</button><button class="btn" id="mc-ics">Takvimi indir (.ics)</button></div></div>
+        <div class="mc-week-nav"><button class="btn" id="week-prev" aria-label="Önceki hafta">←</button><strong id="week-name"></strong><button class="btn" id="week-next" aria-label="Sonraki hafta">→</button></div>
         <div id="mc-week"></div>
         <div class="mc-between"><h3 id="plan-title">Tüm içerikler</h3><button class="mc-link" id="plan-all">Tümünü göster</button></div>
         <div id="mc-plans"></div>
       </div>
-      <div id="mc-insights" class="panel" hidden>
-        <div class="mc-between"><h3>Kampanya sonuçları</h3><select id="mc-period" aria-label="Rapor dönemi"><option value="14">Son 14 gün</option><option value="7">Son 7 gün</option><option value="1">Bugün</option></select></div>
+      <div id="mc-insights" class="mc-stack" hidden>
+        <div class="range-bar">
+          <div class="ranges" id="mc-period" role="group" aria-label="Rapor dönemi">
+            <button type="button" data-period="1">Bugün</button>
+            <button type="button" data-period="7">7 gün</button>
+            <button type="button" data-period="14">14 gün</button>
+          </div>
+          <span class="range-note">Günler UTC’ye göredir. Kampanya kayıtları 14 gün geriye gider.</span>
+        </div>
         <div id="mc-summary"></div>
-        <h3>Platforma göre tahmini tekil okuyucular</h3>
-        <p>Yeni ölçüm başladığından beri. Aynı okuyucu farklı platformlarda sayılabilir.</p>
-        <div id="mc-bars"></div>
-        <div class="mc-between"><h3>Kanal ve kampanya</h3><button class="btn" id="mc-report">CSV indir</button></div>
-        <div class="table-wrap" id="mc-table"></div>
-        <small>Günler UTC’ye göredir. QR sütunu, QR etiketli bağlantıyla açılan oturumları gösterir. Kurulumlar tarayıcı onayına bağlıdır. iPhone ana ekran açılışları ayrı sayılır.</small>
+        <div class="panel">
+          <div class="mc-between"><h3>Kampanyalar</h3><button class="btn" id="mc-report">CSV indir</button></div>
+          <div class="table-wrap" id="mc-table"></div>
+          <small>Hiç sonuç olmayan sütunlar gizlenir, CSV dosyasında hepsi bulunur. iPhone kurulumu bildirmediği için kurulum sayısı Android ve bilgisayarı kapsar.</small>
+        </div>
+        <div class="panel">
+          <h3>Okuyucular ilk nereden geldi?</h3>
+          <p>Ölçüm başladığından beri. Her cihaz, ilk ziyaretinde geldiği platformda bir kez sayılır.</p>
+          <div id="mc-bars"></div>
+        </div>
       </div>
       <div id="mc-mail" class="mc-grid" hidden>
         <div class="panel">
@@ -197,7 +207,7 @@
           <label>Kampanya<input id="mail-tag" maxlength="40"></label>
           <label>Konu<input id="mail-subject" maxlength="150"></label>
           <label>Giriş<textarea id="mail-intro" rows="4" maxlength="3000"></textarea></label>
-          <div class="mc-between"><h4>Haber ve rapor seç</h4><button id="mail-clear" class="mc-link">Seçimi temizle</button></div>
+          <div class="mc-between"><h4>Haber ve rapor seç <small id="mail-selected" role="status"></small></h4><button id="mail-clear" class="mc-link">Seçimi temizle</button></div>
           <div id="mail-options"></div>
           <button class="btn" id="mail-plan">Bülteni planla</button>
         </div>
