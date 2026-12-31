@@ -2634,7 +2634,7 @@
     function renderFleetWatch() {
       const fleet = state.data && state.data.fleet_watch ? state.data.fleet_watch : null;
       if (!fleet || !fleet.programs || !fleet.programs.length) {
-        $("stream").innerHTML = `<div class="state">Aktif filo ve motor takip kaydı bulunamadı.</div><div class="end">— Filo Radarı Sonu —</div>`;
+        $("stream").innerHTML = `<div class="state">${escapeHtml(t("fleet_empty"))}</div><div class="end">— ${escapeHtml(t("fleet_end"))} —</div>`;
         return;
       }
       const filter = state.fleetFilter || "All";
