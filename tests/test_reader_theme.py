@@ -170,3 +170,25 @@ def test_reader_palette_keeps_text_readable(selector):
     for text in ("ink", "body", "muted", "faint", "accent"):
         for surface in ("bg", "paper-2"):
             assert contrast(colours[text], colours[surface]) >= AA_BODY_TEXT, (text, surface)
+
+
+def test_routes_read_as_a_leg_and_badges_as_sentences(launch_chromium):
+    playwright = pytest.importorskip("playwright.sync_api")
+
+    def serve(route):
+        asset = PUBLIC / (urlsplit(route.request.url).path.lstrip("/") or "index.html")
+        route.fulfill(path=asset) if asset.is_file() else route.abort()
+
+    with playwright.sync_playwright() as driver:
+        page = launch_chromium(driver).new_page(service_workers="block")
+        page.route("**/*", serve)
+        page.goto("https://reader.test/")
+        badges = page.evaluate("""() => ["🔴 CRITICAL AOG", "NEW ROUTE", "NO FLY BELOW FL260", "This week (4d)", null].map(plainBadge)""")
+        assert badges == ["Critical AOG", "New route", "No fly below FL260", "This week (4d)", ""]
+        legs = page.evaluate("""() => ["Durban – Cape Town", "Seo De Urgel – Palma de Mallorca", "DAR – VKO – ZNZ", "<b>Hub</b> network"]
+            .map(pair => { const box = document.createElement("div"); box.innerHTML = routePairHtml(pair);
+                           return [box.textContent, box.firstChild.className, box.querySelectorAll("b").length]; })""")
+        assert legs == [["Durban – Cape Town", "route-pair-title is-leg", 0],
+                        ["Seo De Urgel – Palma de Mallorca", "route-pair-title is-leg is-long", 0],
+                        ["DAR – VKO – ZNZ", "route-pair-title", 0],
+                        ["<b>Hub</b> network", "route-pair-title", 0]]

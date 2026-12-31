@@ -2316,7 +2316,7 @@
             ${metrics.length ? `<span class="report-dps-bar">${metrics.map(m => `<span class="report-dp-chip">${escapeHtml(m)}</span>`).join("")}</span>` : ""}
           </button>
           <div class="release-links">
-            <button type="button" data-read-brief>Read brief →</button>
+            <button type="button" data-read-brief>Read brief</button>
             ${url ? `<a href="${url}" target="_blank" rel="noopener noreferrer">Publisher <svg class="glyph" aria-hidden="true" style="width:16px;height:16px"><path d="M5 19 19 5M6 5h13v13"/></svg></a>` : ""}
           </div></article>`;
       };
@@ -2471,7 +2471,7 @@
 
       const isTr = state.uiLang === "tr";
       let html = `<div class="airspace-intro" lang="${state.uiLang}">
-        <strong>${escapeHtml(t("airspace_intro_title"))}</strong> — ${escapeHtml(t("airspace_intro_desc"))}
+        <strong>${escapeHtml(t("airspace_intro_title"))}</strong> ${escapeHtml(t("airspace_intro_desc"))}
       </div>
       <div class="ops-disclaimer" role="note"><strong>Operational Dispatch Notice:</strong> Airspace classifications and FIR detour calculations are synthesized for executive situational awareness only — never use for flight planning, dispatch release, or navigation. Always consult official state AIPs and active NOTAMs.</div>`;
 
@@ -2615,13 +2615,13 @@
               <h3 class="airspace-card-title">${escapeHtml(zCountry)} <span style="font-weight:400;color:var(--muted)">— ${escapeHtml(z.fir)}</span></h3>
               <div class="airspace-card-fir">${escapeHtml(t("airspace_card_fir"))} <strong>${escapeHtml(z.fir)}</strong></div>
             </div>
-            <span class="airspace-pill ${pillClass}">${escapeHtml(zBadge)}</span>
+            <span class="airspace-pill ${pillClass}">${escapeHtml(plainBadge(zBadge))}</span>
           </div>
           <div class="airspace-restr"><strong>${escapeHtml(t("airspace_card_restr"))}</strong> ${escapeHtml(zRestr)}</div>
           <p class="airspace-desc">${escapeHtml(zSummary)}</p>
           ${liveSignalsHtml}
           <div class="airspace-card-footer">
-            <span>${escapeHtml(t("airspace_card_bulletin"))} <strong>${escapeHtml(z.bulletin_code || "EASA CZIB")}</strong> · ${escapeHtml(z.published_date || "")}</span>
+            <span>${escapeHtml(t("airspace_card_bulletin"))} <strong>${escapeHtml(z.bulletin_code || "EASA CZIB")}</strong> · ${escapeHtml(String(z.published_date || "").replace(/\s\d{2}:\d{2}.*$/, ""))}</span>
             <a class="airspace-link" href="${safeExternalUrl(z.link)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t("airspace_card_link"))}</a>
           </div>
         </div>`;
@@ -2643,9 +2643,9 @@
 
       const isTr = state.uiLang === "tr";
       let html = `<div class="fleet-intro" lang="${state.uiLang}">
-        <strong>${escapeHtml(t("fleet_intro_title"))}</strong> — ${escapeHtml(t("fleet_intro_desc"))}
+        <strong>${escapeHtml(t("fleet_intro_title"))}</strong> ${escapeHtml(t("fleet_intro_desc"))}
       </div>`;
-      const verifiedAt = fleet.last_verified_at || fleet.updated_at || "—";
+      const verifiedAt = String(fleet.last_verified_at || fleet.updated_at || "—").split("T")[0];
       html += `<div class="fleet-intro" role="note">${escapeHtml(isTr ? "Manuel referans verisi · Canlı filo takibi değildir. Son doğrulama: " : "Manual reference data · Not a live fleet feed. Last verified: ")}${escapeHtml(verifiedAt)}${fleet.is_stale ? escapeHtml(isTr ? " · Güncelliği yeniden doğrulanmalı." : " · Verification is overdue.") : ""}</div>`;
 
       html += `<div class="fleet-stats-grid">
@@ -2682,7 +2682,7 @@
         const pillBg = p.severity === "CRITICAL" ? "#DC2626" : (p.severity === "HIGH" ? "#EA580C" : "#16A34A");
 
         const carrierList = Array.isArray(p.affected_carriers_en) && p.affected_carriers_en.length ? p.affected_carriers_en : (p.affected_carriers || []);
-        const affectedBadges = carrierList.map(c => `<button type="button" class="fleet-tag" data-entity-dossier="${escapeHtml(c)}"><strong>🔎 ${escapeHtml(c)}</strong></button>`).join("");
+        const affectedBadges = carrierList.map(c => `<button type="button" class="fleet-tag" data-entity-dossier="${escapeHtml(c)}"><strong>${escapeHtml(c)}</strong></button>`).join("");
         const modelBadges = (p.aircraft_models || []).map(m => `<button type="button" class="fleet-tag" data-entity-dossier="${escapeHtml(m)}">${escapeHtml(m)}</button>`).join("");
 
         const pCategory = p.category_en || p.category_tr || "";
@@ -2699,7 +2699,7 @@
               <span class="eyebrow" style="color:var(--muted)">${escapeHtml(pCategory)}</span>
               <h3 class="fleet-card-title">${escapeHtml(pTitle)}</h3>
             </div>
-            <span class="fleet-pill" style="background:${pillBg}">${escapeHtml(pBadge)}</span>
+            <span class="fleet-pill" style="background:${pillBg}">${escapeHtml(plainBadge(pBadge))}</span>
           </div>
           <div class="fleet-tags">
             <span class="fleet-tag" style="background:var(--paper-2);font-weight:600">${escapeHtml(p.engine_model)}</span>
@@ -2793,7 +2793,7 @@
       const americasCount = allEvents.filter(e => eventRegionGroup(e) === "AMERICAS").length;
 
       let html = `<div class="calendar-intro" lang="en">
-        <strong>${escapeHtml(t("cal_title"))}</strong> — ${escapeHtml(t("cal_desc"))}
+        <strong>${escapeHtml(t("cal_title"))}</strong> ${escapeHtml(t("cal_desc"))}
       </div>`;
 
       html += `<div class="calendar-stats-grid">
@@ -2849,14 +2849,14 @@
               </div>
               <h3 class="calendar-card-title">${escapeHtml(eTitle)}</h3>
             </div>
-            <span class="calendar-badge ${badgeCls}">${escapeHtml(eBadge)}</span>
+            <span class="calendar-badge ${badgeCls}">${escapeHtml(plainBadge(eBadge))}</span>
           </div>
 
           <div class="calendar-meta-row">
-            <button type="button" class="calendar-pill-entity entity-inline-btn" data-entity-dossier="${escapeHtml(entityLabel)}">🔎 ${escapeHtml(entityLabel)}</button>
+            <button type="button" class="calendar-pill-entity entity-inline-btn" data-entity-dossier="${escapeHtml(entityLabel)}">${escapeHtml(entityLabel)}</button>
             <span class="calendar-pill-ticker">${escapeHtml(e.ticker)}</span>
             <span class="calendar-pill-period">${escapeHtml(ePeriod)}</span>
-            <span class="calendar-pill-date">📅 ${escapeHtml(e.date)}</span>
+            <span class="calendar-pill-date">${escapeHtml(e.date)}</span>
           </div>
 
           ${e.matched_headline ? `<div style="margin:6px 0;padding:6px 10px;background:rgba(22,163,74,0.08);border-left:3px solid #16A34A;font:400 12px/1.4 var(--sans)">
@@ -2870,7 +2870,7 @@
           <div class="calendar-card-footer">
             <span>${escapeHtml(t("cal_category_lbl"))} <strong>${escapeHtml(typeLabel)}</strong></span>
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-              <button type="button" class="ics-btn" data-cal-ics="${escapeHtml(e.id || '')}">📅 Add .ics</button>
+              <button type="button" class="ics-btn" data-cal-ics="${escapeHtml(e.id || '')}">Add to calendar</button>
               ${e.official_url ? `<a class="calendar-ir-btn" href="${safeExternalUrl(e.official_url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t("cal_ir_link"))}</a>` : ""}
             </div>
           </div>
@@ -2889,7 +2889,7 @@
       const cards = impacts.corridors.map(c => {
         const pillCls = c.severity === "CRITICAL" ? "pill-danger" : (c.severity === "HIGH" ? "pill-warning" : "pill-caution");
         const firTags = (c.active_firs || []).map(f => `<span class="detour-fir-tag">${escapeHtml(f)}</span>`).join("");
-        const exposedChips = (c.exposed_carriers || []).map(name => `<button type="button" class="entity-chip" data-entity-dossier="${escapeHtml(name)}">🔎 ${escapeHtml(name)}</button>`).join("");
+        const exposedChips = (c.exposed_carriers || []).map(name => `<button type="button" class="entity-chip" data-entity-dossier="${escapeHtml(name)}">${escapeHtml(name)}</button>`).join("");
         const advText = Array.isArray(c.advantaged_hubs) && c.advantaged_hubs.length
           ? `<div class="detour-text"><strong>Structural Schedule Advantage:</strong> ${escapeHtml(c.advantaged_hubs.join(" · "))}</div>`
           : "";
@@ -2899,7 +2899,7 @@
               <div class="detour-corridor-name">${escapeHtml(c.corridor)}</div>
               <div class="detour-firs">${firTags}<span style="font:600 10.5px/1.4 var(--mono);color:var(--muted)">· ${escapeHtml(c.aircraft_gauge || "")}</span></div>
             </div>
-            <span class="airspace-pill ${pillCls}">${escapeHtml(c.severity)}</span>
+            <span class="airspace-pill ${pillCls}">${escapeHtml(plainBadge(c.severity))}</span>
           </div>
           <div class="detour-metrics">
             <div class="detour-mbox"><span class="detour-mval">${escapeHtml(c.detour_nm_range)}</span><span class="detour-mlbl">Route Detour</span></div>
@@ -2915,12 +2915,34 @@
       }).join("");
       return `<section class="detour-panel" aria-label="FIR Detour and Fuel Burn Impact Matrix">
         <div class="detour-head">
-          <span class="detour-title">⛽ FIR Detour, Block-Time &amp; Fuel Burn Impact Matrix</span>
+          <span class="detour-title">FIR Detour, Block-Time &amp; Fuel Burn Impact Matrix</span>
           <span class="detour-bench">Jet A-1 Anchor: ${escapeHtml(jetMt + jetBbl)}</span>
         </div>
         <div class="detour-list">${cards}</div>
         <div class="detour-foot-note">${escapeHtml(impacts.methodology_note || "")}</div>
       </section>`;
+    }
+
+    const BADGE_ACRONYMS = new Set(["AOG", "GPS", "GNSS", "MRO", "FIR", "EASA", "FAA", "OEM", "UAE", "USA", "US", "UK", "EU"]);
+    // Badge texts arrive as "🔴 CRITICAL AOG"; the design shows them as "Critical AOG".
+    function plainBadge(badge) {
+      const text = String(badge || "").replace(/[\p{Extended_Pictographic}\uFE0F]/gu, "").trim();
+      const isShouted = text === text.toUpperCase();
+      if (!isShouted) return text;
+      const sentence = text.replace(/\p{L}+/gu, (word, at, whole) => {
+        const isCode = BADGE_ACRONYMS.has(word) || /\d/.test(whole[at - 1] || "") || /\d/.test(whole[at + word.length] || "");
+        return isCode ? word : word.toLowerCase();
+      });
+      return sentence.charAt(0).toUpperCase() + sentence.slice(1);
+    }
+
+    // Stack the two ends when they would not fit on one phone line.
+    const LEG_INLINE_CHARS = 22;
+    function routePairHtml(routePair) {
+      const ends = String(routePair || "").split(/\s+[–—]\s+/);
+      if (ends.length !== 2) return `<div class="route-pair-title">${escapeHtml(routePair)}</div>`;
+      const isLong = ends.join("").length > LEG_INLINE_CHARS;
+      return `<div class="route-pair-title is-leg${isLong ? " is-long" : ""}"><span>${escapeHtml(ends[0])}</span><span class="sr-only"> – </span><span class="leg-line" aria-hidden="true"></span><span>${escapeHtml(ends[1])}</span></div>`;
     }
 
     function renderRoutesPage() {
@@ -2944,7 +2966,7 @@
       state.order = visible.map(m => m.story_card).filter(Boolean);
 
       let html = `<div class="routes-intro" lang="en">
-        <strong>Route &amp; Capacity Changes Matrix</strong> — Structured commercial network filings, new city pairs, frequency boosts, widebody/A321XLR equipment deployments, and route suspensions extracted from verified carrier releases and AeroRoutes.
+        <strong>Route &amp; Capacity Changes Matrix</strong> Structured commercial network filings, new city pairs, frequency boosts, widebody/A321XLR equipment deployments, and route suspensions extracted from verified carrier releases and AeroRoutes.
       </div>`;
 
       html += `<div class="routes-stats-grid">
@@ -2983,23 +3005,23 @@
         const sKey = sCard ? storyKey(sCard) : String(m.story_id || "").toLowerCase();
         const carrierLbl = m.carrier_iata ? `${m.carrier} (${m.carrier_iata})` : m.carrier;
         const specs = [];
-        if (m.frequency) specs.push(`<span class="route-spec">⏱ ${escapeHtml(m.frequency)}</span>`);
-        if (m.aircraft) specs.push(`<button type="button" class="route-spec entity-inline-btn" data-entity-dossier="${escapeHtml(m.aircraft.split("/")[0].trim())}">✈️ ${escapeHtml(m.aircraft)}</button>`);
-        if (m.region) specs.push(`<span class="route-spec">🌍 ${escapeHtml(m.region)}</span>`);
+        if (m.frequency) specs.push(`<span class="route-spec">${escapeHtml(m.frequency)}</span>`);
+        if (m.aircraft) specs.push(`<button type="button" class="route-spec entity-inline-btn" data-entity-dossier="${escapeHtml(m.aircraft.split("/")[0].trim())}">${escapeHtml(m.aircraft)}</button>`);
+        if (m.region) specs.push(`<span class="route-spec">${escapeHtml(m.region)}</span>`);
         html += `<div class="route-card tone-${escapeHtml(m.tone || 'neutral')}">
           <div class="route-top">
-            <span class="route-act-pill">${escapeHtml(m.action_badge || m.action)}</span>
-            <button type="button" class="entity-chip" data-entity-dossier="${escapeHtml(m.carrier)}">🔎 ${escapeHtml(carrierLbl)}</button>
-            ${m.is_hub_rival ? `<span class="kicker"><span class="rival-badge">RIVAL HUB</span></span>` : ""}
+            <span class="route-act-pill">${escapeHtml(plainBadge(m.action_badge || m.action))}</span>
+            <button type="button" class="entity-chip" data-entity-dossier="${escapeHtml(m.carrier)}">${escapeHtml(carrierLbl)}</button>
+            ${m.is_hub_rival ? `<span class="kicker"><span class="rival-badge">Rival hub</span></span>` : ""}
             ${m.is_xlr ? `<span class="kicker"><span class="watchlist-badge">A321XLR</span></span>` : ""}
-            ${m.season ? `<span class="route-season-pill">📅 ${escapeHtml(m.season)}</span>` : ""}
+            ${m.season ? `<span class="route-season-pill">${escapeHtml(m.season)}</span>` : ""}
           </div>
-          <div class="route-pair-title">${escapeHtml(m.route_pair)}</div>
+          ${routePairHtml(m.route_pair)}
           ${specs.length ? `<div class="route-specs">${specs.join("")}</div>` : ""}
           <p class="route-summary">${escapeHtml(m.summary || m.headline)}</p>
           <div class="route-foot">
             <span>${escapeHtml([m.source, m.published_at].filter(Boolean).join(" · "))}</span>
-            ${sKey ? `<button type="button" class="route-open-btn" data-open-route="${escapeHtml(sKey)}">Executive Brief →</button>` : ""}
+            ${sKey ? `<button type="button" class="route-open-btn" data-open-route="${escapeHtml(sKey)}">Executive brief</button>` : ""}
           </div>
         </div>`;
       });
