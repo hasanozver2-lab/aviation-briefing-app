@@ -1,6 +1,10 @@
 """Tests for Fleet, Delivery & Engine Delays Watch (Filo & Motor Radarı)."""
 
 from pathlib import Path
+from urllib.parse import urlsplit
+
+import pytest
+
 from api import fleet_watch
 from api import _engine
 
@@ -53,3 +57,26 @@ def test_ui_contract_fleet_watch():
     assert 'renderFleetWatch' in html
     assert 'data-fleet-filter' in html
     assert 'Fleet, Engine & OEM Delivery Radar' in html
+
+
+def test_empty_fleet_screen_is_in_english(launch_chromium):
+    playwright = pytest.importorskip("playwright.sync_api")
+    public = Path(__file__).resolve().parents[1] / "public"
+
+    def serve(route):
+        path = urlsplit(route.request.url).path
+        if path == "/api/briefing":
+            return route.fulfill(json={"date": "2026-10-21", "stories": [], "status": "ok", "market": {}})
+        asset = public / (path.lstrip("/") or "index.html")
+        return route.fulfill(path=asset) if asset.is_file() else route.abort()
+
+    with playwright.sync_playwright() as driver:
+        browser = launch_chromium(driver)
+        page = browser.new_page(service_workers="block")
+        page.route("**/*", serve)
+        page.goto("https://fleet.test/", wait_until="networkidle")
+        page.click("#menu-btn")
+        page.click('.drawer-item[data-drawer-page="fleet"]')
+        playwright.expect(page.locator("#stream .state")).to_have_text("No fleet watchpoints recorded yet.")
+        playwright.expect(page.locator("#stream .end")).to_have_text("— End of Fleet Radar —")
+        browser.close()
