@@ -1,5 +1,6 @@
 """Regression checks for the offline reader, Pages mirror and unified app endpoint."""
 import json
+import re
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -8,6 +9,7 @@ import pytest
 from scripts import build_pages
 from tests.test_commercial_gtm import _invoke_index_handler
 from tests.test_pages_export import Snapshots
+from tests.test_ui_contract import contrast
 
 PUBLIC = Path(__file__).resolve().parents[1] / "public"
 
@@ -147,3 +149,22 @@ def test_share_install_offline_and_latest_publications(launch_chromium):
         assert "Date not confirmed" in page.locator(".release-info").last.inner_text()
         assert page.locator(".release-links a").first.get_attribute("href") == "https://example.org/report"
         browser.close()
+
+
+AA_BODY_TEXT = 4.5
+
+
+def _palette(selector):
+    """Colour tokens declared by the first block for this selector in the reader stylesheet."""
+    css = (PUBLIC / "aviation" / "reader.css").read_text(encoding="utf-8")
+    block = css.split(selector + " {", 1)[1].split("}", 1)[0]
+    colours = dict(re.findall(r"--([\w-]+):(#[0-9a-fA-F]{3,6});", block))
+    return {name: value if len(value) == 7 else "#" + "".join(c * 2 for c in value[1:]) for name, value in colours.items()}
+
+
+@pytest.mark.parametrize("selector", [":root", 'html[data-theme="dark"]'])
+def test_reader_palette_keeps_text_readable(selector):
+    colours = _palette(selector)
+    for text in ("ink", "body", "muted", "faint", "accent"):
+        for surface in ("bg", "paper-2"):
+            assert contrast(colours[text], colours[surface]) >= AA_BODY_TEXT, (text, surface)

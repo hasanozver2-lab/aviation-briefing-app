@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <title>The Aviation Briefing</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#F5F6FA">
+  <meta name="theme-color" content="#FFFFFF">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Aviation Briefing">
@@ -900,7 +900,7 @@
         <button class="exec-modal-close" type="button" id="watchlist-close" aria-label="Close watchlist">✕</button>
       </div>
       <div class="exec-modal-body">
-        <p class="exec-modal-note">Stories mentioning your tracked airlines, OEMs, aircraft, or engines are badged with <strong>★ WATCHLIST</strong> and surfaced under your 1-tap Watchlist filter.</p>
+        <p class="exec-modal-note">Stories mentioning your tracked airlines, OEMs, aircraft, or engines are badged with <strong>★ Watchlist</strong> and surfaced under your 1-tap Watchlist filter.</p>
         <form id="watchlist-form" class="wl-form">
           <input id="watchlist-input" type="text" maxlength="60" placeholder="Add airline, aircraft, engine, or airport (e.g. GE9X, ITA)…">
           <button type="submit">+ Add</button>
@@ -1178,7 +1178,7 @@
       const effective = resolveEffectiveTheme(cleanMode);
       document.documentElement.dataset.theme = effective;
       const metaTheme = document.querySelector('meta[name="theme-color"]');
-      if (metaTheme) metaTheme.setAttribute("content", effective === "dark" ? "#0D0E12" : "#F5F6FA");
+      if (metaTheme) metaTheme.setAttribute("content", effective === "dark" ? "#000000" : "#FFFFFF");
       const label = THEME_LABELS[cleanMode] || THEME_LABELS.light;
 
       if ($("drawer-theme-label")) $("drawer-theme-label").textContent = label;
@@ -1870,12 +1870,12 @@
         rivalBadge = `<span class="home-badge" lang="en">★ HOME CARRIER · ${escapeHtml(state.profile.homeCarrier)}</span>`;
       } else if (rm && rm.carrier) {
         rivalBadge = isNeutralDesk
-          ? `<span class="hub-badge" lang="en">HUB MOVE · ${escapeHtml(rm.carrier)}</span>`
+          ? `<span class="hub-badge" lang="en">Hub move · ${escapeHtml(rm.carrier)}</span>`
           : `<span class="rival-badge" lang="en">RIVAL MOVE · ${escapeHtml(rm.carrier)}</span>`;
       }
       const archDate = (state.page === "archive" && story && story.archive_date) ? `<span class="archive-date-badge" lang="en">${escapeHtml(story.archive_date)}</span>` : "";
       const wlMatches = storyMatchesWatchlist(story);
-      const wlBadge = wlMatches.length ? `<span lang="en" class="watchlist-badge">★ WATCHLIST · ${escapeHtml(wlMatches[0])}</span>` : "";
+      const wlBadge = wlMatches.length ? `<span lang="en" class="watchlist-badge">★ Watchlist · ${escapeHtml(wlMatches[0])}</span>` : "";
       return [
         archDate,
         wlBadge,
@@ -3411,7 +3411,7 @@
         const artImg = s.image_url ? `<div class="art-media"><img src="${escapeHtml(s.image_url)}" alt="" loading="lazy" onerror="this.closest('.art-media').style.display='none'"><span class="art-media-caption">${escapeHtml(sourceName(s))}</span></div>` : "";
         $("art-body").innerHTML = `
           <div class="art-print-head"><span>The Aviation Briefing · Strategic Report Tear-Sheet</span><span>${escapeHtml((state.data && state.data.date_str) || "")}</span></div>
-          <div class="kicker"><span class="report-badge-pill">STRATEGIC REPORT</span> · <strong>${escapeHtml(sourceName(s))}</strong> · ${publicationLabel(s)}</div>
+          <div class="kicker"><span class="report-badge-pill">Strategic report</span> · <strong>${escapeHtml(sourceName(s))}</strong> · ${publicationLabel(s)}</div>
           <h1 tabindex="-1" lang="${lang}">${escapeHtml(s.headline)}</h1>
           <div class="art-src" lang="en">Flagship Outlook &amp; Benchmark Publication · ${escapeHtml(sourceName(s))}${src.official ? " · Official Report" : ""}${count > 1 ? ` · ${count} sources` : ""}</div>
           ${renderEntityTagsBar(s)}
@@ -3520,9 +3520,9 @@
       return `<div class="art-share-bar" lang="${state.uiLang}">
         <span class="art-share-lbl">${escapeHtml(isTr ? "Yönetici Özeti Paylaş:" : "Executive Actions:")}</span>
         <button type="button" class="art-share-btn secondary${saved ? ' is-saved' : ''}" data-story-save="1">${saved ? "★ Saved Brief" : "☆ Save Brief"}</button>
-        ${canSpeak() ? `<button type="button" class="art-share-btn secondary" data-story-listen="1">🎧 Listen</button>` : ""}
+        ${canSpeak() ? `<button type="button" class="art-share-btn secondary" data-story-listen="1">Listen</button>` : ""}
         <button type="button" class="art-share-btn secondary" data-story-print="1">Print / PDF</button>
-        <button type="button" class="art-share-btn" data-story-share="native">📤 ${escapeHtml(isTr ? "Paylaş" : "Share")}</button>
+        <button type="button" class="art-share-btn" data-story-share="native">${escapeHtml(isTr ? "Paylaş" : "Share")}</button>
         <button type="button" class="art-share-btn secondary" data-story-share="whatsapp">WhatsApp</button>
         <button type="button" class="art-share-btn secondary" data-story-share="email">${escapeHtml(isTr ? "E-posta" : "Email")}</button>
         <button type="button" class="art-share-btn secondary" data-story-share="copy">${escapeHtml(isTr ? "Kopyala" : "Copy")}</button>
