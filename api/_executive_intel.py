@@ -290,6 +290,24 @@ def _story_item(pillar_key, label_tr, label_en, story, extra_badge_tr="", extra_
     }
 
 
+# Regulators, manufacturers and airlines are the news when they name themselves; a news outlet is advertising.
+MEDIA_SOURCE_TYPES = {"trade", "trade_media", "mainstream", "wire_headline"}
+
+
+def _name_words(text):
+    words = re.findall(r"\w+", str(text or "").casefold())
+    return words[1:] if words[:1] == ["the"] else words
+
+
+def _is_publisher_promo(story):
+    """Whether a news outlet reports on its own product: its name opens the headline."""
+    source = story.get("original_source") or {}
+    if source.get("source_type") not in MEDIA_SOURCE_TYPES:
+        return False
+    publisher = _name_words(source.get("source_name"))
+    return bool(publisher) and _name_words(story.get("headline"))[:len(publisher)] == publisher
+
+
 def build_executive_digest(stories, market=None, radar=None, calendar=None):
     """Build a 3-bullet 'Today in 30 Seconds' executive digest grounded strictly in verified stories and panels."""
     eligible = [
@@ -299,14 +317,15 @@ def build_executive_digest(stories, market=None, radar=None, calendar=None):
         and s.get("source_verification_status") != "unverified"
         and s.get("headline")
     ]
-    if not eligible:
+    candidates = [s for s in eligible if not _is_publisher_promo(s)]
+    if not candidates:
         return {"status": "empty", "items": [], "pulse_tr": "", "pulse_en": ""}
 
     picked_ids = set()
     items = []
 
     def pick_first(predicate):
-        for candidate in eligible:
+        for candidate in candidates:
             cid = candidate.get("story_id") or candidate.get("id") or candidate.get("headline")
             if cid not in picked_ids and predicate(candidate):
                 picked_ids.add(cid)
