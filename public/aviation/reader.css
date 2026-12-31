@@ -3,7 +3,7 @@
   :root {
     --bg:#fff; --paper-2:#f2f2f4; --ink:#000; --ink-2:#1c1c1e; --body:#3a3a3c;
     --muted:#636366; --faint:#6c6c70; --rule:#e4e4e7; --rule-2:#d1d1d6;
-    --red:#c70a0c; --accent:#c70a0c; --tint:#f2f2f4; --glass:rgba(255,255,255,.95);
+    --red:#c70a0c; --accent:#c70a0c; --yellow:#fff; --tint:#f2f2f4; --glass:rgba(255,255,255,.95);
     --shadow:none;
     --sans:-apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
     --mono:var(--sans);
@@ -188,7 +188,7 @@
   .drawer .drawer-cnt { color:var(--muted); padding:0; font:500 15px var(--sans); }
   .drawer :is(.drawer-footer-title,.drawer-section-title,.drawer-legal a) { color:var(--muted); }
   .drawer .drawer-item:is(:hover,[aria-pressed=true]),.drawer .drawer-item[aria-pressed=true] .drawer-cnt { background:none; color:var(--accent); }
-  dialog.exec-modal,.airspace-map-card,.airspace-card,.fleet-card,.route-card,.cal-card,.archive-controls,.fleet-intro,.report-intro,.airspace-intro,.route-intro,.airspace-stat-card,.fleet-stat-card,.cal-stat-card,.route-stat-card,.state,.skel-card { border-radius:17px; border-color:var(--rule); }
+  dialog.exec-modal,.state,.skel-card { border-radius:17px; border-color:var(--rule); }
   #toast,#new-pill { border-radius:30px; }
   .onboard-card,.waitlist-card { margin-inline:var(--pad); }
   .onboard-card { border-left-color:var(--accent); }
@@ -232,6 +232,7 @@
     .news-row { gap:18px; }
     .news-tag,.byline { font-size:13px; }
     #content:not(.front),#section-meta,#archive-controls { max-width:780px; margin-inline:auto; }
+    #section-meta,#archive-controls { padding-inline:var(--pad); }
     body.article-open .mast .page-nav { right:46vw; }
     body:not(.article-open) .front :is(.reader-actions,#insights details,#indicators) { margin-inline:0; }
   }
@@ -299,13 +300,6 @@
   .exec-modal-title { color:var(--ink); font-size:17px; text-transform:none; letter-spacing:-.02em; }
   .wl-form input,.exec-modal :is(input,select),.archive-controls input,.archive-search-row input[type="search"] { font-size:16px; border-radius:10px; border-color:var(--rule-2); }
   .exec-modal .wl-chip.active { background:var(--tint); color:var(--accent); border-color:var(--accent); }
-  .airspace-map-card,.routes-stats-grid,.airspace-stats-grid,.fleet-stats-grid,.calendar-stats-grid,.calendar-intro,.routes-intro,.calendar-card,.onboard-card,.waitlist-card { border-radius:17px; overflow:hidden; }
-  .routes-stats-grid,.airspace-stats-grid,.fleet-stats-grid,.calendar-stats-grid { background:#172235; }
-  .airspace-stats-grid>div,.routes-stats-grid>div,.fleet-stats-grid>div,.calendar-stats-grid>div { border-radius:0; border-color:#374157; }
-  .fleet-stat-label,.airspace-stat-label,.calendar-stat-label { color:#cfd9ec; }
-  .airspace-map-header { background:#172235; }
-  .ops-disclaimer { margin-inline:var(--pad); border-radius:12px; }
-  .calendar-card.card-this-week { border-color:var(--rule); border-top:3px solid var(--accent); }
   .legal-footer { padding-inline:var(--pad); }
   .group .row,.group .row.has-thumb { grid-template-columns:minmax(0,1fr); }
   .group .row-thumb { width:100%; height:160px; order:-1; border:0; }
@@ -327,6 +321,89 @@
     #stream { scroll-margin-top:120px; }
     html { scroll-padding-top:112px; }
   }
+}
+/* Detail screens: routes, calendar, reports, archive, fleet and airspace share one flat layout. */
+@media screen {
+  #stream :is(.routes-intro,.calendar-intro,.fleet-intro,.report-intro,.airspace-intro),.ops-disclaimer {
+    margin:0 var(--pad) 14px; padding:0; background:none; border:0; border-radius:0; font:400 15px/1.5 var(--sans); color:var(--muted);
+  }
+  #stream .ops-disclaimer { font-size:13px; }
+  .ops-disclaimer strong { font-weight:600; color:var(--ink); }
+  /* The page title already names the screen; its long form stays available to screen readers. */
+  :is(.routes-intro,.calendar-intro,.fleet-intro,.report-intro,.airspace-intro)>strong { position:absolute; width:1px; height:1px; margin:0; overflow:hidden; clip-path:inset(50%); }
+  .routes-stats-grid,.airspace-stats-grid,.fleet-stats-grid,.calendar-stats-grid { margin:18px var(--pad) 8px; background:none; border-block:1px solid var(--rule); gap:12px; }
+  .airspace-stat-card,.fleet-stat-card,.calendar-stat-card { border:0; padding:16px 0; }
+  .airspace-stat-val,.fleet-stat-val,.calendar-stat-val { color:var(--ink) !important; filter:none !important; font:600 32px/1 var(--sans); }
+  .airspace-stat-card.stat-danger .airspace-stat-val { color:var(--accent) !important; }
+  .airspace-stat-label,.fleet-stat-label,.calendar-stat-label { color:var(--muted); font:400 13px/1.3 var(--sans); }
+  .routes-list,.calendar-list,.airspace-list,.fleet-list { padding-top:0; gap:0; }
+  #stream :is(.route-card,.calendar-card,.airspace-card,.fleet-card) { border:0; border-bottom:1px solid var(--rule); border-radius:0; background:none; padding:24px 0; gap:12px; }
+  .route-pair-title,.calendar-card-title,.airspace-card-title,.fleet-card-title { font:700 21px/1.16 var(--sans); letter-spacing:-.028em; }
+  .route-summary,.airspace-desc,.fleet-desc,.calendar-watch-box,.airspace-restr,.fleet-thy-box { padding:0; background:none; border:0; font:400 16px/1.5 var(--sans); color:var(--body); }
+  #stream :is(.calendar-watch-box,.airspace-restr,.fleet-thy-box) strong { font-weight:600; color:var(--ink); }
+  #stream .eyebrow { font:500 13px/1.3 var(--sans); letter-spacing:0; text-transform:none; }
+  #stream :is(.route-act-pill,.calendar-badge,.airspace-pill,.fleet-pill) { background:none !important; border:0; padding:0; color:var(--ink); font:600 13px/1.3 var(--sans); letter-spacing:0; text-transform:none; }
+  #stream :is(.route-card.tone-neg .route-act-pill,.pill-danger,.sev-critical .fleet-pill,.cal-badge-today,.cal-badge-urgent) { color:var(--accent); }
+  #stream :is(.route-foot,.calendar-card-footer,.airspace-card-footer,.fleet-footer) { border:0; padding:0; font:400 13px/1.45 var(--sans); color:var(--muted); text-transform:none; letter-spacing:0; }
+  #stream :is(.calendar-card-footer,.airspace-card-footer,.fleet-footer) strong { font-weight:500; }
+  #stream :is(.route-open-btn,.calendar-ir-btn,.airspace-link) { min-height:44px; padding:0; background:none; color:var(--accent); font:600 15px/1.2 var(--sans); }
+  .ics-btn { min-height:40px; padding:0 13px; background:var(--paper-2); color:var(--ink); border:0; border-radius:9px; font:600 14px var(--sans); }
+  /* A route reads as a flight: origin, line, destination. */
+  .route-pair-title.is-leg { position:relative; display:grid; grid-template-columns:auto minmax(28px,1fr) auto; align-items:center; gap:12px; font-size:23px; }
+  .leg-line { position:relative; height:1.5px; background:var(--ink); }
+  .leg-line::before,.leg-line::after { content:""; position:absolute; top:-3px; left:0; width:7.5px; height:7.5px; border-radius:50%; background:#c70a0c; }
+  .leg-line::after { left:auto; right:0; }
+  .route-pair-title.is-long { grid-template-columns:1fr; gap:14px; padding-left:22px; }
+  .is-long .leg-line { position:absolute; left:3px; top:.5em; bottom:.5em; width:1.5px; height:auto; }
+  .is-long .leg-line::before,.is-long .leg-line::after { left:-3px; right:auto; top:0; }
+  .is-long .leg-line::after { top:auto; bottom:0; }
+  .route-top { gap:10px; font:500 13px/1.3 var(--sans); color:var(--muted); }
+  .route-top :is(.entity-chip,.route-season-pill) { min-height:0; padding:0; background:none; border:0; color:var(--muted); font:500 13px/1.3 var(--sans); }
+  .route-top .kicker :is(.rival-badge,.watchlist-badge) { background:none; border:0; padding:0; color:var(--accent); font:600 13px/1.3 var(--sans); letter-spacing:0; text-transform:none; }
+  .route-specs { gap:18px; }
+  #stream .route-spec { padding:0; background:none; border:0; color:var(--ink); font:600 14px/1.3 var(--sans); }
+  .calendar-meta-row { gap:4px 14px; font:400 14px/1.4 var(--sans); color:var(--muted); }
+  .calendar-pill-entity { font:600 14px/1.4 var(--sans); }
+  .calendar-pill-ticker,.calendar-pill-period,.cal-country-badge { padding:0; background:none; border:0; color:var(--muted); font:400 13px/1.3 var(--sans); }
+  .fleet-tags { gap:6px 14px; }
+  #stream .fleet-tag { padding:0; background:none !important; border:0; color:var(--ink); font:500 14px/1.4 var(--sans); }
+  #stream .fleet-tag strong { font-weight:500; }
+  .airspace-card-fir { display:none; }
+  .airspace-map-card { margin:18px 0 0; background:#000; border:0; border-radius:0; }
+  .airspace-map-header { background:#000; border:0; padding:14px var(--pad); }
+  .airspace-map-title { font:600 16px/1.25 var(--sans); letter-spacing:-.015em; text-transform:none; }
+  .airspace-map-legend { font:400 13px/1 var(--sans); text-transform:none; }
+  .map-toggle-btn { text-transform:none; }
+  .airspace-map-tooltip { border:1px solid #48484a; }
+  .tip-jump-btn { text-transform:none; border-radius:8px; }
+  .detour-panel { margin:26px var(--pad) 0; background:none; border:0; }
+  .detour-head { padding:0 0 12px; background:none; border-bottom:1px solid var(--rule); }
+  .detour-title { color:var(--ink); font:700 21px/1.2 var(--sans); letter-spacing:-.028em; text-transform:none; }
+  .detour-bench,.detour-foot-note { padding:0; background:none; border:0; color:var(--muted); font:400 13px/1.45 var(--sans); }
+  .detour-card { padding:20px 0; }
+  .detour-corridor-name { font:700 18px/1.25 var(--sans); letter-spacing:-.022em; }
+  .detour-fir-tag { padding:0; background:none; color:var(--muted); font:500 13px/1.4 var(--sans); }
+  .detour-metrics { gap:14px; }
+  .detour-mbox { padding:0; background:none; border:0; }
+  .detour-mval,.detour-mval.cost { color:var(--ink); font:600 16px/1.25 var(--sans); letter-spacing:-.015em; }
+  .detour-mlbl { color:var(--muted); font:400 13px/1.3 var(--sans); letter-spacing:0; text-transform:none; }
+  .detour-firs span:last-child { color:var(--muted) !important; font:500 13px/1.4 var(--sans) !important; }
+  .detour-card .art-entities-lbl { color:var(--muted); font:400 13px/1.3 var(--sans); letter-spacing:0; text-transform:none; }
+  .detour-text { font-size:15px; }
+  .detour-text strong { font-weight:600; }
+  #stream .end { font:400 13px/1.3 var(--sans); letter-spacing:0; text-transform:none; }
+  .archive-controls { padding:0; background:none; border:0; }
+  .archive-controls label { color:var(--ink); font:600 15px/1.3 var(--sans); letter-spacing:0; text-transform:none; }
+  .archive-controls input, .archive-search-row input[type="search"], .archive-search-select { background:var(--paper-2) !important; border:0 !important; border-radius:10px; color:var(--ink) !important; font:400 16px var(--sans); }
+  .archive-controls > button:enabled { background:var(--paper-2); color:var(--ink); }
+  .archive-controls > button:disabled { background:var(--paper-2); color:var(--rule-2); }
+  .archive-search-btn { font:600 15px var(--sans); letter-spacing:0; text-transform:none; }
+  .archive-qchip { min-height:36px; padding:0 12px; background:none; border-color:var(--rule-2); color:var(--ink); font:500 14px var(--sans); }
+  .archive-note,#archive-status { font:400 13px/1.45 var(--sans); }
+  .release-list { gap:0; }
+  .release-info strong { font-weight:600; }
+  .release-card { position:relative; padding:22px 0 6px; border-bottom:1px solid var(--rule); overflow-wrap:anywhere; }
+  .release-links { display:flex; justify-content:space-between; }
 }
 @media print {
   #features,.bookmark,.thumb,.reader-actions,#find-panel,.feed-head button,.app-mark { display:none; }
@@ -358,14 +435,12 @@
   .sort-tools { display:flex; gap:4px; align-items:center; }
   #sort-news { color:var(--ink); font:600 14px var(--sans); border:none; background:var(--card); padding:0 9px; min-height:35px; border-radius:12px; }
   .release-list { margin:0 var(--pad); display:grid; gap:14px; }
-  .release-list h3 { font:650 15px/1.3 var(--sans); color:var(--muted); padding-top:5px; }
-  .release-card { position:relative; background:var(--card); padding:18px 18px 4px; border-radius:20px; box-shadow:var(--shadow); overflow-wrap:anywhere; }
-  .release-card .bookmark { position:absolute; top:4px; right:5px; }
+  .release-list h3 { font:650 15px/1.3 var(--sans); color:var(--muted); padding-top:20px; }
+  .release-card .bookmark { position:absolute; top:9px; right:-10px; }
   .release-card .bookmark[aria-pressed=true],.release-info strong,.release-links button { color:var(--accent); }
   .release-info { padding-right:28px; font:550 13px/1.35 var(--sans); color:var(--muted); }
   .release-open { width:100%; text-align:left; padding:10px 0 14px; color:var(--ink); font:700 19px/1.22 var(--sans); letter-spacing:-.025em; }
   .release-open small { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; margin-top:8px; font:400 15px/1.45 var(--sans); color:var(--body); letter-spacing:normal; }
-  .release-links { display:flex; justify-content:space-between; border-top:1px solid var(--rule); }
   .release-links :is(a,button) { display:flex; align-items:center; font:650 14px var(--sans); min-height:44px; text-decoration:none; }
   .release-links a { color:var(--muted); }
 }
