@@ -30,6 +30,8 @@
     }
   },
   "hourly_view_window_hours": 2,
+  "max_sources_per_story": 60,
+  "_max_sources_per_story": "Above this a story has absorbed unrelated news and is dropped instead of carried on. The largest real event so far (FAA certification of the 737-10, October 2026) had 42 sources.",
   "title_match_threshold": 0.6,
   "_breaking_requirements": "airline_financials is breaking only from a source with reliability >= 0.8 (airline IR/newsrooms, tier 1-2 trade media); finance-site stock commentary (0.7) is not."
 }

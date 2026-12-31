@@ -624,3 +624,76 @@ def test_status_alone_does_not_cause_a_commit_when_unchanged():
     assert not run_pipeline.status_changed(existing, run_pipeline.status_payload("", later_report, NOW + HOUR))
     assert run_pipeline.status_changed(existing, run_pipeline.status_payload("boom", report, NOW))
     assert run_pipeline.status_changed(existing, run_pipeline.status_payload("", {**report, "pending": 0}, NOW))
+
+
+# --- a story must not absorb unrelated news ---------------------------------------------
+
+def _entities(carriers, aircraft):
+    return {
+        "carriers": [{"entity_id": f"carrier:{name}", "name": name} for name in carriers],
+        "aircraft": [{"entity_id": f"aircraft:{code}", "code": code} for code in aircraft],
+    }
+
+
+def _collected(url, title, carriers, aircraft, published):
+    """One article the way a pipeline run hands it to build_day."""
+    article = {"title": title, "link": url, "source": "Wire A", "timestamp": published.timestamp(), "description": "",
+               "event_type": "fleet_orders", "entities": _entities(carriers, aircraft)}
+    item = story(url=url, headline=title, published=published, event_type="fleet_orders")
+    item["entities"] = copy.deepcopy(article["entities"])
+    return story_lifecycle.enrich_stories([item], [article])[0]
+
+
+LATAM_FIRST = ("https://example.com/latam", "LATAM starts flying the E195-E2", ["LATAM"], ["E195-E2"])
+LATAM_AND_EMIRATES = ("https://example.com/mixed", "Regional jets versus giants compared", ["LATAM", "Emirates"], ["E195-E2", "A380-800"])
+EMIRATES_ONLY = ("https://example.com/emirates", "Emirates ends Dallas superjumbo service", ["Emirates"], ["A380-800"])
+
+
+def test_a_story_is_matched_on_its_own_facts_not_on_those_it_absorbed():
+    day = build(None, {"daily": briefing(_collected(*LATAM_FIRST, NOW - HOUR))}, NOW)
+    day = build(day, {"daily": briefing(_collected(*LATAM_AND_EMIRATES, NOW))}, NOW + HOUR)
+    assert len(day["stories"]) == 1
+
+    day = build(day, {"daily": briefing(_collected(*EMIRATES_ONLY, NOW + HOUR))}, NOW + 2 * HOUR)
+    assert len(day["stories"]) == 2
+
+    follow_up = _collected("https://example.com/latam-2", "Brazilian carrier expands regional network", ["LATAM"], ["E195-E2"], NOW + 2 * HOUR)
+    day = build(day, {"daily": briefing(follow_up)}, NOW + 3 * HOUR)
+    assert len(day["stories"]) == 2
+
+
+def test_the_matching_facts_survive_the_change_of_day():
+    yesterday = build(None, {"daily": briefing(_collected(*LATAM_FIRST, NOW - HOUR))}, NOW)
+    yesterday = build(yesterday, {"daily": briefing(_collected(*LATAM_AND_EMIRATES, NOW))}, NOW + HOUR)
+    tomorrow = NOW + 24 * HOUR
+    day = build(None, {"daily": briefing(_collected(*EMIRATES_ONLY, NOW + HOUR))}, tomorrow, previous=yesterday)
+    assert [item["first_seen_at"] for item in day["stories"]] == [story_lifecycle.to_iso(tomorrow)]
+
+
+def test_a_stored_story_without_matching_facts_does_not_match_on_absorbed_entities():
+    stored = story(url="https://example.com/old", headline="LATAM starts flying the E195-E2", publishers=("Wire A", "Wire B"), event_type="fleet_orders")
+    stored["entities"] = _entities(["LATAM", "Emirates"], ["E195-E2", "A380-800"])
+    stored.update(first_seen_at=story_lifecycle.to_iso(NOW), last_updated_at=story_lifecycle.to_iso(NOW))
+    existing = {"date": "2026-10-16", "stories": [stored]}
+    day = build(existing, {"daily": briefing(_collected(*EMIRATES_ONLY, NOW))}, NOW + HOUR)
+    assert len(day["stories"]) == 2
+
+
+@pytest.mark.parametrize("stored_as", ["existing", "previous"])
+def test_a_runaway_story_is_dropped_and_its_articles_return_on_their_own(stored_as):
+    runaway = story(url="https://example.com/latam", headline="LATAM starts flying the E195-E2")
+    runaway["sources"] = [{"name": "Wire A", "url": f"https://example.com/item-{number}", "title": f"Item {number}"}
+                          for number in range(CONFIG["max_sources_per_story"] + 1)]
+    runaway.update(first_seen_at="2026-09-01T09:00:00+00:00", last_updated_at="2026-09-01T09:00:00+00:00")
+    archive = {"date": "2026-10-16", "stories": [runaway]}
+    incoming = {"daily": briefing(story(url="https://example.com/item-7", headline="KLM welcomes its second A350"))}
+    day = build(archive, incoming, NOW) if stored_as == "existing" else build(None, incoming, NOW, previous=archive)
+    assert [item["headline"] for item in day["stories"]] == ["KLM welcomes its second A350"]
+    assert day["stories"][0]["first_seen_at"] == story_lifecycle.to_iso(NOW)
+
+
+def test_the_matching_facts_are_not_served_to_readers():
+    day = build(None, {"daily": briefing(_collected(*LATAM_FIRST, NOW - HOUR))}, NOW)
+    assert "match_identity" in day["stories"][0]
+    served = _engine.get_ready_briefing("daily", date="2026-10-16", include_low=True, reader=lambda path: copy.deepcopy(day))
+    assert served["stories"] and all("match_identity" not in item for item in served["stories"])

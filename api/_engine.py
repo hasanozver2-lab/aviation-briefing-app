@@ -1440,6 +1440,8 @@ def get_ready_briefing(mode="daily", date=None, include_low=False, *, home_carri
         snapshot["verification_pending_count"] = len(snapshot["verification_pending_stories"])
         # Current exclusion lists apply at read time; nothing is removed from the archive file itself.
         snapshot["excluded_count"] = story_lifecycle.drop_excluded(snapshot)
+        for stored_story in snapshot.get("stories", []):
+            stored_story.pop("match_identity", None)
         snapshot = story_lifecycle.present_stories(snapshot, now, config)
         snapshot["older_archive_count"] = 0
         if mode == "daily" and date is None and snapshot["date"] == today:

@@ -34,6 +34,7 @@ BADGE_NEW, BADGE_UPDATED, BADGE_BREAKING = "new", "updated", "breaking"
 VOLATILE_DAY_KEYS = {"generated_at", "time_str", "last_pipeline_run_at", "last_pipeline_attempt_at", "heading", "warning", "market", "airspace_radar", "earnings_calendar", "fleet_watch", "executive_digest", "route_radar", "badges"}
 VOLATILE_STORY_KEYS = {"badges", "rival_move"}
 HEAD_KEYS_TO_DROP = {"stories"}
+MATCH_DESCRIPTION_CHARS = 500   # as much as clustering reads (signal_description_chars)
 # The LLM-written part of a story. It is kept when a story is refreshed, and regenerated only after
 # a material update (narrative_status goes back to "pending" until then).
 NARRATIVE_FIELDS = (
@@ -403,6 +404,18 @@ def _fuse_cluster_descriptions(representative, members):
     return " | ".join(parts)
 
 
+def _match_identity(title, description, event_type, entities):
+    """The facts a story is matched on, fixed at its first sighting.
+
+    Sources and entities of a stored story keep growing. Matching on them made every merge widen the
+    next match, until one story absorbed hundreds of unrelated ones.
+    """
+    return {
+        "title": str(title or ""), "description": str(description or "")[:MATCH_DESCRIPTION_CHARS],
+        "event_type": event_type, "entities": copy.deepcopy(entities or {}),
+    }
+
+
 def enrich_stories(stories, articles, relevance_config=None):
     """Add story_id, relevance score, the publishers covering the story and its publication time."""
     config = relevance_config or load_relevance_config()
@@ -421,6 +434,8 @@ def enrich_stories(stories, articles, relevance_config=None):
                         "language": language.article_language(source.get("source_name"), source.get("title", ""))}]
         else:
             article = articles[index]
+            story["match_identity"] = _match_identity(
+                article.get("title"), article.get("description"), article.get("event_type"), article.get("entities"))
             members = [articles[i] for i in cluster_by_index.get(index, [index])]
             sources, seen = [], set()
             for member in sorted(members, key=lambda item: (item.get("timestamp", 0), item.get("link", ""))):
@@ -869,29 +884,30 @@ def _story_timestamp(story):
     return moment.timestamp() if moment else 0.0
 
 
-def _story_as_cluster_article(story):
-    orig = story.get("original_source") or {}
-    title = orig.get("title") or story.get("headline", "")
-    desc = story.get("source_description") or story.get("lead", "")
-    return {
-        "title": str(title),
-        "description": str(desc),
-        "timestamp": _story_timestamp(story),
-        "event_type": story.get("event_type"),
-        "entities": story.get("entities") or {},
-    }
+def _story_identity(story):
+    """The fixed facts of a story; one stored before they were recorded has them only while it has a single source."""
+    if story.get("match_identity"):
+        return story["match_identity"]
+    entities = story.get("entities") if len(story.get("sources") or []) <= 1 else {}
+    title = (story.get("original_source") or {}).get("title") or story.get("headline", "")
+    return _match_identity(title, story.get("source_description") or story.get("lead"), story.get("event_type"), entities)
+
+
+def _is_runaway(story, config):
+    """A story with more sources than any real event has absorbed unrelated news and cannot be repaired."""
+    return len(story.get("sources") or []) > config["max_sources_per_story"]
 
 
 def _semantically_same_story(story, candidate):
     if is_strategic_report(story) != is_strategic_report(candidate):
         return False
-    if not (_has_annotated_entities(story) and _has_annotated_entities(candidate)):
+    left, right = _story_identity(story), _story_identity(candidate)
+    if not (_has_annotated_entities(left) and _has_annotated_entities(right)):
         return False
-    cluster_cfg = clustering.load_clustering_config()
     return clustering.same_story(
-        _story_as_cluster_article(story),
-        _story_as_cluster_article(candidate),
-        cluster_cfg,
+        {**left, "timestamp": _story_timestamp(story)},
+        {**right, "timestamp": _story_timestamp(candidate)},
+        clustering.load_clustering_config(),
     )
 
 
@@ -1052,6 +1068,7 @@ def _apply_incoming(target, story, now_iso, config):
         "story_id": target["story_id"], "id": target["story_id"],
         "first_seen_at": target["first_seen_at"], "last_updated_at": now_iso,
         "previous_score": old_score, "update_reasons": reasons,
+        "match_identity": target.get("match_identity") or _story_identity(story),
         "relevance_score": max(old_score, float(story.get("relevance_score", 0))),
         "sources": merged_sources,
         "source_count": len({entry["name"] for entry in merged_sources if entry.get("name")}) or 1,
@@ -1107,9 +1124,11 @@ def build_day(existing_day, previous_day, briefings, now, config=None, morning_r
             and not (existing_day or {}).get("morning_reset_at")
         )
     )
-    stored = [copy.deepcopy(story) for story in (existing_day or {}).get("stories", []) if story.get("story_id")]
+    stored = [copy.deepcopy(story) for story in (existing_day or {}).get("stories", [])
+              if story.get("story_id") and not _is_runaway(story, config)]
 
-    previous = [story for story in (previous_day or {}).get("stories", []) if story.get("story_id")]
+    previous = [story for story in (previous_day or {}).get("stories", [])
+                if story.get("story_id") and not _is_runaway(story, config)]
     for story in _dedupe_incoming([s for briefing in ordered for s in briefing.get("stories", [])], threshold):
         target = _consolidate(stored, story, threshold)
         if target is None:
@@ -1119,6 +1138,7 @@ def build_day(existing_day, previous_day, briefings, now, config=None, morning_r
                 stored.append(target)
         if target is None:
             fresh = copy.deepcopy(story)
+            fresh.setdefault("match_identity", _story_identity(story))
             fresh.update({"id": fresh["story_id"], "first_seen_at": now_iso, "last_updated_at": now_iso, "update_reasons": []})
             stored.append(fresh)
         else:
