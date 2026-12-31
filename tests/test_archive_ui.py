@@ -8,7 +8,7 @@ import pytest
 
 
 playwright = pytest.importorskip("playwright.sync_api")
-PAGE_HTML = (Path(__file__).resolve().parents[1] / "public" / "index.html").read_text(encoding="utf-8")
+PUBLIC = Path(__file__).resolve().parents[1] / "public"
 TODAY = (datetime.now(timezone.utc) + timedelta(hours=3)).date()
 YESTERDAY = (TODAY - timedelta(days=1)).isoformat()
 
@@ -23,6 +23,14 @@ def story(identity, headline, **extra):
 def payload(date, stories):
     return {"date": date, "date_str": date, "stories": stories, "status": "ok", "market": {},
             "last_pipeline_run_at": date + "T08:00:00+03:00"}
+
+
+def serve_public(route, path):
+    """The layout lives in aviation/reader.css, so the page must be served together with its assets."""
+    asset = PUBLIC / (path.lstrip("/") or "index.html")
+    if not asset.is_file():
+        return route.fulfill(status=404)
+    route.fulfill(path=asset)
 
 
 @pytest.fixture(scope="module")
@@ -64,7 +72,7 @@ def archive_page(browser, request):
             else:
                 route.fulfill(json=archived if "date" in query else today)
             return
-        route.fulfill(content_type="text/html; charset=utf-8", body=PAGE_HTML)
+        serve_public(route, parsed.path)
 
     page.route("**/*", handle)
     yield page, errors, requests
@@ -128,29 +136,14 @@ def test_archive_controls_fit_viewport(archive_page):
     assert not errors
 
 
-def test_archive_language_switch_preserves_selected_day_and_stories(archive_page):
-    page, errors, requests = archive_page
-    page.goto("https://archive.test/?archive=" + YESTERDAY, wait_until="networkidle")
-    playwright.expect(page.locator('#content [data-open="old"]').first).to_be_visible()
-    request_count = len(requests)
-    for language in ("TR", "EN", "TR"):
-        page.get_by_role("button", name=language, exact=True).click()
-        assert page.evaluate("state.archiveData.date") == YESTERDAY
-        assert page.locator("#archive-date").input_value() == YESTERDAY
-        assert page.locator('#content [data-open="today"]').count() == 0
-        playwright.expect(page.locator('#content [data-open="old"]').first).to_be_visible()
-    assert len(requests) == request_count
-    assert not errors
-
-
 @pytest.mark.parametrize("width", [320, 375, 390, 430])
 def test_mobile_masthead_actions_remain_inside_viewport(browser, width):
     page = browser.new_page(viewport={"width": width, "height": 844})
-    page.route("**/*", lambda route: route.fulfill(content_type="text/html", body=PAGE_HTML)
-               if route.request.url == "https://layout.test/" else route.abort())
+    page.route("**/*", lambda route: serve_public(route, urlparse(route.request.url).path)
+               if route.request.url.startswith("https://layout.test/") else route.abort())
     page.goto("https://layout.test/", wait_until="networkidle")
     page.locator("#dateline").evaluate("element => element.textContent = '1 November 2026 · 12:45 Istanbul'")
-    for selector in ("#menu-btn", "#btn-share", ".lang-switch"):
+    for selector in ("#quick-find", "#btn-share", "#menu-btn"):
         bounds = page.locator(selector).bounding_box()
         assert bounds and bounds["x"] >= 0
         assert bounds["x"] + bounds["width"] <= width

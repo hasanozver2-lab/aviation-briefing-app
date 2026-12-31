@@ -1,4 +1,4 @@
-"""Tests for English-first global architecture and i18n (TR/EN) language switcher."""
+"""The app is English only: no language switcher, whatever the browser language or an older saved choice says."""
 
 from pathlib import Path
 import json
@@ -8,15 +8,11 @@ PROJECT_DIR = Path(__file__).resolve().parents[1]
 INDEX_PATH = PROJECT_DIR / "public" / "index.html"
 
 
-def test_html_defaults_to_english():
+def test_page_is_english_without_a_language_switcher():
     html = INDEX_PATH.read_text(encoding="utf-8")
     assert '<html lang="en">' in html
-    assert 'id="lang-btn-en"' in html
-    assert 'id="lang-btn-tr"' in html
-    assert 'data-lang="en"' in html
-    assert 'data-lang="tr"' in html
-    assert 'data-drawer-lang="en"' in html
-    assert 'data-drawer-lang="tr"' in html
+    for switcher in ("lang-btn", "data-lang=", "data-drawer-lang="):
+        assert switcher not in html
 
 
 def test_i18n_dictionary_contains_required_keys():
@@ -41,7 +37,7 @@ def test_i18n_dictionary_contains_required_keys():
         assert key in html, f"Missing i18n key: {key}"
 
 
-def test_i18n_browser_interaction():
+def test_turkish_browser_and_saved_turkish_choice_still_get_english():
     playwright = pytest.importorskip("playwright.sync_api")
     with playwright.sync_playwright() as engine:
         try:
@@ -50,7 +46,8 @@ def test_i18n_browser_interaction():
             pytest.skip("MS Edge not found")
             return
 
-        page = browser.new_page(viewport={"width": 1280, "height": 800})
+        page = browser.new_page(viewport={"width": 1280, "height": 800}, locale="tr-TR")
+        page.add_init_script("localStorage.setItem('aerobrief_lang', 'tr')")
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
 
@@ -81,65 +78,18 @@ def test_i18n_browser_interaction():
         page.goto(index_url, wait_until="domcontentloaded")
         page.wait_for_selector(".page-nav")
 
-        # 1. Default load must be English
-        assert page.is_visible("#lang-btn-en.active")
-        briefing_nav_text = page.text_content('.page-btn[data-page="briefing"]')
-        assert "Daily Briefing" in briefing_nav_text
+        assert page.evaluate("localStorage.getItem('aerobrief_lang')") == "en"
+        assert page.text_content('.page-btn[data-page="briefing"] span') == "Briefing"
 
-        traffic_panel = page.text_content(".traffic-panel")
-        assert "Flight counts are unavailable" in traffic_panel
-
-        # 2. Click TR button to switch to Turkish
-        page.click("#lang-btn-tr")
-        page.wait_for_timeout(200)
-
-        assert page.is_visible("#lang-btn-tr.active")
-        briefing_nav_text_tr = page.text_content('.page-btn[data-page="briefing"]')
-        assert "Günlük Brifing" in briefing_nav_text_tr
-
-        traffic_panel_tr = page.text_content(".traffic-panel")
-        assert "Uçuş sayısı gösterilmiyor" in traffic_panel_tr
-
-        # 3. Check Airspace Radar tab in Turkish
         page.click('.page-btn[data-page="airspace"]')
-        page.wait_for_selector(".airspace-intro")
-        airspace_text_tr = page.text_content(".airspace-intro")
-        assert "Havacılık Güvenliği" in airspace_text_tr
+        assert "Aviation Security" in page.text_content(".airspace-intro")
 
-        # 4. Switch back to English while on Airspace tab
-        page.click("#lang-btn-en")
-        page.wait_for_timeout(200)
-
-        assert page.is_visible("#lang-btn-en.active")
-        airspace_text_en = page.text_content(".airspace-intro")
-        assert "Aviation Security" in airspace_text_en
-
-        # 5. Check Calendar tab in English
-        page.click('.page-btn[data-page="calendar"]')
-        page.wait_for_selector(".calendar-intro")
-        cal_text_en = page.text_content(".calendar-intro")
-        assert "Aviation Earnings & Traffic Calendar" in cal_text_en
-
-        # Check filter text in English
-        filter_text_en = page.text_content('.filters')
-        assert "All Events" in filter_text_en
-
-        # 6. Check localStorage persistence
-        saved_lang = page.evaluate("() => localStorage.getItem('aerobrief_lang')")
-        assert saved_lang == "en"
-
-        page.click("#lang-btn-tr")
-        page.wait_for_timeout(100)
-        saved_lang_tr = page.evaluate("() => localStorage.getItem('aerobrief_lang')")
-        assert saved_lang_tr == "tr"
-
-        # Screenshot proof of language switcher in action
-        artifact_dir = Path("C:/Users/Lenovo/.gemini/antigravity/brain/5081c83a-eb09-4b62-8ac6-e2e267264392")
-        if artifact_dir.exists():
-            page.screenshot(path=str(artifact_dir / "i18n_language_toggle_tr.png"))
-            page.click("#lang-btn-en")
-            page.wait_for_timeout(100)
-            page.screenshot(path=str(artifact_dir / "i18n_language_toggle_en.png"))
+        for name, intro, title in (("fleet", "#stream .fleet-intro", "Fleet, Engine & OEM Delivery Radar"),
+                                   ("calendar", "#stream .calendar-intro", "Aviation Earnings & Traffic Calendar")):
+            page.click("#menu-btn")
+            page.click(f'.drawer-item[data-drawer-page="{name}"]')
+            assert title in page.text_content(intro)
+        assert "All Events" in page.text_content(".filters")
 
         browser.close()
         assert not errors, f"Browser errors: {errors}"

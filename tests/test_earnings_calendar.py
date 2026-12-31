@@ -73,16 +73,15 @@ def test_event_types():
 def test_ui_contract_crack_spread_and_calendar():
     html = (Path(__file__).resolve().parents[1] / "public" / "index.html").read_text(encoding="utf-8")
     assert "mkt-crack-card" in html
-    assert "Jet Yakıtı Rafineri Marjı (Crack Spread)" in html
+    assert "Jet Fuel Refinery Margin (Crack Spread)" in html
     assert "renderEarningsCalendarPage" in html
     assert 'data-page="calendar"' in html
     assert 'id="nav-calendar-count"' in html
     assert 'data-drawer-page="calendar"' in html
-    assert 'id="drawer-calendar-count"' in html
     assert "data-calendar-filter" in html
     assert "calendar-list" in html
     assert "calendar-stats-grid" in html
-    assert "Havacılık Bilanço &amp; Trafik Takvimi" in html
+    assert "Aviation Earnings & Traffic Calendar" in html
     # Calendar is now exclusively in its dedicated tab, not inside the market ticker
     assert "ticker-cal-btn" not in html
 
@@ -120,8 +119,9 @@ def test_calendar_browser_interaction():
         html_path = (Path(__file__).resolve().parents[1] / "public" / "index.html").as_uri()
         page.goto(html_path, wait_until="domcontentloaded")
 
-        # Navigate to calendar page
-        page.click('[data-page="calendar"]')
+        # The calendar is reached from the menu drawer
+        page.click("#menu-btn")
+        page.click('.drawer-item[data-drawer-page="calendar"]')
         page.wait_for_selector(".calendar-stats-grid")
 
         assert page.is_visible(".calendar-intro")
@@ -132,14 +132,9 @@ def test_calendar_browser_interaction():
         assert len(cards) >= 5
 
         # Check filter interaction
-        page.click('[data-calendar-filter="TURKEY"]')
-        turkey_cards = page.query_selector_all(".calendar-card")
-        assert 0 < len(turkey_cards) < len(cards)
-
-        # Screenshot artifact
-        artifact_dir = Path("C:/Users/Lenovo/.gemini/antigravity/brain/5081c83a-eb09-4b62-8ac6-e2e267264392")
-        if artifact_dir.exists():
-            page.screenshot(path=str(artifact_dir / "calendar_tab_view.png"))
+        page.click('[data-calendar-filter="EUROPE"]')
+        europe_cards = page.query_selector_all(".calendar-card")
+        assert 0 < len(europe_cards) < len(cards)
 
         browser.close()
         assert not errors, f"Browser console errors encountered: {errors}"

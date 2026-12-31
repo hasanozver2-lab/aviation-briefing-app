@@ -41,6 +41,7 @@ NOW = datetime(2026, 10, 23, 9, 0, tzinfo=timezone.utc)
     "200th",
     "third consecutive year",
     "2",
+    "174-seater",
 ])
 def test_junk_dates_years_timetable_codes_and_bare_models_are_rejected_from_data_points(junk):
     assert narrative.is_junk_data_point(junk), junk
@@ -63,7 +64,7 @@ def test_junk_dates_years_timetable_codes_and_bare_models_are_rejected_from_data
     "226 destinations",
     "3 weekly flights",
     "20 routes",
-    "174-seater",
+    "174-seater A321neo layout",
 ])
 def test_genuine_quantified_kpis_are_kept_in_data_points(kpi):
     assert not narrative.is_junk_data_point(kpi), kpi

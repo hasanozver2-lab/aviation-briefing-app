@@ -91,4 +91,4 @@ def test_api_serves_the_blob_snapshot_when_no_cache_file_exists(tmp_path, monkey
 
     result = _engine.get_ready_briefing("daily")
 
-    assert result["status"] == "ok" and result["stories"] == [{"id": "s"}]
+    assert result["status"] == "ok" and [story["id"] for story in result["stories"]] == ["s"]

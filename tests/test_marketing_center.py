@@ -1,6 +1,5 @@
 """Offline checks for campaign attribution, the authenticated planner and client exports."""
 import json
-import shutil
 from datetime import date
 from urllib.parse import urlsplit
 
@@ -90,11 +89,8 @@ def test_kv_campaign_readout_and_export_over_200(monkeypatch):
     assert out["channel_readers"]["linkedin"] == 1
 
 
-def test_marketing_editor_and_actual_install_event():
+def test_marketing_editor_and_actual_install_event(launch_chromium):
     pw = pytest.importorskip("playwright.sync_api")
-    chrome=shutil.which("chromium")
-    if not chrome:
-        pytest.skip("Chromium required")
     events=[]
     edition=dict(date="2026-01-01",stories=[dict(story_id="test-1", headline="Airport adds new routes",
         original_source=dict(title="Airport adds new routes",source_name="Example",url="https://example.org/"))])
@@ -112,7 +108,7 @@ def test_marketing_editor_and_actual_install_event():
         result=invoke("GET",path)
         return route.fulfill(body=result["body"],headers=result["headers"],status=result["status"])
     with pw.sync_playwright() as driver:
-        browser=driver.chromium.launch(executable_path=chrome)
+        browser=launch_chromium(driver)
         page=browser.new_page(viewport={"width":390,"height":844},service_workers="block")
         page.set_default_timeout(18000)
         page.route("**/*",serve)
