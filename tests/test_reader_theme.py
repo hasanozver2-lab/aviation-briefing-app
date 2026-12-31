@@ -115,7 +115,7 @@ def test_share_install_offline_and_latest_publications(launch_chromium):
     with playwright.sync_playwright() as driver:
         browser = launch_chromium(driver)
         page = browser.new_page(service_workers="block", viewport={"width": 375, "height": 812},
-                                locale="en-US")  # the share button follows the browser language
+                                locale="tr-TR")  # sharing stays in English on a Turkish phone
         page.set_default_timeout(6000)
         page.route("**/*", serve)
         page.add_init_script("""navigator.canShare = data => !!data.files;
@@ -134,6 +134,8 @@ def test_share_install_offline_and_latest_publications(launch_chromium):
         page.locator("#install-app").click()
         assert page.evaluate("window.didPrompt") and page.locator("#install-app").is_hidden()
         playwright.expect(page.locator("#share-app")).to_have_text("Share QR")
+        playwright.expect(page.locator("#drawer-share")).to_have_text("Share QR & downloads")
+        playwright.expect(page.locator("#share-heading")).to_have_text("Share Aviation Briefing")
         page.locator("#share-app").click()
         assert page.evaluate("window.sharedName") == "AviationBriefing-QR.png"
         with page.expect_download() as download:

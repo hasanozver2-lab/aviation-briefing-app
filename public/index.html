@@ -3719,7 +3719,7 @@
     const APP_LINK = "https://aviation-briefing-app-drvd.vercel.app/";
     const onAppleMobile = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
       (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-    const shareLabel = (en, tr) => /^tr\b/i.test(navigator.language) ? tr : en;
+    const shareLabel = (en, tr) => state.uiLang === "tr" ? tr : en;
     let installEvent = null;
     window.addEventListener("beforeinstallprompt", e => {
       e.preventDefault();
