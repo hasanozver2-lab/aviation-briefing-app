@@ -309,7 +309,7 @@ def _is_publisher_promo(story):
 
 
 def build_executive_digest(stories, market=None, radar=None, calendar=None):
-    """Build a 3-bullet 'Today in 30 Seconds' executive digest grounded strictly in verified stories and panels."""
+    """Build the 'Today in 30 Seconds' digest: at most one verified story per heading, none when no story fits it."""
     eligible = [
         s for s in (stories or [])
         if isinstance(s, dict)
@@ -334,9 +334,7 @@ def build_executive_digest(stories, market=None, radar=None, calendar=None):
 
     # Pillar 1: Operations, Safety, Regulation & Airspace
     ops_types = {"safety_incident", "geopolitics_airspace", "operational_disruption", "operations_disruption", "regulation_policy"}
-    p1 = pick_first(lambda s: s.get("event_type") in ops_types or s.get("level") == "critical")
-    if p1 is None:
-        p1 = pick_first(lambda _: True)
+    p1 = pick_first(lambda s: s.get("event_type") in ops_types)
     if p1 is not None:
         closed_count = int((radar or {}).get("do_not_operate_count") or 0) if isinstance(radar, dict) else 0
         b_en = f"{closed_count} Closed FIRs" if closed_count and p1.get("event_type") == "geopolitics_airspace" else ""
@@ -345,18 +343,19 @@ def build_executive_digest(stories, market=None, radar=None, calendar=None):
     # Pillar 2: Rival Hub Moves, Fleet & Route Network
     net_types = {"route_network", "route_network_change", "fleet_orders", "partnerships_mna", "mro_supply_chain"}
     p2 = pick_first(lambda s: bool(s.get("rival_move"))) or pick_first(lambda s: s.get("event_type") in net_types)
-    if p2 is None:
-        p2 = pick_first(lambda _: True)
     if p2 is not None:
         rm = p2.get("rival_move") or {}
         b_en = f"Rival: {rm['carrier']}" if rm.get("carrier") else ""
         items.append(_story_item("fleet_network", "Fleet & Rival Network", "Fleet & Rival Network", p2, b_en, b_en))
 
     # Pillar 3: Financials, Demand, Airport Infrastructure & Cost
-    fin_types = {"airline_financials", "macro_demand", "fuel_energy", "investor_disclosure", "airport_infrastructure", "sustainability_saf"}
-    p3 = pick_first(lambda s: s.get("event_type") in fin_types) or pick_first(lambda _: True)
+    fin_types = {"airline_financials", "macro_demand", "fuel_energy", "investor_disclosure", "airport_infrastructure", "sustainability_saf", "capital_markets", "fx_currency"}
+    p3 = pick_first(lambda s: s.get("event_type") in fin_types)
     if p3 is not None:
         items.append(_story_item("commercial_cost", "Commercial, Demand & Cost", "Commercial, Demand & Cost", p3))
+
+    if not items:
+        return {"status": "empty", "items": [], "pulse_tr": "", "pulse_en": ""}
 
     # Build a deterministic 1-line market & calendar pulse bar from verified panels
     pulse_parts_en = []

@@ -151,3 +151,31 @@ def test_digest_keeps_news_that_only_names_its_source(headline, source_name, sou
 def test_digest_is_empty_when_only_promotions_are_left():
     promo = _digest_story("promo", "Simple Flying Podcast Examines Aircraft Orders", "Simple Flying", "trade_media")
     assert _executive_intel.build_executive_digest([promo])["status"] == "empty"
+
+
+def _digest_pillars(stories):
+    return {item["pillar"]: item["story_id"] for item in _executive_intel.build_executive_digest(stories)["items"]}
+
+
+def test_digest_puts_each_story_under_its_own_heading():
+    rival = _digest_story("rival", "LATAM Airlines Enters New Era with First Embraer E195-E2", "KLM Newsroom", "airline_newsroom", None)
+    stories = [
+        {**rival, "level": "critical", "rival_move": {"carrier": "LATAM"}},
+        _digest_story("fine", "FAA Proposes $65,000 Fine Against 21 Air", "Simple Flying", "trade_media", "safety_incident"),
+        _digest_story("fuel", "Jet fuel prices ease", "IATA", "regulator", "fuel_energy"),
+    ]
+    assert _digest_pillars(stories) == {"ops_risk": "fine", "fleet_network": "rival", "commercial_cost": "fuel"}
+
+
+def test_digest_leaves_a_heading_out_when_no_story_fits_it():
+    stories = [
+        _digest_story("strike", "easyJet Cancels 280 Flights", "Aviation24", "trade_media", "operations_disruption"),
+        _digest_story("fine", "FAA Proposes $65,000 Fine Against 21 Air", "Simple Flying", "trade_media", "safety_incident"),
+        _digest_story("untyped", "Women play active role at Istanbul Airport", "Daily Sabah", "mainstream", None),
+    ]
+    assert _digest_pillars(stories) == {"ops_risk": "strike"}
+
+
+def test_digest_is_empty_when_no_story_fits_any_heading():
+    untyped = _digest_story("untyped", "Women play active role at Istanbul Airport", "Daily Sabah", "mainstream", None)
+    assert _executive_intel.build_executive_digest([untyped])["status"] == "empty"
