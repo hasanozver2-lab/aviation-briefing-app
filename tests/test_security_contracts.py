@@ -222,7 +222,7 @@ def test_public_refresh_uses_cached_briefing_endpoint_without_html_errors():
     for relative_path in ("public/index.html",):
         page = (project_dir / relative_path).read_text(encoding="utf-8")
         assert "/api/refresh?mode=" not in page
-        assert "const cacheBuster = countView" in page
+        assert "const cacheBuster = `?t=${Date.now()}" in page
         assert "Invalid API response" in page
 
 

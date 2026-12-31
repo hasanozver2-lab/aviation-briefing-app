@@ -1234,8 +1234,6 @@
       return tags;
     }
     const landingTags = trafficTags();
-    let viewLogged = false;
-    let standaloneSessionLogged = false;
     // Audience measurement. This device keeps the days of its first and last visit and the current session.
     // The server receives counts and "days since the last visit", never an identifier.
     const MEASURE_KEY = "aerobrief_measure_v1";
@@ -1429,19 +1427,7 @@
       $("drawer-measure-label").textContent = isOff ? "Off" : "On";
       $("drawer-measure-btn").setAttribute("aria-pressed", String(!isOff));
     }
-    function trackTelemetry(eventName) {
-      if (!measure.allowed()) return;
-      try {
-        const postEndpoint = resolveApiUrl(BRIEFING_URL);
-        fetch(postEndpoint, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "Accept": "application/json" },
-          body: JSON.stringify({ action: "track_event", event: eventName, ...landingTags }),
-          keepalive: true
-        }).catch(() => {});
-      } catch { /* ignored */ }
-    }
-    window.addEventListener("appinstalled", () => { trackTelemetry("pwa_install"); measure.event("pwa_install"); });
+    window.addEventListener("appinstalled", () => { measure.event("pwa_install"); });
     let archiveRequestId = 0;
     state.archiveDate = "";
     state.archiveData = null;
@@ -2103,9 +2089,7 @@
       if (!keepsCurrent) $("stream").innerHTML = renderSkeletonBriefing();
       try {
         const homeParam = (state.profile && state.profile.homeCarrier) ? `&home_carrier=${encodeURIComponent(state.profile.homeCarrier)}` : "";
-        const countView = requestLatest && !viewLogged && !wasAutoReload && measure.allowed();
-        if (countView) viewLogged = true;
-        const cacheBuster = countView ? `?view=${Date.now()}${homeParam}&${new URLSearchParams(landingTags)}` : `?t=${Date.now()}${homeParam}`;
+        const cacheBuster = `?t=${Date.now()}${homeParam}`;
         const res = await fetch(`${BRIEFING_URL}${cacheBuster}`, {
           cache: "no-store",
           headers: { "Accept": "application/json" }
@@ -3579,7 +3563,7 @@
       state.articleId = key;
       markStoryRead(key);
       renderArticle();
-      if (changed) { trackTelemetry("story_open"); measure.story(key); }
+      if (changed) measure.story(key);
     }
     function openArticle(key, push = true) {
       if (!state.order.some(s => storyKey(s) === key)) {
@@ -4033,7 +4017,6 @@
       document.body.append(a);
       a.click();
       a.remove();
-      trackTelemetry("offline_download");
       measure.event("offline_download");
       setTimeout(() => URL.revokeObjectURL(a.href), 60000);
     }
@@ -4108,7 +4091,7 @@
       share.onclick = async () => {
         try {
           await navigator.share(qrFile ? {files:[qrFile]} : {title:"Aviation Briefing",url:APP_LINK});
-          if (qrFile) { trackTelemetry("qr_share"); measure.event("qr_share"); }
+          if (qrFile) measure.event("qr_share");
         }
         catch (e) {
           if (e.name !== "AbortError") status.textContent = label("Save the QR or copy the link.", "QR kodu indir veya bağlantıyı kopyala.");
@@ -4846,10 +4829,6 @@
 
       if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
         navigator.serviceWorker.register("./sw.js").catch(() => {});
-      }
-      if (!standaloneSessionLogged && !wasAutoReload && (window.navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches)) {
-        standaloneSessionLogged = true;
-        trackTelemetry("standalone_open");
       }
     });
   </script>

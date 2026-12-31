@@ -42,9 +42,9 @@ def test_mobile_reader_actions(launch_chromium):
         if path == "/api/briefing":
             if route.request.method == "POST":
                 body = route.request.post_data_json
-                if body["action"] == "track_event":
-                    events.append(body["event"])
-                return route.fulfill(json={"ok": True})
+                if body.get("story"):
+                    events.append(body["story"])
+                return route.fulfill(json={"ok": True, "stored": True, "counted": True, "day": "2026-12-31"})
             route.fulfill(body=json.dumps(edition), content_type="application/json")
         elif path == "/":
             route.fulfill(path=PUBLIC / "index.html")
@@ -81,7 +81,7 @@ def test_mobile_reader_actions(launch_chromium):
         playwright.expect(page.locator("#art-body h1")).to_have_text("New Airbus order")
         page.locator("#art-back").tap()
         page.locator("#quick-find").tap()
-        assert events == ["story_open"] * 4
+        assert sorted(events) == ["abc", "def"]  # Moving back and forth opens each story once per session.
         page.locator("#find-input").fill("airport")
         playwright.expect(page.locator(".headline")).to_have_text("Airport report")
         page.locator("#find-cancel").tap()
