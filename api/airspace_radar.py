@@ -157,7 +157,7 @@ KNOWN_FIR_REGIONS = {
     },
     "russian federation": {
         "id": "russia-south",
-        "fir": "URRV (Rostov) / UUWV (Moscow güneyi)",
+        "fir": "URRV (Rostov) / UUWV (southern Moscow)",
         "country_tr": "Rusya (Güney Sınırı)",
         "lat": 47.24,
         "lon": 39.70,
@@ -298,7 +298,7 @@ KNOWN_FIR_REGIONS = {
     },
     "egypt": {
         "id": "egypt-sinai",
-        "fir": "HECC (Cairo — Kuzey Sina)",
+        "fir": "HECC (Cairo, northern Sinai)",
         "country_tr": "Mısır (Kuzey Sina)",
         "country_en": "Egypt (North Sinai)",
         "lat": 30.60,
@@ -314,7 +314,7 @@ KNOWN_FIR_REGIONS = {
     },
     "ethiopia": {
         "id": "ethiopia-tigray",
-        "fir": "HAAA (Addis Ababa — Kuzey)",
+        "fir": "HAAA (Addis Ababa, north)",
         "country_tr": "Etiyopya (Tigray)",
         "country_en": "Ethiopia (Tigray)",
         "lat": 13.80,
@@ -330,7 +330,7 @@ KNOWN_FIR_REGIONS = {
     },
     "mali": {
         "id": "mali",
-        "fir": "GAGO / GOOO (Bamako — Kuzey/Doğu)",
+        "fir": "GAGO / GOOO (Bamako, north and east)",
         "country_tr": "Mali",
         "country_en": "Mali",
         "lat": 17.57,
@@ -362,7 +362,7 @@ KNOWN_FIR_REGIONS = {
     },
     "kenya": {
         "id": "kenya-east",
-        "fir": "HKNA (Nairobi — Doğu Sınırı)",
+        "fir": "HKNA (Nairobi, eastern border)",
         "country_tr": "Kenya (Doğu Sınırı)",
         "country_en": "Kenya (Eastern Border)",
         "lat": 1.50,

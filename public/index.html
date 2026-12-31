@@ -341,7 +341,7 @@
 
     .map-zone-group { cursor: pointer; transition: opacity 0.2s ease; }
     .map-zone-group:hover .map-beacon { transform: scale(1.35); transform-origin: center; }
-    .map-zone-label { fill: #FFF; font: 700 8.5px/1 var(--mono); letter-spacing: .02em; paint-order: stroke; stroke: #0B0B0E; stroke-width: 2px; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+    .map-zone-label { fill: #FFF; font: 600 8.5px/1 var(--sans); paint-order: stroke; stroke: #0B0B0E; stroke-width: 2px; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
     
     .airspace-map-tooltip { position: absolute; bottom: 12px; left: 12px; right: 12px; background: rgba(14, 15, 18, 0.96); border: 1.5px solid var(--yellow); padding: 10px 14px; display: none; justify-content: space-between; align-items: center; gap: 12px; z-index: 10; backdrop-filter: blur(8px); }
     .airspace-map-tooltip.active { display: flex; }
@@ -2459,6 +2459,44 @@
       </div>`;
     }
 
+    function mapLabelText(zone) {
+      return zoneCountry(zone).split("(")[0].split("&")[0].replace("Airspace of", "").trim();
+    }
+
+    // Map units shrink with the screen, so labels are sized in screen pixels. Crowded areas show the
+    // most serious zones first (the list is sorted that way); every zone stays tappable and listed below.
+    const MAP_LABEL_PX = 12;
+    const MAP_LABEL_GAP_PX = 8;
+    const MAX_COVERED_BEACONS = 1;
+    function layoutMapLabels() {
+      const svg = document.querySelector(".airspace-map-svg");
+      const matrix = svg && svg.getScreenCTM();
+      if (!matrix || !matrix.a) return;
+      const view = svg.viewBox.baseVal;
+      const size = MAP_LABEL_PX / matrix.a, gap = MAP_LABEL_GAP_PX / matrix.a;
+      const labels = [...svg.querySelectorAll(".map-zone-label")];
+      const beacons = labels.map(label => ({ x: Number(label.dataset.x), y: Number(label.dataset.y) }));
+      const placed = [];
+      labels.forEach((label, index) => {
+        label.style.fontSize = `${size}px`;
+        label.style.strokeWidth = `${size / 4}px`;
+        const { x, y } = beacons[index], width = label.getComputedTextLength();
+        const spots = [[x - width / 2, y - gap - size], [x - width / 2, y + gap], [x + gap, y - size / 2], [x - gap - width, y - size / 2]]
+          .map(([left, top]) => ({ left, top, right: left + width, bottom: top + size * 1.15 }))
+          .filter(box => box.left >= view.x && box.right <= view.x + view.width && box.top >= view.y && box.bottom <= view.y + view.height)
+          .filter(box => placed.every(other => box.right <= other.left || other.right <= box.left || box.bottom <= other.top || other.bottom <= box.top))
+          .map(box => ({ box, covered: beacons.filter(b => b.x > box.left && b.x < box.right && b.y > box.top && b.y < box.bottom).length }))
+          .sort((a, b) => a.covered - b.covered);
+        const best = spots[0];
+        const isShown = !!best && best.covered <= MAX_COVERED_BEACONS;
+        label.style.visibility = isShown ? "visible" : "hidden";
+        if (!isShown) return;
+        placed.push(best.box);
+        label.setAttribute("x", best.box.left);
+        label.setAttribute("y", best.box.top + size * .9);
+      });
+    }
+
     function renderAirspaceRadar() {
       const radar = state.data && state.data.airspace_radar ? state.data.airspace_radar : null;
       if (!radar || !radar.zones || !radar.zones.length) {
@@ -2468,6 +2506,7 @@
       const filter = state.airspaceFilter || "All";
       const allZones = radar.zones;
       const visible = filter === "All" ? allZones : allZones.filter(z => z.risk_level === filter);
+      const mappedZones = allZones.filter(z => z.lat || z.lon);  // 0,0 means the bulletin's position is unknown
 
       const isTr = state.uiLang === "tr";
       let html = `<div class="airspace-intro" lang="${state.uiLang}">
@@ -2529,7 +2568,7 @@
             </g>
 
             <g class="map-zones">
-              ${allZones.map(z => {
+              ${mappedZones.map(z => {
                 const isDanger = z.risk_level === "DO_NOT_OPERATE";
                 const isRestricted = z.risk_level === "RESTRICTED" || z.risk_level === "HIGH_RISK" || z.risk_level === "WARNING";
                 const pulseClass = isDanger ? "pulse-danger" : (isRestricted ? "pulse-warning" : "pulse-caution");
@@ -2539,14 +2578,16 @@
                 const isVisibleInFilter = (filter === "All") || (filter === z.risk_level);
                 const opacity = isVisibleInFilter ? "1" : "0.2";
 
-                const cleanName = (z.country || '').split('(')[0].replace('Airspace of', '').trim();
-                const firCode = (z.fir || '').split(' ')[0] || '';
-                const shortLabel = cleanName.length > 10 ? firCode || cleanName.slice(0, 8) : cleanName;
                 return `<g class="map-zone-group" data-map-zone="${escapeHtml(z.id || '')}" style="opacity:${opacity};cursor:pointer">
                   <circle cx="${sx}" cy="${sy}" r="14" class="${pulseClass}" />
                   <circle cx="${sx}" cy="${sy}" r="4.5" class="map-beacon ${beaconClass}" />
-                  <text x="${sx}" y="${sy - 8}" text-anchor="middle" class="map-zone-label">${escapeHtml(shortLabel)}</text>
                 </g>`;
+              }).join("")}
+            </g>
+            <g class="map-labels">
+              ${mappedZones.map(z => {
+                const isDimmed = filter !== "All" && filter !== z.risk_level;
+                return isDimmed ? "" : `<text class="map-zone-label" data-x="${z.svg_x || 500}" data-y="${z.svg_y || 250}">${escapeHtml(mapLabelText(z))}</text>`;
               }).join("")}
             </g>
           </svg>
@@ -2629,6 +2670,7 @@
       html += `</div>`;
       html += `<div class="end">— ${escapeHtml(t("airspace_end"))} —</div>`;
       $("stream").innerHTML = html;
+      layoutMapLabels();
     }
 
     function renderFleetWatch() {
@@ -3167,6 +3209,8 @@
       document.querySelector('.page-btn[data-page="briefing"]').setAttribute("aria-pressed", String(!saved && state.page === "briefing"));
       $("updated").hidden = state.page === "archive";
     }
+
+    window.addEventListener("resize", layoutMapLabels, { passive: true });
 
     function hideFind() {
       $("find-panel").hidden = true;
@@ -4459,6 +4503,7 @@
           const svg = document.querySelector(".airspace-map-svg");
           if (svg) {
             svg.setAttribute("viewBox", mode === "focus" ? "460 70 230 180" : "0 0 1000 500");
+            layoutMapLabels();
           }
           document.querySelectorAll("[data-map-view]").forEach(btn => {
             btn.classList.toggle("active", btn === mapToggle);
@@ -4483,7 +4528,7 @@
           const targetCard = $("zone-" + zoneId);
           if (targetCard) {
             targetCard.scrollIntoView({ behavior: "smooth", block: "center" });
-            targetCard.style.outline = "3px solid var(--yellow)";
+            targetCard.style.outline = "3px solid var(--accent)";
             setTimeout(() => { targetCard.style.outline = ""; }, 2500);
           }
           return;
@@ -4493,7 +4538,7 @@
           const targetCard = $("zone-" + jumpBtn.dataset.targetZone);
           if (targetCard) {
             targetCard.scrollIntoView({ behavior: "smooth", block: "center" });
-            targetCard.style.outline = "3px solid var(--yellow)";
+            targetCard.style.outline = "3px solid var(--accent)";
             setTimeout(() => { targetCard.style.outline = ""; }, 2500);
           }
           return;
