@@ -2,6 +2,10 @@
 
 import xml.etree.ElementTree as ET
 from pathlib import Path
+from urllib.parse import urlsplit
+
+import pytest
+
 from api import airspace_radar
 from api import _engine
 
@@ -215,4 +219,35 @@ def test_airspace_radar_browser_interaction():
             assert any(w in page.text_content("#tip-title") for w in ["İran", "Iran"])
         
         assert errors == []
+        browser.close()
+
+
+@pytest.mark.parametrize("has_zones", [False, True])
+def test_airspace_screen_text_is_in_english(launch_chromium, has_zones):
+    playwright = pytest.importorskip("playwright.sync_api")
+    public = Path(__file__).resolve().parents[1] / "public"
+    edition = {"date": "2026-10-20", "stories": [], "status": "ok", "market": {},
+               "airspace_radar": airspace_radar.load_radar(xml_text="") if has_zones else None}
+
+    def serve(route):
+        path = urlsplit(route.request.url).path
+        if path == "/api/briefing":
+            return route.fulfill(json=edition)
+        asset = public / (path.lstrip("/") or "index.html")
+        return route.fulfill(path=asset) if asset.is_file() else route.abort()
+
+    with playwright.sync_playwright() as driver:
+        browser = launch_chromium(driver)
+        page = browser.new_page(service_workers="block")
+        page.route("**/*", serve)
+        page.goto("https://airspace.test/", wait_until="networkidle")
+        page.click('.page-btn[data-page="airspace"]')
+        playwright.expect(page.locator("#stream .end")).to_have_text("— End of Airspace Radar —")
+        if has_zones:
+            playwright.expect(page.locator(".airspace-map-svg")).to_have_attribute("aria-label", "Active Conflict & Restricted Airspace Map")
+            playwright.expect(page.locator("#tip-title")).to_have_text("Airspace")
+            playwright.expect(page.locator("#tip-desc")).to_have_text("Restriction details")
+            playwright.expect(page.locator("#tip-jump-btn")).to_have_text("Go to details ↓")
+        else:
+            playwright.expect(page.locator("#stream .state")).to_have_text("No active airspace crisis bulletins found.")
         browser.close()
