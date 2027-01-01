@@ -318,6 +318,7 @@ def build_executive_digest(stories, market=None, radar=None, calendar=None):
         and s.get("headline")
     ]
     candidates = [s for s in eligible if not _is_publisher_promo(s)]
+    candidates.sort(key=lambda s: s.get("narrative_status") == "brief")      # a bare headline only when nothing better fits
     if not candidates:
         return {"status": "empty", "items": [], "pulse_tr": "", "pulse_en": ""}
 

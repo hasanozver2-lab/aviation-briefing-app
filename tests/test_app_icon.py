@@ -32,4 +32,5 @@ def test_png_sizes(name, size):
 
 def test_installed_app_fetches_the_new_icon_files():
     """The offline worker downloads its files again only when its own text changes."""
-    assert "reader.css?v=3" in (PUBLIC / "sw.js").read_text(encoding="utf-8")
+    version = re.search(r"reader\.css\?v=(\d+)", (PUBLIC / "sw.js").read_text(encoding="utf-8"))[1]
+    assert int(version) >= 3

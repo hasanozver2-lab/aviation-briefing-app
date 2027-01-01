@@ -9,7 +9,7 @@ const SHELL_ASSETS = [
   "./apple-touch-icon.png",
   "./icon-192.png",
   "./icon-512.png",
-  "./aviation/reader.css?v=3",
+  "./aviation/reader.css?v=4",
   "./aviation/share.png",
   "./aviation/wing.jpg",
   "./aviation/engine.jpg",

@@ -10,8 +10,8 @@
     "gemini-2.5-flash"
   ],
   "temperature": 0.2,
-  "request_timeout_seconds": 60,
-  "max_stories_per_call": 8,
+  "request_timeout_seconds": 90,
+  "max_stories_per_call": 12,
   "max_calls_per_run": 3,
   "retry": {
     "max_attempts": 4,

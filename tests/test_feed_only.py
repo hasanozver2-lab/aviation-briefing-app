@@ -288,7 +288,9 @@ def test_a_headline_only_summary_is_never_written_to_the_archive(tmp_path, monke
 
     run_pipeline.run(out_dir=tmp_path, now=NOW, api_key="k", narrate=narrate)
     archive = json.loads(next((tmp_path / "briefings").glob("2026-*.json")).read_text(encoding="utf-8"))
-    assert ("story-h", "publisher summary that must not be stored") in seen, "the model still receives the summary in memory"
+    assert seen == [], "a headline-only story is listed as a brief, without a model call"
+    listed = next(item for item in archive["stories"] if item["story_id"] == "story-h")
+    assert listed["narrative_status"] == "brief" and listed["headline"] == "Airline X opens base"
     assert all(item["source_description"] == "" for item in archive["stories"]), "nothing of the publisher's text reaches the archive file"
 
 
