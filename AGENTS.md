@@ -8,7 +8,7 @@ Bu proje, Türk Hava Yolları (THY) ve havacılık sektörü yöneticileri için
 - `public/` altında canlı PWA, `admin.html` ve `marketing/` bulunur. `static/` eski simgeler ve manifest için kullanılır.
   - `index.html`: iPhone ve mobil odaklı, THY kurumsal renklerinde (`#C70A0C`, `#FFFFFF`, `#000000`) 2 katmanlı (Top Summary + Detay Kartları) executive arayüz.
   - `manifest.json`: iOS Safari "Ana Ekrana Ekle" PWA manifesti.
-  - `icon.svg` / `icon-192.png`: THY temalı uygulama ikonu.
+  - `icon.svg` / `icon-192.png`: Siyah zeminde beyaz uçak kuyruğu, iki kırmızı satır. PNG'ler `icon.svg`'den üretilir, `index.html` içindeki `icon-brand` aynı çizimi kullanır.
 
 ## Geliştirme Kuralları
 - Stil ve renk paleti: THY Kırmızısı `#C70A0C`, Beyaz `#FFFFFF`, Siyah `#000000`.
