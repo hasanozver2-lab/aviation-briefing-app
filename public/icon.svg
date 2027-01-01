@@ -1,10 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <defs>
-    <linearGradient id="red" x2="78%" y2="88%">
-      <stop stop-color="#ff4549"/>
-      <stop offset="1" stop-color="#c70a0c"/>
-    </linearGradient>
-  </defs>
-  <path fill="url(#red)" d="M0 0h512v512H0z"/>
-  <path fill="#fff" transform="translate(88 88) scale(14)" d="M20.6 2.5c1.7-.7 2.2.3 1.5 2-.4 1-1.1 1.9-2.1 2.9l-4.4 4.1 1.1 8.6-1.9 1.6-3.6-7.1-4.7 3.8.1 3-1.2.9-1.6-3.2-3.2-1.6.9-1.3 3 .1 3.9-4.6L1.2 8l1.7-1.9 8.6 1.1L15.9 3c1.2-1 2.8-1.2 4.7-.5Z"/>
+  <path fill="#000" d="M0 0h512v512H0z"/>
+  <g transform="translate(256 256) scale(.92) translate(-256 -256)">
+    <path fill="#fff" d="M92 392C168 384 208 350 238 300L322 148Q334 120 364 120H420L372 392z"/>
+    <path fill="#c70a0c" d="M400.6 230H300v24h96.4zM392.5 276H256v24h132.3z"/>
+  </g>
 </svg>

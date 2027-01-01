@@ -30,8 +30,9 @@
   .brand,.mast-actions,.edition { display:flex; align-items:center; }
   .brand { gap:10px; min-width:0; }
   .brand>div { min-width:0; }
-  .app-mark { display:grid; place-items:center; flex:none; background:#c70a0c; color:white; width:42px; height:42px; border-radius:10px; }
-  .app-mark .glyph { width:27px; height:27px; }
+  .app-mark { display:grid; place-items:center; flex:none; background:#000; color:white; width:42px; height:42px; border-radius:10px; }
+  .app-mark .glyph { width:32px; height:32px; }
+  html[data-theme="dark"] .app-mark { background:#26272d; }
   .title { color:inherit; font:750 clamp(19px,5.5vw,26px)/1.12 var(--sans); letter-spacing:-.045em; }
   .edition, .mast #dateline { margin-top:4px; font:500 12px/1.35 var(--sans); color:var(--muted); letter-spacing:-.01em; }
   .mast #dateline { margin:0; text-align:left; }
@@ -203,7 +204,7 @@
   @media (max-width:420px) {
     .brand { gap:7px; }
     .app-mark { width:34px; height:34px; border-radius:9px; }
-    .app-mark .glyph { width:22px; height:22px; }
+    .app-mark .glyph { width:26px; height:26px; }
     .mast-actions { gap:1px; }
     .mast-actions { margin-right:-9px; }
   }

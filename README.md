@@ -13,7 +13,7 @@ Bu proje, havacılık sektörü ve  yöneticileri için hazırlanmış; son 48 s
    - Safari'nin alt ortasındaki **Paylaş (Kare + Yukarı Ok `⎋`)** simgesine dokunun.
    - Aşağı kaydırıp **"Ana Ekrana Ekle" (Add to Home Screen)** seçeneğini seçin.
    - Sağ üstteki **"Ekle"**ye basın.
-4. **Hazır!** Ana ekranınızda THY kırmızısı özel **Aviation Briefing** ikonu belirecektir. Üzerine dokunduğunuzda Safari çubuğu olmadan, tam ekran yerel bir iOS uygulaması gibi açılır.
+4. **Hazır!** Ana ekranınızda siyah zeminli, uçak kuyruklu **Aviation Briefing** ikonu belirecektir. Üzerine dokunduğunuzda Safari çubuğu olmadan, tam ekran yerel bir iOS uygulaması gibi açılır.
 
 ---
 
