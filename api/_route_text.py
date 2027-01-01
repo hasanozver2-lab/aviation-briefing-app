@@ -19,11 +19,11 @@ CARRIER_GAP = " | "
 ACTION_WORDS = set("""
 add adds added adjust adjusts announce announces announced appoint axe axes base bases begin begins boost boosts bring brings build builds cancel cancels
 celebrate celebrates commence commences confirm confirms connect connects consolidate consolidates cut cuts debut debuts delay delays deliver delivers deploy
-deploys double doubles drop drops end ends enhance enhances enter enters expand expands extend extends eye eyes file files form forms gain gains grow grows halt halts
+deploys discontinue discontinues double doubles drop drops end ends enhance enhances enter enters expand expands extend extends eye eyes file files form forms gain gains grow grows halt halts
 increase increases inaugurate inaugurates initiate initiates introduce introduces launch launches link links linking maintain maintains modify modifies move moves open opens
-operate operates outline outlines partner partners permanently plan plans planned postpone postpones prepare prepares pull pulls reduce reduces reinstate
-reinstates remove removes replace replaces restart restarts restore restores restructure restructures resume resumes return returns returned reveal reveals
-roll rolls say says schedule schedules scheduled select selects set sets sign signs start starts suspend suspends swap swaps switch switches target targets temporarily
+operate operates outline outlines partner partners permanently plan plans planned postpone postpones prepare prepares pull pulls rebalance rebalances reduce reduces reinstate
+reinstates remove removes replace replaces restart restarts restore restores restructure restructures resume resumes return returns returned reveal reveals revive revives
+roll rolls say says schedule schedules scheduled select selects set sets sign signs start starts suspend suspends swap swaps switch switches target targets temporarily terminate terminates
 trim trims unveil unveils update updates upgrade upgrades upgauge welcome welcomes will is are has have to
 """.split())
 ROUTE_NOUNS = set("""
@@ -35,7 +35,7 @@ a after ahead aircraft airline airlines airways airport airports airbus alliance
 cancellations carrier carriers change changes charter charters city-pair class connectivity daily direct domestic during early eff effective embraer equipment ever every
 expansion extra famous final first five flying following for four from full fleet global haul hiatus historic hour hours hub hubs in including increased increase increases
 inaugural initial international its jet jets late launching legacy long low major map marketing mid month months more new next nine no non northern of on one
-only other over partnership passenger per peak premium reciprocal reduction reductions regional returning schedule season sector seat seats second seven several
+only other over partnership passenger per peak premium reciprocal reduction reductions regional returning schedule season sector selected seat seats second seven several
 short six southern stop summer suspension systemwide taxes ten term that the their third this three time times transatlantic transpacific transborder trans
 tasman twice two ultra us u.s uk usa eu using various via way week weekly weeks when which why widebody narrowbody winter with year years york-based
 monday tuesday wednesday thursday friday saturday sunday january february march april may june july august september october november december jan feb mar apr

@@ -3186,10 +3186,10 @@
       const filter = state.routeFilter || "All";
       let visible = allMoves;
       if (filter === "NEW") visible = allMoves.filter(m => m.action === "NEW_ROUTE" || m.action === "RESUMPTION");
-      else if (filter === "CAPACITY") visible = allMoves.filter(m => m.action === "FREQ_BOOST" || m.action === "GAUGE_CHANGE");
+      else if (filter === "CAPACITY") visible = allMoves.filter(m => ["FREQ_BOOST", "GAUGE_CHANGE", "SCHEDULE_CHANGE"].includes(m.action));
       else if (filter === "RIVAL") visible = allMoves.filter(m => m.is_hub_rival);
       else if (filter === "XLR") visible = allMoves.filter(m => m.is_xlr);
-      else if (filter === "SUSPENSION") visible = allMoves.filter(m => m.action === "SUSPENSION");
+      else if (filter === "SUSPENSION") visible = allMoves.filter(m => ["SUSPENSION", "REDUCTION", "DELAY"].includes(m.action));
       else if (filter === "CODESHARE") visible = allMoves.filter(m => m.action === "CODESHARE");
 
       state.order = visible.map(m => m.story_card).filter(Boolean);
@@ -3205,7 +3205,7 @@
         </div>
         <div class="fleet-stat-card">
           <span class="fleet-stat-val" style="color:#a3cbff">${counts.capacity_boosts || 0}</span>
-          <span class="fleet-stat-label">Frequency &amp; Gauge Upgrades</span>
+          <span class="fleet-stat-label">Capacity &amp; Schedule Changes</span>
         </div>
         <div class="fleet-stat-card">
           <span class="fleet-stat-val" style="color:#F87171">${counts.hub_rival_moves || 0}</span>
@@ -3216,10 +3216,10 @@
       const filterOptions = [
         ["All", "All Moves", allMoves.length],
         ["NEW", "New & Resumed", counts.new_routes || 0],
-        ["CAPACITY", "Capacity & Gauge", counts.capacity_boosts || 0],
+        ["CAPACITY", "Capacity & Schedule", counts.capacity_boosts || 0],
         ["RIVAL", "Hub Rivals", counts.hub_rival_moves || 0],
         ["XLR", "A321XLR", counts.xlr_moves || 0],
-        ["SUSPENSION", "Suspensions", counts.suspensions || 0],
+        ["SUSPENSION", "Cuts & Delays", counts.suspensions || 0],
         ["CODESHARE", "Codeshares", counts.codeshares || 0]
       ].filter(([key, , cnt]) => key === "All" || cnt > 0);
 

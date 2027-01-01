@@ -8,8 +8,9 @@ suspensions, and codeshares) from verified briefing stories.
 import re
 
 try:
-    from . import _route_text
+    from . import _route_action, _route_text
 except ImportError:
+    import _route_action
     import _route_text
 
 ACTION_META = {
@@ -18,8 +19,15 @@ ACTION_META = {
     "FREQ_BOOST": {"label": "Frequency / Capacity Up", "badge": "CAPACITY UP", "tone": "pos"},
     "GAUGE_CHANGE": {"label": "Aircraft / Gauge Swap", "badge": "EQUIPMENT", "tone": "neutral"},
     "SUSPENSION": {"label": "Route Cut / Suspension", "badge": "SUSPENDED", "tone": "neg"},
+    "REDUCTION": {"label": "Frequency / Capacity Down", "badge": "CAPACITY DOWN", "tone": "neg"},
+    "DELAY": {"label": "Postponed Start", "badge": "DELAYED", "tone": "neg"},
+    "SCHEDULE_CHANGE": {"label": "Schedule / Routing Change", "badge": "SCHEDULE CHANGE", "tone": "neutral"},
     "CODESHARE": {"label": "Codeshare Expansion", "badge": "CODESHARE", "tone": "neutral"},
 }
+
+# The reader's filters show the same groups; keep renderRoutesPage in public/index.html in step.
+CAPACITY_ACTIONS = {"FREQ_BOOST", "GAUGE_CHANGE", "SCHEDULE_CHANGE"}
+CUT_ACTIONS = {"SUSPENSION", "REDUCTION", "DELAY"}
 
 ROUTE_SOURCES = {"aeroroutes", "routes online news", "routes online"}
 
@@ -112,27 +120,8 @@ def _extract_season(story):
 
 
 def _classify_action(story):
-    orig_title = str((story.get("original_source") or {}).get("title") or "")
-    headline = str(story.get("headline") or "")
-    lead = str(story.get("lead") or "")
-    head = f"{orig_title} {headline}".lower()
-    full = f"{head} {lead.lower()}"
-
-    if "codeshare" in head or "interline" in head:
-        return "CODESHARE"
-    if re.search(r"\b(?:cancels?|cancellation|cuts?|cutting|suspends?|suspension|axes|drops|ends)\b", head):
-        return "SUSPENSION"
-    if re.search(r"\b(?:resumes?|resumption|restores?|restarts?|returns?\s+to)\b", head):
-        return "RESUMPTION"
-    if re.search(r"\b(?:aircraft\s+changes|equipment\s+changes|to\s+deploy|deploys?|a321xlr\s+network|upgauges?|swaps?)\b", head):
-        return "GAUGE_CHANGE"
-    if re.search(r"\b(?:adds?|launches?|to\s+launch|new\s+routes?|new\s+nonstop|route\s+expansions?|third\s+route)\b", head):
-        return "NEW_ROUTE"
-    if re.search(r"\b(?:expands?|increases?|boosts?|doubles?|extends?|routing\s+changes|restructures?|capacity\s+increases|outlines\s+regional\s+expansion)\b", head):
-        if "nonstop" in full and ("launch" in full or "introduc" in full or "addition of" in full):
-            return "NEW_ROUTE"
-        return "FREQ_BOOST"
-    return None
+    source_title = (story.get("original_source") or {}).get("title")
+    return _route_action.classify(story.get("headline"), source_title, story.get("lead"))
 
 
 def is_commercial_route_story(story):
@@ -249,8 +238,8 @@ def build_route_radar(stories):
 
     counts = {
         "new_routes": sum(1 for m in moves if m["action"] in {"NEW_ROUTE", "RESUMPTION"}),
-        "capacity_boosts": sum(1 for m in moves if m["action"] in {"FREQ_BOOST", "GAUGE_CHANGE"}),
-        "suspensions": sum(1 for m in moves if m["action"] == "SUSPENSION"),
+        "capacity_boosts": sum(1 for m in moves if m["action"] in CAPACITY_ACTIONS),
+        "suspensions": sum(1 for m in moves if m["action"] in CUT_ACTIONS),
         "codeshares": sum(1 for m in moves if m["action"] == "CODESHARE"),
         "hub_rival_moves": sum(1 for m in moves if m["is_hub_rival"]),
         "xlr_moves": sum(1 for m in moves if m["is_xlr"]),
