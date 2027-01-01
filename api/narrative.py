@@ -224,16 +224,21 @@ def parse_narratives(response, expected_ids):
     return parsed
 
 
-def post_to_gemini(items, api_key, config):
-    """One HTTP request; falls back across configured models on HTTP 429 before raising for retry."""
+def post_to_gemini(items, api_key, config, silent_models):
+    """One answer from the first configured model that gives one; raises the last error for retry.
+
+    A model that does not answer in time is added to `silent_models` and not asked again in this run.
+    """
     payload = {
         "contents": [{"parts": [{"text": SYSTEM_PROMPT}, {"text": "ITEMS:\n" + json.dumps(items, ensure_ascii=False)}]}],
         "generationConfig": {"temperature": config["temperature"], "responseMimeType": "application/json"},
     }
     fallbacks = config.get("fallback_models") or ["gemini-3-flash-preview", "gemini-2.5-pro"]
     models = [config["model"]] + [m for m in fallbacks if m != config["model"]]
-    last_error = None
+    last_error = TimeoutError("no model answered in time")
     for model_name in models:
+        if model_name in silent_models:
+            continue
         request = urllib.request.Request(
             GEMINI_URL.format(model=model_name),
             data=json.dumps(payload).encode("utf-8"),
@@ -247,6 +252,9 @@ def post_to_gemini(items, api_key, config):
             if exc.code in {404, 429, 500, 503}:
                 continue
             raise
+        except OSError as exc:          # timeouts and connection errors
+            silent_models.add(model_name)
+            last_error = exc
     raise last_error
 
 
@@ -477,7 +485,8 @@ def fill_pending(stories, api_key, description_limit, config=None, post=None, sl
     Never raises for LLM trouble: failed stories keep narrative_status="pending".
     """
     config = config or load_narrative_config()
-    post = post or (lambda items: post_to_gemini(items, api_key, config))
+    silent_models = set()
+    post = post or (lambda items: post_to_gemini(items, api_key, config, silent_models))
     now_iso = (now or datetime.now(timezone.utc)).isoformat(timespec="seconds")
     # Stories without a narrative come first; then those whose stored narrative is in the wrong language (narratives written
     # before languages existed are English). A mismatched story keeps showing its old narrative until the new one arrives.
