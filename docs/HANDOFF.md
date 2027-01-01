@@ -217,3 +217,6 @@ Not: Saab GlobalEye ve Ukrayna saldırısı savunma haberi (karşılık gelen d�
 - **Seed rakamları kısmen doğrulanmış tahmin.** Doğrulama turu `reports/entity_seed_review.md` üzerinden.
 
 - **Yanıt vermeyen Gemini modeli (1 Ocak 2027):** Ücretsiz katmanda her modelin günde 20 istek hakkı var, saatlik tarama günde yaklaşık 45 istek kullanıyor. Hak bitince yedek modellere geçilir. Zaman aşımına uğrayan model artık aynı taramada bir daha denenmez, sıradakine geçilir (`post_to_gemini`, `silent_models`). Bu yapılmadan önce 16:21 UTC taraması aynı modeli dört kez bekledi ve 13 haberi yazamadı.
+
+- **Kısa haberler (1 Ocak 2027):** Yayıncısı yalnızca başlık veren haber (`basis: headline_only`, ücretli kaynak ya da 120 karakterden kısa metin) Gemini'ye gönderilmez, `narrative_status: "brief"` olur (`api/brief_stories.py`). Ekranda haberlerin altındaki "In brief" bölümünde yayıncının başlığı ve bağlantısıyla durur, kapakta yer almaz. "Breaking" olanlar listede kalır. Türkçe başlıklar çeviri gerektiği için Gemini'ye gitmeyi sürdürür. Metinli bir kaynak eklenirse haber yazılır. Daha önce yazılmış haber kısaya çevrilmez.
+- **İstek boyu:** Gemini isteği başına haber 8'den 12'ye, bekleme 60'tan 90 saniyeye çıktı (`config/narrative.json`). 12 haber `gemini-3.7-flash` ile 53 saniyede yazıldı.

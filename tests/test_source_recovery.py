@@ -22,7 +22,7 @@ def legacy(title=TITLE, publisher="Aviation Week"):
 
 def direct(title=TITLE):
     return {"story_id": "new-id", "headline": title, "published_at_iso": NOW.isoformat(),
-            "relevance_score": 60, "source_description": "Publisher summary",
+            "relevance_score": 60, "source_description": "Publisher summary of the event. " * 5,
             "original_source": {"title": title, "source_name": "Delta News Hub",
                                 "url": "https://news.delta.com/release"},
             "sources": [{"name": "Delta News Hub", "title": title, "url": "https://news.delta.com/release"}]}

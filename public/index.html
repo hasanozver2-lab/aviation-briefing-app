@@ -666,7 +666,7 @@
     @media (min-width: 700px) { .title { font-size: 46px; } .lead-story h2 { font-size: 32px; } }
     @media (prefers-reduced-motion: reduce) { .article, .drawer, .drawer-backdrop, #toast, .art-progress-bar, .skel-bar { transition: none; animation: none; } }
   </style>
-  <link rel="stylesheet" href="./aviation/reader.css?v=3">
+  <link rel="stylesheet" href="./aviation/reader.css?v=4">
 </head>
 <body>
   <svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs>
@@ -1747,6 +1747,8 @@
     function isBreaking(story) { return badgeSet(story).has("breaking"); }
     function isTopLevel(story) { return TOP_LEVELS.includes(story.level); }
     function isPending(story) { return story.narrative_status === "pending"; }
+    // The publisher gives only a headline: it is listed as a link, without a written story.
+    function isBrief(story) { return story.narrative_status === "brief"; }
     function langOf(story) { return story && story.language === "tr" ? "tr" : "en"; }
     function sourcesOf(story) { return Array.isArray(story.sources) ? story.sources : []; }
     function sourceCount(story) { return Math.max(Number(story.source_count) || 0, sourcesOf(story).length); }
@@ -2505,7 +2507,7 @@
             ${metrics.length ? `<span class="report-dps-bar">${metrics.map(m => `<span class="report-dp-chip">${escapeHtml(m)}</span>`).join("")}</span>` : ""}
           </button>
           <div class="release-links">
-            <button type="button" data-read-brief>Read brief</button>
+            ${isBrief(s) ? "" : `<button type="button" data-read-brief>Read brief</button>`}
             ${url ? `<a href="${url}" target="_blank" rel="noopener noreferrer">Publisher <svg class="glyph" aria-hidden="true" style="width:16px;height:16px"><path d="M5 19 19 5M6 5h13v13"/></svg></a>` : ""}
           </div></article>`;
       };
@@ -3278,7 +3280,9 @@
       if (query) items = items.filter(s => [s.headline, sourceName(s), sectionOf(s), s.lead, s.why_it_matters]
         .some(v => String(v || "").toLowerCase().includes(query)));
       if (!archive && !saved && state.newsSort === "latest") items = items.slice().sort(newestFirst);
-      state.order = items.slice();
+      const inBrief = saved ? [] : items.filter(s => isBrief(s) && !isBreaking(s) && publisherLink(s));
+      items = items.filter(s => !inBrief.includes(s));
+      state.order = [...items, ...inBrief];
       if (!$("focus").hidden) {
         const lead = renderFocus(stories);
         // Keep all stories in the reading order, but avoid repeating the cover at the head of the feed.
@@ -3307,7 +3311,8 @@
           </div>` : ""}
         </div>
         ${controls}
-        ${items.length ? `<section class="news-list">${items.map(newsRow).join("")}</section>` : `<div class="state" role="status">${empty}</div>`}
+        ${items.length ? `<section class="news-list">${items.map(newsRow).join("")}</section>` : inBrief.length ? "" : `<div class="state" role="status">${empty}</div>`}
+        ${inBrief.length ? `<section class="in-brief"><h3>In brief</h3><p>Headlines only. Each one opens at the publisher.</p><ul>${inBrief.map(briefRow).join("")}</ul></section>` : ""}
         ${!saved && !archive && !query ? renderOnboardingBanner() + renderWaitlistBanner() : ""}
         <div class="end">— End of briefing —</div>`;
     }
@@ -3343,8 +3348,14 @@
         </button>${bookmark(s)}</article>`;
     }
 
+    function briefRow(s) {
+      return `<li><a href="${publisherLink(s)}" target="_blank" rel="noopener noreferrer">
+        <span class="headline" lang="${langOf(s)}">${escapeHtml(s.headline)}</span>
+        <span class="byline">${escapeHtml([sourceName(s), s.published_at].filter(Boolean).join(" · "))}</span></a></li>`;
+    }
+
     function renderFocus(stories) {
-      const verified = stories.filter(s => !isUnverified(s));
+      const verified = stories.filter(s => !isUnverified(s) && !isBrief(s));
       const top = verified.filter(isTopLevel);
       const featured = (top.length ? top : verified).slice(0, 4);
       const covers = ["gate","wing","sky","sunset"];
@@ -3726,7 +3737,7 @@
           ${artImg}
           ${s.rival_move && s.rival_move.carrier ? `<div class="rival-corridor-box" lang="en"><strong>Competitor &amp; Hub Watch:</strong> <button type="button" class="entity-inline-btn" data-entity-dossier="${escapeHtml(s.rival_move.carrier)}">${escapeHtml(s.rival_move.carrier)} ↗</button> — ${escapeHtml(s.rival_move.corridor_en || s.rival_move.corridor || "")}</div>` : ""}
           ${s.is_flash_alert ? `<div class="flash-alert-banner" lang="en"><strong>Sector Radar (Flash Signal):</strong> Rapid development from verified aviation industry sources.</div>` : ""}
-          ${s.basis === "headline_only" ? `<p class="art-src" lang="en">Based on the publisher's headline and short summary only; no figures beyond the source's own.</p>` : ""}
+          ${isBrief(s) ? `<p class="art-src" lang="en">Only the headline is available here. Open the publisher for the full story.</p>` : s.basis === "headline_only" ? `<p class="art-src" lang="en">Based on the publisher's headline and short summary only; no figures beyond the source's own.</p>` : ""}
           ${isUnverified(s) ? `<p class="art-src" lang="en">This collected headline has not been independently checked. No verified publisher link or analysis is available; please check the named publisher yourself.</p>` : ""}
           ${isPending(s) ? `<p class="art-pending" lang="en">Analysis pending — the written analysis appears after the next update.</p>` : ""}
           ${leadHtml}

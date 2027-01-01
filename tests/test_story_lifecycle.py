@@ -18,6 +18,9 @@ NOW = datetime(2026, 10, 16, 9, 0, tzinfo=UTC)          # 12:00 in Istanbul
 HOUR = timedelta(hours=1)
 CONFIG = story_lifecycle.load_badges_config()
 
+# A publisher text long enough to write a story from; without one the story would only be listed as a brief.
+PUBLISHER_TEXT = "The airline signed the agreement on Friday and expects the first delivery next year. " * 2
+
 
 def story(url="https://example.com/thy-cfm", headline="THY signs engine deal", score=40.0, publishers=("Wire A",),
           published=NOW - HOUR, title=None, event_type="geopolitics_airspace"):
@@ -28,6 +31,7 @@ def story(url="https://example.com/thy-cfm", headline="THY signs engine deal", s
         "original_source": {"title": title or headline, "source_name": publishers[0], "url": url},
         "relevance_score": score, "sources": sources, "source_count": len(set(publishers)),
         "published_at_iso": story_lifecycle.to_iso(published), "detailed_analysis": ["first analysis"],
+        "article_body": PUBLISHER_TEXT,
     }
 
 

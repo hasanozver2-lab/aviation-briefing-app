@@ -17,6 +17,8 @@ HOUR = timedelta(hours=1)
 V2 = story_lifecycle.load_relevance_config("v2")
 LEVELS = V2["levels"]
 SELECTION = V2["selection"]
+# A publisher text long enough to write a story from; without one the story would only be listed as a brief.
+PUBLISHER_TEXT = "The airline signed the agreement on Friday and expects the first delivery next year. " * 2
 
 
 def story(score, name=None, url=None, narrative="pending"):
@@ -26,6 +28,7 @@ def story(score, name=None, url=None, narrative="pending"):
     return {
         "id": story_id, "story_id": story_id, "section": "Route news", "region_section": "Europe", "headline": name,
         "event_type": None, "relevance_score": score, "narrative_status": narrative, "lead": "l",
+        "article_body": PUBLISHER_TEXT,
         "original_source": {"url": url, "title": f"{name} unique{abs(hash(name)) % 10**6}", "source_name": "Wire"},
         "sources": [{"name": "Wire", "url": url, "title": f"{name} unique{abs(hash(name)) % 10**6}"}], "source_count": 1,
         "published_at_iso": story_lifecycle.to_iso(NOW - HOUR),

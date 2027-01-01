@@ -19,6 +19,7 @@ PROJECT_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_DIR))
 
 from api import _engine
+from api import brief_stories
 from api import briefing_store
 from api import narrative
 from api import source_catalog
@@ -206,7 +207,7 @@ def plan_files(collected, collection_error, read, now, api_key, narrate=narrativ
             for story in eligible_for_narrative:
                 if int(story.get("narrative_version") or 1) < narrative.NARRATIVE_SCHEMA_VERSION:
                     story["narrative_status"] = "pending"
-        report = narrate(eligible_for_narrative, api_key, description_limit, now=now)
+        report = narrate(brief_stories.split_off(eligible_for_narrative), api_key, description_limit, now=now)
         for story in day["stories"]:
             if story.get("basis") == HEADLINE_ONLY:
                 story["source_description"] = ""
