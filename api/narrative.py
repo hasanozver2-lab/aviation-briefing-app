@@ -9,6 +9,8 @@ tried again on the next run. Scores, badges, ordering and the archive never depe
 import json
 import ssl
 import time
+import unicodedata
+from difflib import SequenceMatcher
 import urllib.error
 import urllib.request
 from datetime import datetime, timezone
@@ -41,6 +43,7 @@ def load_narrative_config():
 SYSTEM_PROMPT = """You write authoritative, Financial-Times and Aviation-Week grade executive intelligence briefs for global aviation leaders (network planning, fleet strategy, airline finance, MRO, airports, and leasing).
 Rules:
 - Use ONLY facts present in the provided items (including corroborating_headlines when present). Never invent figures, names, fleets, routes, or operators.
+- Name a person only when the item itself names that person. Never add an office holder from memory: write "the US President" or "the airline's CEO" when the item gives no name.
 - Copy numbers, percentages, currencies, flight frequencies, and capacities accurately and keep comparative figures together (for example airport A versus airport B, or revenue growth versus fuel cost change).
 - When `corroborating_headlines` lists multiple publishers covering the same event from complementary angles (e.g., an official airline release and a financial wire), synthesize all confirmed facts cohesively.
 - Do not attribute anything to a carrier that the item does not name. The analysis is global; do not single out any one airline.
@@ -265,6 +268,7 @@ def _retry_after(error):
 
 BASIS_HEADLINE_ONLY = "headline_only"
 NARRATIVE_SCHEMA_VERSION = 2
+NARRATIVE_TEXT_FIELDS = ("headline", "lead", "why_it_matters", "strategic_impact", "detailed_analysis", "market_exposure")
 NUMBER_PATTERN = re.compile(r"\d+(?:[.,]\d+)*")
 SENTENCE_SPLIT = re.compile(r"(?<=[.!?])\s+")
 WORD_NUMBER_MAP = {
@@ -330,6 +334,105 @@ def sanitize_headline_only(fields, source_text):
     return clean, removed
 
 
+OFFICES = (
+    r"(?:Vice )?President", r"Prime Minister", r"Minister", r"Secretary[- ]General", r"Secretary", r"Administrator", r"Governor", r"Senator",
+    r"Commissioner", r"Director[- ]General", r"Chair(?:man|woman|person)?", r"CEO", r"CFO", r"COO", r"CCO",
+    r"Chief (?:Executive|Financial|Operating|Commercial)(?: Officer)?",
+)
+NAME_WORD = r"[^\W\d_a-zß-öø-ÿ][\w’'-]*[^\W\d_]"
+OFFICE_AND_NAME = re.compile(rf"\b(?P<office>{'|'.join(OFFICES)})(?P<name>(?: {NAME_WORD}){{1,3}})")
+NOT_NAMES = {"general", "officer", "executive", "and", "of"}
+POSSESSIVE = re.compile(r"['’]s$")
+# Chemezov and Çemezov are one person; Biden and Trump are not.
+SAME_NAME_SIMILARITY = 0.8
+ARTICLE_NOT_NEEDED_AFTER = {"the", "a", "an", "its", "their", "his", "her", "and", "or", "as", "new", "former", "acting"}
+
+
+def _plain_words(text):
+    """Lower-case words without accents and apostrophes, so spelling variants of a name can be compared."""
+    folded = unicodedata.normalize("NFKD", str(text).replace("ı", "i").replace("’", "").replace("'", ""))
+    return re.findall(r"[^\W\d_]+", "".join(ch for ch in folded if not unicodedata.combining(ch)).lower())
+
+
+def _is_known_name(words, known):
+    if any(word in known or word in NOT_NAMES for word in words):
+        return True
+    return any(SequenceMatcher(None, word, other).ratio() >= SAME_NAME_SIMILARITY for word in words for other in known)
+
+
+def _without_invented_names(text, known, invented):
+    """Drop a name after an office when no source gives it; "President X has signed" becomes "The President has signed"."""
+    def replace(match):
+        name = match["name"].strip()
+        words = _plain_words(POSSESSIVE.sub("", name))
+        if not words or _is_known_name(words, known):
+            return match[0]
+        invented.update(words)
+        before = text[:match.start()].rstrip()
+        previous = before.rsplit(None, 1)[-1] if before else ""
+        is_start = not previous or previous[-1] in ".!?"
+        needs_article = is_start or (previous[0].islower() and previous.lower() not in ARTICLE_NOT_NEEDED_AFTER)
+        article = "" if not needs_article else "The " if is_start else "the "
+        return article + match["office"] + ("'s" if POSSESSIVE.search(name) else "")
+    return OFFICE_AND_NAME.sub(replace, text)
+
+
+def remove_invented_names(fields, source_text, title):
+    """Returns (fields, number_of_changed_pieces). The model fills in office holders from memory, and that memory is out of date.
+
+    Headlines are written in title case, where "CEO Warns" looks like a name. They are only checked for names already found in the text.
+    """
+    known, invented = set(_plain_words(source_text)), set()
+    clean = dict(fields)
+    text_keys, list_keys = ("lead", "why_it_matters", "strategic_impact"), ("detailed_analysis",)
+    for key in text_keys:
+        clean[key] = _without_invented_names(clean.get(key) or "", known, invented)
+    for key in list_keys:
+        clean[key] = [_without_invented_names(item, known, invented) for item in clean.get(key) or []]
+    clean["market_exposure"] = [{**item, "details": _without_invented_names(item.get("details") or "", known, invented)} for item in clean.get("market_exposure") or []]
+    if not invented:
+        return fields, 0
+
+    def is_clean(text):
+        return not invented.intersection(_plain_words(text))
+
+    def keep(text):
+        return " ".join(sentence for sentence in SENTENCE_SPLIT.split(text) if is_clean(sentence))
+
+    for key in text_keys:
+        clean[key] = keep(clean[key])
+    for key in list_keys:
+        clean[key] = [kept for kept in map(keep, clean[key]) if kept]
+    clean["market_exposure"] = [{**item, "details": keep(item["details"])} for item in clean["market_exposure"]]
+    clean["lead"] = clean["lead"] or title
+    if not is_clean(clean.get("headline") or ""):
+        clean["headline"] = title
+    before = [fields.get(key) for key in ("headline", *text_keys)] + [*(fields.get("detailed_analysis") or []), *(item.get("details") for item in fields.get("market_exposure") or [])]
+    after = {*(clean.get(key) for key in ("headline", *text_keys)), *clean["detailed_analysis"], *(item["details"] for item in clean["market_exposure"])}
+    return clean, sum(1 for text in before if text and text not in after)
+
+
+def _source_title(story):
+    return (story.get("original_source") or {}).get("title") or story.get("headline", "")
+
+
+def _source_text(story):
+    """Everything the publishers wrote about the story that is still stored."""
+    titles = " ".join(str(s.get("title", "")) for s in (story.get("sources") or []) if isinstance(s, dict))
+    return f"{_source_title(story)} {titles} {story.get('source_description', '')} {story.get('article_body', '')} {story.get('description', '')}"
+
+
+def correct_stored_names(story):
+    """Repair a published story. Without the publisher's text a name cannot be judged, so such a story is left alone."""
+    has_source_text = story.get("basis") != BASIS_HEADLINE_ONLY and (story.get("source_description") or story.get("article_body"))
+    if story.get("narrative_status") != NARRATIVE_DONE or not has_source_text:
+        return 0
+    clean, removed = remove_invented_names(story, _source_text(story), _source_title(story))
+    if removed:
+        story.update({key: clean[key] for key in NARRATIVE_TEXT_FIELDS})
+    return removed
+
+
 def written_language(fields, target):
     """The language a narrative is really in. The model sometimes answers a Turkish source in Turkish although English was asked for."""
     body = " ".join([fields.get("lead") or "", *(fields.get("detailed_analysis") or []), fields.get("why_it_matters") or ""])
@@ -359,6 +462,9 @@ def fill_pending(stories, api_key, description_limit, config=None, post=None, sl
         key=lambda s: (s.get("narrative_status") == NARRATIVE_DONE, -float(s.get("relevance_score", 0)), s["story_id"]),
     )
     report = {"calls": 0, "narrated": 0, "rewritten": 0, "pending": sum(1 for s in pending if s.get("narrative_status") != NARRATIVE_DONE), "error": ""}
+    names_removed = sum(correct_stored_names(story) for story in stories)
+    if names_removed:
+        report["names_removed"] = names_removed
     if not pending:
         return report
     if not api_key:
@@ -384,7 +490,7 @@ def fill_pending(stories, api_key, description_limit, config=None, post=None, sl
             fields = parsed.get(story["story_id"])
             if fields:
                 is_headline_only = story.get("basis") == BASIS_HEADLINE_ONLY
-                title = (story.get("original_source") or {}).get("title") or story.get("headline", "")
+                title = _source_title(story)
                 if is_headline_only:
                     source_context = f"{title} {story.get('source_description', '')}"
                     fields, removed = sanitize_headline_only(fields, source_context)
@@ -395,16 +501,16 @@ def fill_pending(stories, api_key, description_limit, config=None, post=None, sl
                         report["numbers_removed"] = report.get("numbers_removed", 0) + 1
                 else:
                     # Enforce number grounding on regular stories when the source provides verified figures
-                    corroborated_titles = " ".join(
-                        str(s.get("title", "")) for s in (story.get("sources") or []) if isinstance(s, dict)
-                    )
-                    source_body = f"{title} {corroborated_titles} {story.get('source_description', '')} {story.get('article_body', '')} {story.get('description', '')}"
+                    source_body = _source_text(story)
                     source_nums = grounded_numbers(source_body)
                     if source_nums:
                         fields, _ = sanitize_headline_only(fields, source_body)
                         fields["lead"] = fields["lead"] or title
                         if has_ungrounded_number(fields["headline"], source_nums):
                             fields["headline"] = title
+                fields, removed = remove_invented_names(fields, _source_text(story), title)
+                if removed:
+                    report["names_removed"] = report.get("names_removed", 0) + removed
             was_rewrite = story.get("narrative_status") == NARRATIVE_DONE
             target = language.story_language(story)
             if fields and was_rewrite and written_language(fields, target) != target:
