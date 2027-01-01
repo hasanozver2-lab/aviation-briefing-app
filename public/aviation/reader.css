@@ -53,7 +53,7 @@
   .stale { border-left:4px solid #df8d18; }
   /* The tab bar is part of the screen edge and grows into the home indicator area. */
   .mast .page-nav, html[data-theme="dark"] .mast .page-nav {
-    position:fixed; bottom:0; left:0; right:0; margin:0; grid-template-columns:repeat(5,minmax(0,1fr));
+    position:fixed; bottom:0; left:0; right:0; margin:0; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr);
     padding:5px 8px calc(5px + env(safe-area-inset-bottom)); background:var(--glass); backdrop-filter:blur(24px);
     -webkit-backdrop-filter:blur(24px); border:0; border-top:1px solid var(--rule); z-index:60;
   }

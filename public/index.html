@@ -666,7 +666,7 @@
     @media (min-width: 700px) { .title { font-size: 46px; } .lead-story h2 { font-size: 32px; } }
     @media (prefers-reduced-motion: reduce) { .article, .drawer, .drawer-backdrop, #toast, .art-progress-bar, .skel-bar { transition: none; animation: none; } }
   </style>
-  <link rel="stylesheet" href="./aviation/reader.css">
+  <link rel="stylesheet" href="./aviation/reader.css?v=2">
 </head>
 <body>
   <svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs>
@@ -676,6 +676,7 @@
     <symbol id="icon-share" viewBox="0 0 24 24"><path d="M8 9H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2h-3M12 15V2M8 6l4-4 4 4"/></symbol>
     <symbol id="icon-briefing" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 8h10M7 12h4m-4 4h4m3-4h3v4h-3z"/></symbol>
     <symbol id="icon-reports" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 16v-3m4 3V8m4 8v-6"/></symbol>
+    <symbol id="icon-routes" viewBox="0 0 24 24"><circle cx="5.5" cy="18" r="2.5"/><circle cx="18.5" cy="6" r="2.5"/><path d="M8 18h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7"/></symbol>
     <symbol id="icon-airspace" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M17 12a5 5 0 1 1-5-5m0 5 7-7"/><circle cx="12" cy="12" r="1"/></symbol>
     <symbol id="icon-archive" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M7 14h2m4 0h2m-8 3h2"/></symbol>
     <symbol id="icon-saved" viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-4.4L5 21Z"/></symbol>
@@ -799,6 +800,7 @@
       <nav class="page-nav" aria-label="Briefing sections">
         <button class="page-btn" type="button" data-page="briefing" aria-pressed="true"><svg class="glyph" aria-hidden="true"><use href="#icon-briefing"/></svg><span>Briefing</span><span class="page-cnt" id="nav-briefing-count">0</span></button>
         <button class="page-btn" type="button" data-page="reports" aria-pressed="false"><svg class="glyph" aria-hidden="true"><use href="#icon-reports"/></svg><span>Reports</span><span class="page-cnt" id="nav-reports-count">0</span></button>
+        <button class="page-btn" type="button" data-page="routes" aria-pressed="false"><svg class="glyph" aria-hidden="true"><use href="#icon-routes"/></svg><span>Routes</span></button>
         <button class="page-btn" type="button" data-page="airspace" aria-pressed="false"><svg class="glyph" aria-hidden="true"><use href="#icon-airspace"/></svg><span>Radar</span><span class="page-cnt" id="nav-airspace-count">0</span></button>
         <button class="page-btn" type="button" data-page="archive" aria-pressed="false"><svg class="glyph" aria-hidden="true"><use href="#icon-archive"/></svg><span>Archive</span></button>
         <button class="page-btn" type="button" id="quick-saved" aria-pressed="false"><svg class="glyph" aria-hidden="true"><use href="#icon-saved"/></svg><span>Saved</span></button>
@@ -2586,9 +2588,7 @@
     function renderTrafficPanel(traffic) {
       if (!traffic) return "";
       const isAirspacePage = state.page === "airspace";
-      const rMoves = state.data && state.data.route_radar ? (state.data.route_radar.total_moves || 0) : 0;
-      const routeBtn = (!isAirspacePage && rMoves > 0) ? `<button class="traffic-link-btn" type="button" data-page="routes">Routes (${rMoves}) ↗</button>` : "";
-      const actionBtn = isAirspacePage ? "" : `${routeBtn}<button class="traffic-link-btn" type="button" data-page="airspace">${escapeHtml(t("traffic_airspace_btn"))}</button>`;
+      const actionBtn = isAirspacePage ? "" : `<button class="traffic-link-btn" type="button" data-page="airspace">${escapeHtml(t("traffic_airspace_btn"))}</button>`;
       const isTr = state.uiLang === "tr";
       if (traffic.status === "unavailable" || traffic.is_estimate || traffic.data_type === "modelled_estimate") {
         // Hide empty traffic-panel notice when no verified flight feed is connected
