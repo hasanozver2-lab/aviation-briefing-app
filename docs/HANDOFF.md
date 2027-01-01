@@ -215,3 +215,5 @@ Not: Saab GlobalEye ve Ukrayna saldırısı savunma haberi (karşılık gelen d�
 - **Eski tek çağrılı yol:** `_engine.run_pipeline(mode)` / `generate_briefing_with_gemini` yalnızca yerel bakım için duruyor, zamanlanmış hat `collect_run` + `narrative` kullanıyor; kaldırılabilir.
 - **Gereksiz iki Vercel projesi:** `aviation-briefing-app-5w38` ve `aviation-briefing-app` aynı depoyu yayınlıyor; amaçları belirsiz, silinmedi (sahibi karar verecek; Vercel erişimi yok).
 - **Seed rakamları kısmen doğrulanmış tahmin.** Doğrulama turu `reports/entity_seed_review.md` üzerinden.
+
+- **Yanıt vermeyen Gemini modeli (1 Ocak 2027):** Ücretsiz katmanda her modelin günde 20 istek hakkı var, saatlik tarama günde yaklaşık 45 istek kullanıyor. Hak bitince yedek modellere geçilir. Zaman aşımına uğrayan model artık aynı taramada bir daha denenmez, sıradakine geçilir (`post_to_gemini`, `silent_models`). Bu yapılmadan önce 16:21 UTC taraması aynı modeli dört kez bekledi ve 13 haberi yazamadı.
