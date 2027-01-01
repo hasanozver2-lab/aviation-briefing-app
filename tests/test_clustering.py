@@ -158,3 +158,33 @@ def test_signals_need_compatible_event_types():
     assert groups([a, b]) == []
     b["event_type"] = None
     assert len(groups([a, b])) == 1
+
+
+def test_headlines_about_different_airlines_are_different_stories():
+    """Both pairs were one story in the briefing of 1 January 2027."""
+    emergencies = [
+        article("American Airlines 737 Declares Emergency As Pilots Shut Down Engine Stuck At High Thrust", "Simple Flying"),
+        article("Ryanair Flight Brussels-Cork Declares Emergency", "Aviation24", hours=1),
+    ]
+    widebodies = [
+        article("Turkish Airlines switches batch of A350s to -1000 variant and expands A350F order", "FlightGlobal",
+                description="Turkish Airlines is converting 25 Airbus A350-900 orders to the A350-1000 and adds 10 A350F freighters."),
+        article("Air Europa and AerCap form ‘innovative’ alliance to finance up to 17 A350s", "FlightGlobal 2", hours=1,
+                description="Air Europa, part-owned by Turkish Airlines, and AerCap will finance 17 Airbus A350-900 aircraft."),
+    ]
+    assert groups(emergencies) == [] and groups(widebodies) == []
+
+
+def test_a_list_of_many_airlines_does_not_join_the_news_of_one_of_them():
+    closures = article("Airlines that ended operations in 2026", "Flightradar24", description=(
+        "Aer Lingus, Etihad Airways, Korean Air, Lufthansa, SpiceJet and JetBlue feature in a year of closures, with the Boeing 787-9 and A321neo among the aircraft."))
+    route = article("Korean Air NS27 Istanbul Service Increases", "AeroRoutes", hours=1, description="Korean Air adds Boeing 787-9 flights to Istanbul.")
+    assert groups([closures, route]) == []
+
+
+def test_an_airline_and_its_group_can_still_report_one_story():
+    stories = [
+        article("British Airways suspends Heathrow flights after Terminal 5 baggage collapse", "Wire A"),
+        article("IAG suspends Heathrow flights after baggage collapse", "Wire B", hours=1),
+    ]
+    assert len(groups(stories)) == 1

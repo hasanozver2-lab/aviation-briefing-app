@@ -3,11 +3,13 @@
 import html
 import json
 import re
+from functools import lru_cache
 from pathlib import Path
 
 try:
-    from . import source_registry, text_match
+    from . import entities as entity_matching, source_registry, text_match
 except ImportError:
+    import entities as entity_matching
     import source_registry
     import text_match
 
@@ -175,6 +177,30 @@ def _shares_carrier_earnings(left, right, config):
     return len(shared_context) >= 1 or ("quarterly" in (left_title | right_title) and (left.get("event_type") == "airline_financials" or right.get("event_type") == "airline_financials"))
 
 
+@lru_cache(maxsize=1)
+def _entity_index():
+    return entity_matching.EntityIndex.from_csv()
+
+
+@lru_cache(maxsize=4096)
+def _title_airlines(title):
+    """Airlines named in a title, each under its group so that British Airways and IAG agree."""
+    found = _entity_index().find(title)
+    return frozenset(item.get("group_entity_id") or item["entity_id"] for item in found["carriers"]) | frozenset(item["entity_id"] for item in found["groups"])
+
+
+def _is_airline_list(article, airlines, config):
+    carriers = (article.get("entities") or {}).get("carriers", [])
+    return not airlines and len(carriers) > config["max_carriers_per_story"]
+
+
+def _have_different_subjects(left, right, config):
+    left_airlines, right_airlines = _title_airlines(left.get("title", "")), _title_airlines(right.get("title", ""))
+    if left_airlines and right_airlines:
+        return not left_airlines & right_airlines
+    return _is_airline_list(left, left_airlines, config) or _is_airline_list(right, right_airlines, config)
+
+
 def same_story(left, right, config):
     window = config["window_hours"] * 3600
     if abs(left.get("timestamp", 0) - right.get("timestamp", 0)) > window:
@@ -183,6 +209,10 @@ def same_story(left, right, config):
         return True
     if is_roundup(left, config) or is_roundup(right, config):
         return False
+    return _share_evidence(left, right, config) and not _have_different_subjects(left, right, config)
+
+
+def _share_evidence(left, right, config):
     if compatible_types(left, right) and _shares_carrier_and_variant(left, right, config):
         return True
     if compatible_types(left, right) and _shares_variant_milestone(left, right, config):
