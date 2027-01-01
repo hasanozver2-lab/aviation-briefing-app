@@ -256,6 +256,7 @@ def run(out_dir=None, now=None, api_key=None, narrate=narrative.fill_pending, fo
     try:
         files, report = plan_files(collected, collection_error, reader, now, api_key, narrate, retry, upgrade_narratives=upgrade_narratives)
         print(f"Narratives: calls={report['calls']} narrated={report['narrated']} pending={report['pending']}"
+              + (f" names_removed={report['names_removed']}" if report.get("names_removed") else "")
               + (f" (LLM unavailable: {report['error']}; will retry next run)" if report["error"] else ""))
         if not files:
             print("Nothing changed; no commit.")
