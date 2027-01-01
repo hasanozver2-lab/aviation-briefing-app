@@ -52,13 +52,28 @@ window.marketing = (() => {
     return link.href;
   }
 
+  // Short links keep channel, medium, photo, day and story in the code itself. api/_short_link.py reads the same letters.
+  const channelCodes = {linkedin:"l",x_twitter:"x",instagram:"i",whatsapp:"w",telegram:"t",reddit:"r",facebook:"f",
+    newsletter:"n",google:"g",producthunt:"p",university:"u",partner:"b",other:"o",direct:"d"};
+  const mediumCodes = {social:"s",qr:"q",email:"e"};
+  const photoCodes = {wing:"w",gate:"g",engine:"e",runway:"r",sunset:"s",sky:"k"};
+  const DAY = 86400000, FIRST_DAY = Date.parse("2026-01-01");
+  function shortLink(channel, campaign, medium, photo, story, date) {
+    const days = (Date.parse(date)-FIRST_DAY)/DAY;
+    const id = /^story-([0-9a-f]{6})[0-9a-f]*$/.exec(story);
+    if (!(days>=0) || (story && !id)) return tracked(channel,campaign,medium,story,date);
+    const code = channelCodes[channel]+mediumCodes[medium]+photoCodes[photo]+days.toString(36).padStart(3,"0")+(id?id[1]:"");
+    const name = slug(campaign);
+    return home+"s/"+code+(name==="aviation-"+date?"":"/"+name);
+  }
+
   // Source edition and language-specific editorial templates.
   let stories = [], edition = "", language = "tr", mailLang = "tr", loaded = false;
   let postId = "", mailId = "", restored = null, plannerMode = "", plans = [];
   const generic = {id:"", publisher:"Aviation Briefing", title:"", date:""};
   const current = () => restored || stories.find(s=>s.id === val("mc-story")) || generic;
   const medium = () => val("mc-channel")==="newsletter" ? "email" : "social";
-  const url = qr => tracked(val("mc-channel"), val("mc-campaign"), qr?"qr":medium(),current().id,current().date);
+  const url = qr => shortLink(val("mc-channel"), val("mc-campaign"), qr?"qr":medium(), val("mc-photo"), current().id, current().date||edition);
   const fullPost = () => val("mc-text").trim()+"\n\n"+url(false);
   function articles(data) {
     const seen = new Set();
@@ -159,14 +174,16 @@ window.marketing = (() => {
     const shade=c.createLinearGradient(0,0,0,h);
     [[0,.68],[.27,.07],[.54,.56],[.85,.94],[1,.99]].forEach(([n,a])=>shade.addColorStop(n,`rgba(4,14,32,${a})`));
     c.fillStyle=shade; c.fillRect(0,0,w,h);
-    const x=wide?50:62, top=tall?174:52, qr=wide?176:218, bottom=h-(tall?185:wide?40:52);
+    const withQr=$("mc-card-qr").checked;
+    const x=wide?50:62, top=tall?174:52, bottom=h-(tall?185:wide?40:52);
+    const qr=!withQr?0:wide?176:218, footer=withQr?qr:110;
     c.fillStyle="#e21e2b";c.beginPath();c.roundRect(x,top,64,64,17);c.fill();
     c.save();c.translate(x+32,top+31);c.rotate(Math.PI/4);c.fillStyle="white";
     c.beginPath();c.moveTo(0,-23);
     for(const p of [[4,-17],[4,-5],[21,6],[21,11],[4,6],[3,15],[10,20],[10,23],[0,20],[-10,23],[-10,20],[-3,15],[-4,6],[-21,11],[-21,6],[-4,-5],[-4,-17]]) c.lineTo(...p);
     c.fill();c.restore();
     c.fillStyle="white";c.font="bold 38px Arial"; c.fillText("Aviation Briefing",x+82,top+46);
-    const width=wide?w-2*x-qr-32:w-2*x;
+    const width=wide&&withQr?w-2*x-qr-32:w-2*x;
     const title=val("mc-title").trim()||"Aviation Briefing";
     let size=wide?56:72, lines;
     for(;size>=24;size-=2) {
@@ -179,7 +196,7 @@ window.marketing = (() => {
       }
       if(lines.length*size*1.13 < (wide?258:tall?690:450)) break;
     }
-    const baseline=bottom-(wide?78:qr+55);
+    const baseline=bottom-(wide?78:footer+55);
     let y=baseline-(lines.length-1)*size*1.13;
     for(const line of lines) {c.fillText(line,x,y,width);y+=size*1.13;}
     c.fillStyle="#ff3646";c.fillRect(x,baseline+30,75,7);
@@ -187,7 +204,11 @@ window.marketing = (() => {
     const s=current();
     const source=[s.publisher, s.date || (s.id?"":edition)].filter(Boolean).join("   /   ");
     c.fillText(source,x,bottom-(wide?0:83),w-x*2-qr-20);
-    if(!wide) {c.font="28px Arial";c.fillText(language==="tr"?"Bülteni okumak için okut  →":"Scan to read the briefing  →",x,bottom-34);}
+    const where=val("mc-channel")==="instagram"?1:0;
+    const pointer=withQr?["Bülteni okumak için okut","Scan to read the briefing"]:
+      [["Haberin bağlantısı gönderide","Haberin bağlantısı profilde"][where],["Open the link in the post","Open the link in the profile"][where]];
+    if(!wide) {c.font="28px Arial";c.fillText(pointer[language==="tr"?0:1],x,bottom-34);}
+    if(!withQr) return;
     c.imageSmoothingEnabled=false;
     c.drawImage($("mc-qr"),w-x-qr,bottom-qr,qr,qr);
   }
@@ -199,7 +220,13 @@ window.marketing = (() => {
       img.onload=draw;
       img.src="/aviation/"+id+".jpg";
     }
-    label("mc-url",url(false));
+    const s=current();
+    label("mc-url",url(false).replace("https://",""));
+    $("mc-open").href=url(false);
+    $("link-photo").src="/aviation/"+id+".jpg";
+    label("link-title",s.id?stories.find(row=>row.id===s.id)?.title||s.title:"Aviation Briefing");
+    label("link-goal",s.id?"bu habere":"uygulamaya");
+    $("link-note").hidden=val("mc-channel")!=="instagram";
     label("mc-count",Array.from(fullPost()).length+" karakter · link dahil");
     paintQr($("mc-qr"),url(true));
     draw();
@@ -223,7 +250,7 @@ window.marketing = (() => {
   $("mc-text").oninput=()=>label("mc-count",Array.from(fullPost()).length+" karakter · link dahil");
   $("mc-campaign").oninput=redraw;
   $("mc-campaign").onchange=()=>put("mc-campaign",slug(val("mc-campaign")));
-  $("mc-format").onchange=$("mc-photo").onchange=redraw;
+  $("mc-format").onchange=$("mc-photo").onchange=$("mc-card-qr").onchange=redraw;
   click("mc-generate",generate);
   document.querySelectorAll("[data-lang]").forEach(b=>b.onclick=()=>{language=b.dataset.lang;generate();});
 

@@ -18,9 +18,11 @@ sys.path.insert(0, str(API_DIR))
 try:
     import _engine as engine
     import _commercial as commercial
+    import _short_link as short_link
 except ImportError:
     from . import _engine as engine
     from . import _commercial as commercial
+    from . import _short_link as short_link
 
 MAX_POST_BYTES = 32768
 
@@ -37,6 +39,11 @@ class handler(BaseHTTPRequestHandler):
         parsed = urllib.parse.urlparse(self.path)
         path = parsed.path
         query = urllib.parse.parse_qs(parsed.query)
+
+        link = short_link.requested(path, query)
+        if link:
+            short_link.respond(self, link)
+            return
 
         # 1. API İstekleri. Data is produced by GitHub Actions, never by Vercel.
         if path in {"/api", "/api/briefing", "/api/refresh"}:

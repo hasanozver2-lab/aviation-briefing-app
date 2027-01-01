@@ -10,6 +10,7 @@ API_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(API_DIR))
 import _engine as engine
 import _commercial as commercial
+import _short_link as short_link
 
 MAX_POST_BYTES = 32768
 
@@ -25,6 +26,10 @@ class handler(BaseHTTPRequestHandler):
     def do_GET(self):
         parsed = urllib.parse.urlparse(self.path)
         query = urllib.parse.parse_qs(parsed.query)
+        link = short_link.requested(parsed.path, query)
+        if link:
+            short_link.respond(self, link)
+            return
         mode = query.get("mode", ["daily"])[0]
         if query.get("refresh", ["false"])[0].lower() in ("true", "1") or parsed.path.endswith("/refresh"):
             self.send_json({"error": "Briefing refreshes run in GitHub Actions."}, 405)

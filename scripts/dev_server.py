@@ -29,6 +29,7 @@ API_DIR = BASE_DIR / "api"
 sys.path.insert(0, str(API_DIR))
 import _engine as engine
 import _commercial as commercial
+import _short_link as short_link
 import briefing_store
 import github_store
 
@@ -136,6 +137,11 @@ class BriefingRequestHandler(SimpleHTTPRequestHandler):
         parsed = urllib.parse.urlparse(self.path)
         path = parsed.path
         query = urllib.parse.parse_qs(parsed.query)
+
+        link = short_link.requested(path, query)
+        if link:
+            short_link.respond(self, link)
+            return
 
         # Kök dizin, yasal sayfalar ve yönetici ekranı (/privacy, /terms, /admin)
         html_routes = {

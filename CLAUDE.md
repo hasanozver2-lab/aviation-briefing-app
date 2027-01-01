@@ -9,6 +9,7 @@ Bu depoda Türkçe iletişim kur. Yeni oturumda önce `git status -sb` ve `git l
 - `public/index.html` haber akışını, okuma ekranını ve olay gönderimini içerir. Mobil stiller `public/aviation/reader.css`, çevrimdışı davranış `public/sw.js` içindedir.
 - `public/admin.html` yönetici istatistiklerini, `public/marketing/center.js` kampanyaları ve takvimi yönetir.
 - `api/briefing.py` Vercel'deki `/api/briefing` isteklerini karşılar. Ortak hesap ve yetki kodu `api/_commercial.py`, ziyaretçi sayaçları `api/_audience.py`, panel hesapları `api/_audience_report.py`, aboneler ve eski sayaçlar `api/_telemetry.py` içindedir. Yönlendirme değişirse `api/index.py` ve `scripts/dev_server.py` dosyalarını da kontrol et.
+- Kısa paylaşım adresleri (`/s/<kod>/<kampanya>`) kaydedilmez; kod platformu, fotoğrafı, günü ve haberi taşır. Kodu `public/marketing/center.js` yazar, `api/_short_link.py` okur. Harfleri ikisinde birlikte değiştir, kullanılan harflerin anlamını değiştirme.
 - `scripts/build_pages.py` statik kopyayı üretir. Üretilmiş dosyaları elle değiştirme.
 
 ## Yerel geliştirme

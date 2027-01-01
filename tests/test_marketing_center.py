@@ -5,7 +5,7 @@ from urllib.parse import urlsplit
 
 import pytest
 
-from api import _commercial as accounts, _telemetry as t
+from api import _commercial as accounts, _telemetry as t, index as site
 from tests.conftest import LOOK_LIKE_A_PERSON
 from tests.test_commercial_gtm import _invoke_index_handler as invoke
 
@@ -85,11 +85,12 @@ def test_kv_campaign_readout_and_export_over_200(monkeypatch):
     assert out["channel_readers"]["linkedin"] == 1
 
 
-def test_marketing_editor_and_actual_install_event(launch_chromium):
+def test_marketing_editor_and_actual_install_event(launch_chromium, monkeypatch):
     pw = pytest.importorskip("playwright.sync_api")
     events=[]
-    edition=dict(date="2026-01-01",stories=[dict(story_id="test-1", headline="Airport adds new routes",
+    edition=dict(date="2026-01-01",stories=[dict(story_id="story-0a1b2c3d4e5f", headline="Airport adds new routes",
         original_source=dict(title="Airport adds new routes",source_name="Example",url="https://example.org/"))])
+    monkeypatch.setattr(site.short_link.engine, "get_ready_briefing", lambda **_: edition)
     def serve(route):
         req=route.request
         path=urlsplit(req.url).path
@@ -113,9 +114,14 @@ def test_marketing_editor_and_actual_install_event(launch_chromium):
         page.goto("https://reader.test/admin#marketing")
         page.fill("#admin-key-input","fixture-key")
         page.press("#admin-key-input","Enter")
-        pw.expect(page.locator("#mc-url")).to_contain_text("utm_source=linkedin")
+        pw.expect(page.locator("#mc-url")).to_have_text("aviation-briefing-app-drvd.vercel.app/s/lsw0000a1b2c")
         page.fill("#mc-campaign","Kış uçuşları")
-        pw.expect(page.locator("#mc-url")).to_contain_text("utm_campaign=kis-ucuslari")
+        pw.expect(page.locator("#mc-url")).to_have_text("aviation-briefing-app-drvd.vercel.app/s/lsw0000a1b2c/kis-ucuslari")
+        short_url=page.get_attribute("#mc-open","href")
+        card="document.querySelector('#mc-canvas').toDataURL()"
+        without_qr=page.evaluate(card)
+        page.check("#mc-card-qr")
+        assert page.evaluate(card)!=without_qr
         page.click("#mc-plan")
         page.click("#plan-save")
         pw.expect(page.locator("#mc-plans")).to_contain_text("Airport adds new routes")
@@ -132,6 +138,10 @@ def test_marketing_editor_and_actual_install_event(launch_chromium):
         page.wait_for_timeout(200)
         assert [ev["event"] for ev in events]==["pwa_install"]
         assert events[0]["ref_source"]=="linkedin"
+        # The address written by the studio is understood by the server and opens the story itself.
+        page.goto("https://reader.test"+urlsplit(short_url).path)
+        page.wait_for_url("**/?utm_source=linkedin&utm_medium=social&utm_campaign=kis-ucuslari&archive=2026-01-01*")
+        pw.expect(page.locator("#article.open")).to_contain_text("Airport adds new routes")
         browser.close()
 
 
