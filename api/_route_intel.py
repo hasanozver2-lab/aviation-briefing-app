@@ -7,6 +7,11 @@ suspensions, and codeshares) from verified briefing stories.
 
 import re
 
+try:
+    from . import _route_text
+except ImportError:
+    import _route_text
+
 ACTION_META = {
     "NEW_ROUTE": {"label": "New Route", "badge": "NEW ROUTE", "tone": "pos"},
     "RESUMPTION": {"label": "Route Resumption", "badge": "RESUMED", "tone": "pos"},
@@ -39,23 +44,6 @@ EXCLUDED_TOPIC_RE = re.compile(
     re.IGNORECASE,
 )
 
-CITY_PAIR_DASH_RE = re.compile(
-    r"\b([A-Z][A-Za-z.'()/ ]{1,28}?)\s*[–—-]\s*([A-Z][A-Za-z.'()/ ]{1,28})(?:\s*[–—-]\s*([A-Z][A-Za-z.'()/ ]{1,24}))?\b"
-)
-IATA_PAIR_RE = re.compile(r"\b([A-Z]{3})\s*[–—/-]\s*([A-Z]{3})\b")
-FROM_TO_RE = re.compile(
-    r"\bbetween\s+([A-Z][A-Za-z.' ]{2,26}?)\s+and\s+([A-Z][A-Za-z.' ]{2,26}?)(?=\s+(?:starting|from|in|with|using|on|effective|,|\.))",
-    re.IGNORECASE,
-)
-ADDS_FROM_ROUTES_RE = re.compile(
-    r"\b(?:from|at)\s+([A-Z][A-Za-z' ]{2,24}?)\s+(?:for[^,.]+,\s*)?(?:adding\s+services?\s+)?to\s+([A-Z][A-Za-z' ]{2,24}(?:\s+and\s+[A-Z][A-Za-z' ]{2,24})?)",
-    re.IGNORECASE,
-)
-CITY_TO_CITY_RE = re.compile(
-    r"\bits\s+([A-Z][A-Za-z' ]{2,26}?(?:\s*\([A-Z]{3}\))?)\s+to\s+([A-Z][A-Za-z' ]{2,26}?(?:\s*\([A-Z]{3}\))?)\s+route\b"
-)
-SINGLE_ROUTE_RE = re.compile(r"\bon\s+(?:its\s+)?([A-Z][A-Za-z' ()]{2,34}?)\s+route\b")
-
 FREQ_RE = re.compile(
     r"\b(\d+(?:\s*[-–]\s*\d+)?\s*x?\s*weekly|\d+\s*times\s*weekly|\d+\s*daily|twice\s*daily|daily\s+service|daily\s+flights?)\b",
     re.IGNORECASE,
@@ -72,146 +60,6 @@ ROUTE_SIGNAL_RE = re.compile(
     r"\b(?:nonstop|new\s+routes?|route\s+expansions?|adds\s+[A-Z]|launches?\s+(?:nonstop|scheduled|its\s+third|two\s+new)|resumes?\s+nonstop|cancels?\s+\d+\s+nonstop|cutting\s+\d+\s+nonstop|codeshare|aircraft\s+changes|routing\s+changes|capacity\s+increases|nw2[6-9]|ns2[6-9]|[1-4]q2[6-9])\b",
     re.IGNORECASE,
 )
-
-NOISE_PAIR_WORDS = {
-    "published", "airbus", "boeing", "embraer", "seater", "seat", "quarter", "winter", "summer",
-    "first", "second", "third", "fourth", "monday", "sunday", "january", "february", "march",
-    "april", "may", "june", "july", "august", "september", "october", "november", "december",
-    "jan", "feb", "mar", "apr", "jun", "jul", "aug", "sep", "oct", "nov", "dec",
-    "international", "domestic", "nonstop", "airline", "airlines", "airways",
-}
-
-
-def _clean_endpoint(raw, carrier_name=""):
-    cleaned = str(raw or "")
-    if carrier_name:
-        short_carrier = re.sub(r"\s+(?:Airlines?|Airways|Air\s+Lines)\b", "", carrier_name, flags=re.IGNORECASE).strip()
-        for prefix in (carrier_name, short_carrier):
-            if prefix and cleaned.lower().startswith(prefix.lower() + " "):
-                cleaned = cleaned[len(prefix):].strip()
-    cleaned = re.sub(r"\s+\b(?:from|in|for|starting|effective|during|on|at|with|using)\b.*$", "", cleaned, flags=re.IGNORECASE)
-    cleaned = re.sub(r"\b(?:Adds|Expands|Plans|Planned|Schedules|Outlines|Launches|Resumes|Nonstop|Service|Flights?|Operations?|Selected|Aircraft|Changes|Network|Route)\b", "", cleaned, flags=re.IGNORECASE)
-    cleaned = re.sub(r"\b(?:NW2[6-9]|NS2[6-9]|[1-4]Q2[6-9]|202[6-9]|late|early|mid)\b", "", cleaned, flags=re.IGNORECASE)
-    return " ".join(cleaned.strip(" ,.-–—/").split())
-
-
-def _valid_endpoint(text):
-    if not text or len(text) < 3 or len(text) > 32:
-        return False
-    if any(ch.isdigit() for ch in text):
-        return False
-    words = [w.lower().strip(".'()") for w in text.split()]
-    if not words or len(words) > 4:
-        return False
-    if all(w in NOISE_PAIR_WORDS for w in words):
-        return False
-    return True
-
-
-def _format_with_iata(pair, iata_code):
-    if not iata_code:
-        return pair
-    norm_pair = re.sub(r"[\s–—/-]+", "", pair).upper()
-    norm_iata = re.sub(r"[\s–—/-]+", "", iata_code).upper()
-    if norm_iata in norm_pair or iata_code[:3] in pair:
-        return pair
-    return f"{pair} ({iata_code})"
-
-
-def _extract_route_pair(story, carrier_name=""):
-    orig = story.get("original_source") or {}
-    orig_title = str(orig.get("title") or "")
-    headline = str(story.get("headline") or "")
-    lead = str(story.get("lead") or "")
-    dps = [str(d) for d in (story.get("data_points") or []) if d]
-
-    iata_code = ""
-    for chunk in dps + [orig_title, headline, lead]:
-        m_iata = IATA_PAIR_RE.search(chunk)
-        if m_iata and m_iata.group(1) != m_iata.group(2):
-            iata_code = f"{m_iata.group(1)}–{m_iata.group(2)}"
-            break
-
-    m_c2c = CITY_TO_CITY_RE.search(f"{lead} {headline}")
-    if m_c2c:
-        return _format_with_iata(f"{m_c2c.group(1).strip()} – {m_c2c.group(2).strip()}", iata_code)
-
-    for source_text in [orig_title, headline] + dps + [lead]:
-        for match in CITY_PAIR_DASH_RE.finditer(source_text):
-            left = _clean_endpoint(match.group(1), carrier_name)
-            right = _clean_endpoint(match.group(2), carrier_name)
-            third = _clean_endpoint(match.group(3), carrier_name) if match.group(3) else ""
-            if _valid_endpoint(left) and _valid_endpoint(right) and left.lower() != right.lower():
-                pair = f"{left} – {right}" + (f" – {third}" if _valid_endpoint(third) else "")
-                return _format_with_iata(pair, iata_code)
-
-    m_bt = FROM_TO_RE.search(f"{lead} {headline}")
-    if m_bt:
-        left, right = _clean_endpoint(m_bt.group(1), carrier_name), _clean_endpoint(m_bt.group(2), carrier_name)
-        if _valid_endpoint(left) and _valid_endpoint(right):
-            return _format_with_iata(f"{left} – {right}", iata_code)
-
-    m_from = ADDS_FROM_ROUTES_RE.search(f"{lead} {orig_title}")
-    if m_from:
-        origin = _clean_endpoint(m_from.group(1), carrier_name)
-        dest = " ".join(m_from.group(2).split())
-        if _valid_endpoint(origin) and dest:
-            return f"{origin} – {dest}"
-
-    m_single = SINGLE_ROUTE_RE.search(f"{lead} {headline}")
-    if m_single:
-        seg = _clean_endpoint(m_single.group(1), carrier_name)
-        if len(seg) <= 36 and seg:
-            return seg
-
-    m_count = re.search(
-        r"\b((?:\d+|two|three|four|five|six|seven|eight|nine|ten)\s+(?:Turkish\s+domestic|domestic|international|nonstop)\s+routes)\b",
-        " ".join([headline, lead] + dps),
-        re.IGNORECASE,
-    )
-    if m_count:
-        return m_count.group(1).title()
-
-    airports = (story.get("entities") or {}).get("airports") or []
-    apt_names = []
-    for apt in airports[:2]:
-        if isinstance(apt, dict) and apt.get("name"):
-            code = f" ({apt['iata']})" if apt.get("iata") else ""
-            apt_names.append(f"{apt['name']}{code}")
-    if len(apt_names) == 2:
-        return f"{apt_names[0]} – {apt_names[1]}"
-    if len(apt_names) == 1:
-        return f"{apt_names[0]} network"
-    return "Regional Network"
-
-
-def _extract_carrier(story):
-    entities = story.get("entities") or {}
-    carriers = [c for c in (entities.get("carriers") or []) if isinstance(c, dict) and c.get("name")]
-    headline = str(story.get("headline") or "")
-    orig_title = str((story.get("original_source") or {}).get("title") or "")
-    combined_head = f"{orig_title} {headline}".lower()
-
-    for c in carriers:
-        name = c["name"]
-        short_name = re.sub(r"\s+(?:Airlines?|Airways|Air\s+Lines)\b", "", name, flags=re.IGNORECASE).strip()
-        if name.lower() in combined_head or (len(short_name) >= 4 and short_name.lower() in combined_head):
-            return name, c.get("iata") or "", c.get("slug") or ""
-
-    prefix_match = re.match(
-        r"^([A-Z][A-Za-z0-9&' .-]{1,28}?)\s+(?:Adds|Launches|Resumes|Expands|Increases|Reduces|Cuts|Cancels|Suspends|Outlines|Schedules|Restructures|Consolidates|to\s+Deploy|to\s+Launch|NW2[6-9]|NS2[6-9]|[1-4]Q2[6-9]|Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b",
-        orig_title or headline,
-    )
-    if prefix_match:
-        guessed = prefix_match.group(1).strip()
-        if guessed.lower() not in {"global", "routes", "european", "turkey", "romanian airline"}:
-            return guessed, "", guessed.lower().replace(" ", "-")
-
-    if carriers:
-        top = carriers[0]
-        return top["name"], top.get("iata") or "", top.get("slug") or ""
-    return "", "", ""
-
 
 def _extract_frequency(story):
     dps = [str(d) for d in (story.get("data_points") or []) if d]
@@ -318,11 +166,15 @@ def extract_route_move(story):
     action = _classify_action(story)
     if not action:
         return None
-    carrier, iata, slug = _extract_carrier(story)
-    if not carrier:
+    headline = str(story.get("headline") or "")
+    source_title = str((story.get("original_source") or {}).get("title") or "")
+    found_carrier = _route_text.find_carrier(headline, source_title)
+    if not found_carrier:
         return None
+    carrier, iata, slug = found_carrier
 
-    route_pair = _extract_route_pair(story, carrier)
+    data_points = [str(point) for point in (story.get("data_points") or []) if point]
+    route_pair = _route_text.find_route_pair(headline, source_title, data_points, str(story.get("lead") or ""), carrier)
     aircraft = _extract_aircraft(story)
     frequency = _extract_frequency(story)
     season = _extract_season(story)

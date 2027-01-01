@@ -3245,7 +3245,7 @@
             ${m.is_xlr ? `<span class="kicker"><span class="watchlist-badge">A321XLR</span></span>` : ""}
             ${m.season ? `<span class="route-season-pill">${escapeHtml(m.season)}</span>` : ""}
           </div>
-          ${routePairHtml(m.route_pair)}
+          ${m.route_pair ? routePairHtml(m.route_pair) : `<div class="route-pair-title">${escapeHtml(m.headline)}</div>`}
           ${specs.length ? `<div class="route-specs">${specs.join("")}</div>` : ""}
           <p class="route-summary">${escapeHtml(m.summary || m.headline)}</p>
           <div class="route-foot">
