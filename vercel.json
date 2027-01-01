@@ -8,6 +8,8 @@
   "rewrites": [
     { "source": "/admin", "destination": "/admin.html" },
     { "source": "/privacy", "destination": "/privacy.html" },
-    { "source": "/terms", "destination": "/terms.html" }
+    { "source": "/terms", "destination": "/terms.html" },
+    { "source": "/s/:link", "destination": "/api/briefing?link=:link" },
+    { "source": "/s/:link/:campaign", "destination": "/api/briefing?link=:link&campaign=:campaign" }
   ]
 }

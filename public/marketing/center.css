@@ -37,7 +37,15 @@ button.btn, a.btn {min-height:42px; border-radius:11px; line-height:1.2}
 #mc-canvas {display:block;max-height:475px;max-width:100%;height:auto;object-fit:contain}
 .mc-qr-row {display:flex;align-items:center;gap:14px}
 #mc-qr {width:112px;max-width:39%;border-radius:9px}
-#mc-url {display:block;overflow-wrap:anywhere;font:500 12px/1.55 var(--mono);margin-bottom:7px}
+.mc-qr-row {margin-top:12px}
+.mc-qr-row small {display:block;margin-top:9px}
+.mc-link-card {display:grid;grid-template-columns:minmax(96px,32%) 1fr;align-items:stretch;overflow:hidden;border:1px solid #30394c;border-radius:14px;background:#0e1119;color:var(--ink);text-decoration:none}
+.mc-link-card img {display:block;width:100%;height:100%;min-height:104px;max-height:170px;object-fit:cover}
+.mc-link-card span {display:block;min-width:0;align-self:center;padding:12px 14px}
+.mc-link-card strong {color:var(--ink);display:block;font-size:15px;line-height:1.4}
+#mc-url {display:block;overflow-wrap:anywhere;color:var(--blue);font:500 13px/1.5 var(--sans);margin-top:5px}
+#mc .mc-check {display:flex;align-items:center;gap:9px}
+.mc-check input {width:18px;height:18px;accent-color:var(--accent)}
 #plan-dialog {width:min(92vw,420px);margin:auto;background:none;color:var(--ink);border:none}
 #plan-dialog::backdrop {background:#000a;backdrop-filter:blur(5px)}
 #mc-week {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}

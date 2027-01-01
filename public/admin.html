@@ -139,6 +139,7 @@
       <small id="mc-ephemeral" hidden>Vercel’de kalıcı depolama doğrulanamadı. Sayaçlar ve aboneler sıfırlanabilir. Kalıcı kayıtlar için Upstash Redis bağlantısını kontrol et.</small>
       <div id="mc-status" role="status" hidden></div>
       <div id="mc-studio" class="mc-grid">
+        <div class="mc-stack">
         <div class="panel">
           <div class="mc-between"><h3>Gönderi oluştur</h3><div class="mc-switch"><button data-lang="tr">TR</button><button data-lang="en">EN</button></div></div>
           <div class="mc-pair">
@@ -153,22 +154,32 @@
           <small id="mc-count"></small>
           <div class="mc-buttons"><button class="btn primary" id="mc-plan">Takvime ekle</button><button class="btn" id="mc-copy">Metni ve linki kopyala</button><button class="btn" id="mc-share">Paylaş…</button></div>
         </div>
+          <div class="panel">
+            <h3>Doğrudan bağlantı</h3>
+            <p>Dokunan kişi doğrudan <span id="link-goal"></span> gider. Link mesajlarda ve gönderilerde buna benzer bir kartla görünür.</p>
+            <a id="mc-open" class="mc-link-card" target="_blank" rel="noopener noreferrer">
+              <img id="link-photo" alt=""><span><strong id="link-title"></strong><output id="mc-url"></output></span>
+            </a>
+            <small id="link-note" hidden>Instagram gönderi metnindeki linke dokunulamaz. Linki profiline veya hikâyedeki bağlantı çıkartmasına ekle.</small>
+            <div class="mc-buttons"><button class="btn primary" id="mc-link">Linki kopyala</button></div>
+            <details>
+              <summary>QR kodu (afiş ve sunum için)</summary>
+              <div class="mc-qr-row">
+                <canvas id="mc-qr" aria-label="Kampanya QR kodu"></canvas>
+                <div><button class="btn" id="mc-code">QR indir</button><small>QR taramaları ayrı ölçülür.</small></div>
+              </div>
+            </details>
+          </div>
+        </div>
         <div class="mc-stack">
           <div class="panel">
             <div class="mc-between"><h3>Sosyal medya kartı</h3><button class="btn" id="mc-image">PNG indir</button></div>
+            <label class="mc-check"><input type="checkbox" id="mc-card-qr">Karta QR kodu ekle</label>
             <div class="mc-art"><canvas id="mc-canvas" width="1080" height="1080" aria-label="Paylaşım görseli önizlemesi"></canvas></div>
             <div class="mc-pair">
               <label>Boyut<select id="mc-format"><option value="square">Kare · 1:1</option><option value="wide">Yatay · 1.91:1</option><option value="story">Hikâye · 9:16</option></select></label>
               <label>Fotoğraf<select id="mc-photo"><option value="wing">Kanat</option><option value="gate">Terminal</option><option value="engine">Motor</option><option value="runway">Pist</option><option value="sunset">Gün batımı</option><option value="sky">Gökyüzü</option></select></label>
             </div>
-          </div>
-          <div class="panel">
-            <h3>Kampanya bağlantısı</h3>
-            <div class="mc-qr-row">
-              <canvas id="mc-qr" aria-label="Kampanya QR kodu"></canvas>
-              <div><output id="mc-url"></output><small>QR taramaları ayrı ölçülür.</small></div>
-            </div>
-            <div class="mc-buttons"><button class="btn" id="mc-link">Linki kopyala</button><button class="btn" id="mc-code">QR indir</button></div>
           </div>
         </div>
       </div>
